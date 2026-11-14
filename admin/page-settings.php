@@ -18,7 +18,6 @@ $rspmeac_delete_data    = get_option( 'rspmeac_delete_data_on_uninstall', false 
 <form method="post" action="options.php">
 	<?php
 	settings_fields( 'rspmeac_settings_group' );
-	do_settings_sections( 'rspmeac_settings_group' );
 	?>
 
 	<table class="form-table" role="presentation">
@@ -103,7 +102,6 @@ $rspmeac_delete_data    = get_option( 'rspmeac_delete_data_on_uninstall', false 
 	method="post"
 	action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 	class="rspmeac-reset-overview-form"
-	onsubmit="return window.confirm( <?php echo wp_json_encode( __( 'Clear the cached post meta index and return to the Read data screen?', 'post-meta-eac-rotistudio' ) ); ?> );"
 >
 	<input type="hidden" name="action" value="rspmeac_reset_overview" />
 	<?php wp_nonce_field( 'rspmeac_reset_overview' ); ?>

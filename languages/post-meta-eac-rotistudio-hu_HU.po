@@ -1,317 +1,377 @@
-# Copyright (C) 2026 RotiStudio
-# This file is distributed under the GPLv2 or later.
-# Hungarian (Hungary) translation - semleges nyelvezet
 msgid ""
 msgstr ""
 "Project-Id-Version: Post Meta Editor and Cleaner by RotiStudio 1.4.0\n"
 "Report-Msgid-Bugs-To: https://rotistudio.com/\n"
-"POT-Creation-Date: 2026-07-14 14:00+0200\n"
-"PO-Revision-Date: 2026-08-22 00:28+0200\n"
 "Last-Translator: RotiStudio <info@rotistudio.hu>\n"
 "Language-Team: Magyar <hu@li.org>\n"
-"Language: hu_HU\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-07-14 14:00+0200\n"
+"PO-Revision-Date: 2026-08-22 00:28+0200\n"
+"Language: hu_HU\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: admin/admin-core.php:121 admin/admin-core.php:122 admin/admin-core.php:287
+#: admin/admin-core.php:1114
+#: admin/admin-core.php:1115
+#: admin/admin-core.php:1380
 msgid "Post Meta EAC"
 msgstr "Post Meta EAC"
 
-#: admin/admin-core.php:130 admin/admin-core.php:131 admin/admin-core.php:157
-#: admin/admin-core.php:245 admin/admin-core.php:890
+#: admin/admin-core.php:1123
+#: admin/admin-core.php:1124
+#: admin/admin-core.php:1246
+#: admin/admin-core.php:1338
+#: admin/admin-core.php:2823
 msgid "Settings"
 msgstr "Beállítások"
 
-#: admin/admin-core.php:139 admin/admin-core.php:140 admin/admin-core.php:158
-#: admin/admin-core.php:246 admin/admin-core.php:895
+#: admin/admin-core.php:1132
+#: admin/admin-core.php:1133
+#: admin/admin-core.php:1247
+#: admin/admin-core.php:1339
+#: admin/admin-core.php:2828
 msgid "Help"
 msgstr "Súgó"
 
-#: admin/admin-core.php:209
-msgid "Processing…"
-msgstr "Feldolgozás…"
-
-#: admin/admin-core.php:210
+#. translators: 1: percentage, 2: completed items, 3: total items.
+#: admin/admin-core.php:1301
 #, php-format
 msgid "Processing: %1$d%% (%2$s / %3$s)"
 msgstr "Feldolgozás: %1$d%% (%2$s / %3$s)"
 
-#: admin/admin-core.php:211
+#: admin/admin-core.php:1302
 msgid "Done!"
 msgstr "Kész!"
 
-#: admin/admin-core.php:212
+#. translators: %d: number of skipped rows.
+#: admin/admin-core.php:1304
 #, php-format
 msgid "Done! Skipped rows: %d (objects, unreadable serialized data and key conflicts are left untouched)."
 msgstr "Kész! Kihagyott sorok: %d (az objektumok, az olvashatatlan serialized adatok és a kulcsütközések érintetlenül maradnak)."
 
-#: admin/admin-core.php:213
+#: admin/admin-core.php:1305
 msgid "An error occurred."
 msgstr "Hiba történt."
 
-#: admin/admin-core.php:214
+#: admin/admin-core.php:1306
 msgid "Connection problem, retrying…"
 msgstr "Kapcsolati hiba, újrapróbálás…"
 
-#: admin/admin-core.php:215
+#: admin/admin-core.php:1308
 msgid "Are you sure you want to delete this meta key and all its values for all posts? Trashed and auto-draft posts are not affected."
 msgstr "A kijelölt meta kulcs és minden értéke törlődik minden bejegyzésből. A kukában lévő és auto-draft bejegyzések nem érintettek. Folytatás?"
 
-#: admin/admin-core.php:216
+#: admin/admin-core.php:1309
 msgid "Are you sure you want to clear the values of this meta key for all posts? The key itself will remain. Trashed and auto-draft posts are not affected."
 msgstr "A meta kulcs értékei törlődnek minden post-ból, de a kulcs maga megmarad. A kukában lévő és auto-draft bejegyzések nem érintettek. Biztosan?"
 
-#: admin/admin-core.php:218
+#. translators: %d: number of selected items.
+#: admin/admin-core.php:1311
 #, php-format
 msgid "Are you sure you want to perform this action on %d selected items?"
 msgstr "A művelet végrehajtása a kijelölt %d elemen. Folytatás?"
 
-#: admin/admin-core.php:219
+#: admin/admin-core.php:1312
 msgid "Please select an action."
 msgstr "Művelet kiválasztása szükséges."
 
-#: admin/admin-core.php:220
-msgid "Please select at least one item."
-msgstr "Legalább egy elem kijelölése szükséges."
-
-#: admin/admin-core.php:221
+#: admin/admin-core.php:1313
 msgid "Are you sure you want to overwrite and replace the full post meta field content? Trashed and auto-draft posts are not affected."
 msgstr "A post meta mező teljes tartalma felülíródik az új értékkel. A kukában lévő és auto-draft bejegyzések nem érintettek. Folytatás?"
 
-#: admin/admin-core.php:222
+#: admin/admin-core.php:1314
 msgid "Are you sure you want to perform search & replace on all values (values only) for this meta key? Trashed and auto-draft posts are not affected."
 msgstr "Keresés és csere végrehajtása minden értékben (csak értékek, kulcsok változatlanok). A kukában lévő és auto-draft bejegyzések nem érintettek. Folytatás?"
 
-#: admin/admin-core.php:223
+#: admin/admin-core.php:1315
 msgid "Are you sure you want to perform search & replace on all values and keys (name and value) for this meta key? Trashed and auto-draft posts are not affected."
 msgstr "Keresés és csere végrehajtása minden értékben és kulcsban. A kukában lévő és auto-draft bejegyzések nem érintettek. Folytatás?"
 
-#: admin/admin-core.php:224 admin/page-dashboard.php:224
+#: admin/page-dashboard.php:292
 msgid "New value:"
 msgstr "Új érték:"
 
-#: admin/admin-core.php:225 admin/page-dashboard.php:232
+#: admin/page-dashboard.php:300
 msgid "Search:"
 msgstr "Keresés:"
 
-#: admin/admin-core.php:226 admin/page-dashboard.php:235
+#: admin/page-dashboard.php:303
 msgid "Replace with:"
 msgstr "Csere erre:"
 
-#: admin/admin-core.php:227 admin/page-dashboard.php:123
-#: admin/page-dashboard.php:227 admin/page-dashboard.php:238
-#: admin/page-dashboard.php:257
+#: admin/page-dashboard.php:92
+#: admin/page-dashboard.php:295
+#: admin/page-dashboard.php:306
+#: admin/page-dashboard.php:326
 msgid "Apply"
 msgstr "Alkalmaz"
 
-#: admin/admin-core.php:228 admin/page-dashboard.php:228
-#: admin/page-dashboard.php:239
+#: admin/page-dashboard.php:296
+#: admin/page-dashboard.php:307
 msgid "Cancel"
 msgstr "Mégse"
 
+#: admin/admin-core.php:796
+#: admin/admin-core.php:961
 msgid "No value"
 msgstr "Érték nélküli"
 
+#: admin/admin-core.php:831
 msgid "What do you want to search in?"
 msgstr "Mikben szeretne keresni?"
 
+#: admin/admin-core.php:882
 msgid "Search term"
 msgstr "Keresőszó"
 
+#. translators: %s: column name
+#: admin/admin-core.php:985
+#: admin/admin-core.php:1044
 #, php-format
 msgid "Search %s"
 msgstr "%s keresése"
 
+#. translators: %s: column name
+#: admin/admin-core.php:1006
+#: admin/admin-core.php:1078
 #, php-format
 msgid "Filter %s"
 msgstr "%s szűrése"
 
+#: admin/admin-core.php:894
+#: admin/admin-core.php:897
+#: admin/admin-core.php:1060
+#: admin/page-dashboard.php:104
 msgid "Search"
 msgstr "Keresés"
 
+#: admin/admin-core.php:833
+#: admin/admin-core.php:853
+#: admin/admin-core.php:867
+#: admin/admin-core.php:1089
 msgid "All"
 msgstr "Összes"
 
+#: admin/page-dashboard.php:179
+#: admin/page-dashboard.php:228
 msgid "Size"
 msgstr "Méret"
 
+#: admin/page-dashboard.php:187
+#: admin/page-dashboard.php:234
 msgid "Actions"
 msgstr "Műveletek"
 
+#: admin/page-dashboard.php:244
 msgid "Edit"
 msgstr "Szerkesztés"
 
+#: admin/page-dashboard.php:254
 msgid "Delete"
 msgstr "Törlés"
 
-#: admin/admin-core.php:244
+#: admin/admin-core.php:1337
 msgid "Post Meta table"
 msgstr "Post meta táblázat"
 
-#: admin/admin-core.php:292
+#. Plugin Name of the plugin
+#: post-meta-eac-rotistudio.php
+#: admin/admin-core.php:1385
+#: admin/admin-core.php:1414
 msgid "Post Meta Editor and Cleaner by RotiStudio"
 msgstr "Post Meta Szerkesztő és Tisztító (RotiStudio)"
 
-#: admin/admin-core.php:362
+#. translators: %s: number of items
+#: admin/admin-core.php:1448
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s elem"
 msgstr[1] "%s elem"
 
-#: admin/admin-core.php:374
+#: admin/admin-core.php:1460
 msgid "First page"
 msgstr "Első oldal"
 
-#: admin/admin-core.php:380
+#: admin/admin-core.php:1466
 msgid "Previous page"
 msgstr "Előző oldal"
 
-#: admin/admin-core.php:389
+#: admin/admin-core.php:1475
 msgid "Current Page"
 msgstr "Aktuális oldal"
 
-#: admin/admin-core.php:396
+#. translators: 1: current page number, 2: total pages.
+#: admin/admin-core.php:1482
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s / %2$s"
 
-#: admin/admin-core.php:408
+#: admin/admin-core.php:1494
 msgid "Next page"
 msgstr "Következő oldal"
 
-#: admin/admin-core.php:414
+#: admin/admin-core.php:1500
 msgid "Last page"
 msgstr "Utolsó oldal"
 
-#: admin/admin-core.php:603
+#: admin/admin-core.php:1900
+#: admin/admin-core.php:2138
+#: admin/admin-core.php:2444
+#: admin/admin-core.php:2740
 msgid "Unauthorized"
 msgstr "Jogosulatlan hozzáférés"
 
-#: admin/admin-core.php:624 admin/admin-core.php:629
+#: admin/admin-core.php:2146
+#: admin/admin-core.php:2466
+#: admin/admin-core.php:2471
+#: admin/admin-core.php:2511
+#: admin/admin-core.php:2746
+#: admin/admin-core.php:2754
 msgid "Invalid parameters"
 msgstr "Érvénytelen paraméterek"
 
-#: admin/admin-core.php:639
+#: admin/admin-core.php:2502
+#: admin/admin-core.php:2506
 msgid "Another operation is already running on this meta key. Please wait until it finishes, then refresh the page."
 msgstr "Ezen a meta kulcson már fut egy másik művelet. A befejeződése után az oldal frissítése szükséges."
 
-#: admin/admin-core.php:821
+#. translators: %s: comma-separated list of post IDs.
+#: admin/admin-core.php:2701
 #, php-format
 msgid "Some items could not be updated (post IDs: %s). The operation has been stopped, no further batches will run."
 msgstr "Néhány elem frissítése nem sikerült (bejegyzés ID-k: %s). A művelet leállt, további kötegek nem futnak."
 
-#: admin/admin-core.php:885
+#: admin/admin-core.php:2818
 msgid "Post Meta list"
 msgstr "Post Meta lista"
 
-#: admin/page-dashboard.php:110
+#: admin/page-dashboard.php:18
 msgid "Always make a backup before modifying or deleting data!"
 msgstr "Módosítás vagy törlés előtt mindig szükséges biztonsági mentés készítése!"
 
-#: admin/page-dashboard.php:117 admin/page-dashboard.php:251
+#: admin/page-dashboard.php:85
+#: admin/page-dashboard.php:319
 msgid "Select bulk action"
 msgstr "Csoportos művelet kiválasztása"
 
-#: admin/page-dashboard.php:119 admin/page-dashboard.php:253
+#: admin/page-dashboard.php:87
+#: admin/page-dashboard.php:321
 msgid "Bulk actions"
 msgstr "Csoportos műveletek"
 
-#: admin/page-dashboard.php:120 admin/page-dashboard.php:215
-#: admin/page-dashboard.php:254
+#: admin/page-dashboard.php:89
+#: admin/page-dashboard.php:281
+#: admin/page-dashboard.php:323
 msgid "Delete (key + value)"
 msgstr "Törlés (kulcs + érték)"
 
-#: admin/page-dashboard.php:121 admin/page-dashboard.php:216
-#: admin/page-dashboard.php:255
+#: admin/page-dashboard.php:90
+#: admin/page-dashboard.php:282
+#: admin/page-dashboard.php:324
 msgid "Delete (value only)"
 msgstr "Törlés (csak érték)"
 
-#: admin/page-dashboard.php:127
+#: admin/page-dashboard.php:88
+#: admin/page-dashboard.php:322
 msgid "Refresh data"
 msgstr "Adatok frissítése"
 
-#: admin/page-dashboard.php:156
+#: admin/page-dashboard.php:95
 msgid "Refresh all data"
 msgstr "Összes adat frissítése"
 
-#: admin/page-dashboard.php:30
+#: admin/page-dashboard.php:26
 msgid "Post meta data is not loaded yet."
 msgstr "A post meta adatok még nincsenek betöltve."
 
-#: admin/page-dashboard.php:33
+#: admin/page-dashboard.php:29
 msgid "On large sites (for example WooCommerce catalogs with many products) reading the index can take several minutes. Start when you are ready - the table and tools appear after the scan finishes."
 msgstr "Nagy webhelyeken (például sok termékkel rendelkező WooCommerce katalógusoknál) az index kiolvasása akár több percig is eltarthat. Indítsd, amikor készen állsz - a táblázat és az eszközök a vizsgálat befejezése után jelennek meg."
 
-#: admin/page-dashboard.php:37
+#: admin/page-dashboard.php:32
 msgid "Read data"
 msgstr "Adatok kiolvasása"
 
-#: admin/admin-core.php:1339
+#: admin/admin-core.php:1317
 msgid "Reading data… Please wait, this may take several minutes on large sites."
 msgstr "Adatok kiolvasása… Kérlek várj, nagy webhelyeken ez akár több percig is eltarthat."
 
-#: admin/admin-core.php:251
+#. translators: %s: column name
+#: admin/admin-core.php:1019
 #, php-format
 msgid "Sort by %s"
 msgstr "Rendezés: %s"
 
-#: admin/page-dashboard.php:138
+#: admin/page-dashboard.php:125
 msgid "Select All"
 msgstr "Összes kijelölése"
 
-#: admin/page-dashboard.php:141 admin/page-dashboard.php:183
+#: admin/admin-core.php:834
+#: admin/admin-core.php:841
+#: admin/page-dashboard.php:132
+#: admin/page-dashboard.php:219
 msgid "Meta Key"
 msgstr "Meta kulcs"
 
-#: admin/page-dashboard.php:142 admin/page-dashboard.php:184
+#: admin/admin-core.php:865
+#: admin/page-dashboard.php:144
+#: admin/page-dashboard.php:220
 msgid "Source"
 msgstr "Forrás"
 
-#: admin/page-dashboard.php:143 admin/page-dashboard.php:185
+#: admin/admin-core.php:835
+#: admin/page-dashboard.php:157
+#: admin/page-dashboard.php:221
 msgid "Post Type"
 msgstr "Bejegyzés típus"
 
-#: admin/page-dashboard.php:144 admin/page-dashboard.php:186
+#: admin/page-dashboard.php:170
+#: admin/page-dashboard.php:222
 msgid "Count"
 msgstr "Darabszám"
 
-#: admin/page-dashboard.php:145 admin/page-dashboard.php:201
+#: admin/admin-core.php:836
+#: admin/page-dashboard.php:186
+#: admin/page-dashboard.php:231
 msgid "Field content"
 msgstr "Mező tartalma"
 
-#: admin/page-dashboard.php:146 admin/page-dashboard.php:204
+#: admin/page-dashboard.php:258
 msgid "Edit actions"
 msgstr "Szerkesztési műveletek"
 
-#: admin/page-dashboard.php:147 admin/page-dashboard.php:212
+#: admin/page-dashboard.php:273
 msgid "Delete actions"
 msgstr "Törlési műveletek"
 
-#: admin/page-dashboard.php:153
+#: admin/page-dashboard.php:193
 msgid "No post meta data found."
 msgstr "Nem található post meta adat."
 
-#: admin/page-dashboard.php:179
+#: admin/page-dashboard.php:215
 msgid "Bulk select"
 msgstr "Csoportos kijelölés"
 
-#: admin/page-dashboard.php:206 admin/page-dashboard.php:214
+#: admin/page-dashboard.php:265
+#: admin/page-dashboard.php:280
 msgid "Choose…"
 msgstr "Kiválasztás…"
 
-#: admin/page-dashboard.php:207 admin/page-help.php:94
+#: admin/page-dashboard.php:266
+#: admin/page-help.php:94
 msgid "Overwrite"
 msgstr "Felülírás"
 
-#: admin/page-dashboard.php:208 admin/page-help.php:99
+#: admin/page-dashboard.php:267
+#: admin/page-help.php:99
 msgid "Search and replace (only value)"
 msgstr "Keresés és csere (csak érték)"
 
-#: admin/page-dashboard.php:209 admin/page-help.php:104
+#: admin/page-dashboard.php:268
+#: admin/page-help.php:104
 msgid "Search and replace (name and value)"
 msgstr "Keresés és csere (név és érték)"
 
@@ -324,8 +384,8 @@ msgid "Do I need to create a backup before using this plugin?"
 msgstr "Biztonsági mentés szükséges a bővítmény használata előtt?"
 
 #: admin/page-help.php:23
-msgid "Yes — always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup."
-msgstr "Igen — törlés előtt mindig szükséges teljes adatbázis-mentés készítése. A törlés végleges, visszavonás csak mentésből lehetséges."
+msgid "Yes - always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup."
+msgstr "Igen - törlés előtt mindig szükséges teljes adatbázis-mentés készítése. A törlés végleges, visszavonás csak mentésből lehetséges."
 
 #: admin/page-help.php:24
 msgid "You can create a backup using a backup plugin (e.g. UpdraftPlus, All-in-One WP Migration) or directly from phpMyAdmin by exporting your database."
@@ -340,8 +400,8 @@ msgid "No. Deletions are irreversible and can only be restored from a database b
 msgstr "Nem. A törlés visszavonhatatlan, helyreállítás csak adatbázis-mentésből lehetséges."
 
 #: admin/page-help.php:41
-msgid "The operation is very slow or seems to be stuck — what should I do?"
-msgstr "A művelet lassú vagy megakadt — mi a teendő?"
+msgid "The operation is very slow or seems to be stuck - what should I do?"
+msgstr "A művelet lassú vagy megakadt - mi a teendő?"
 
 #: admin/page-help.php:44
 msgid "The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size in the Settings page."
@@ -415,54 +475,86 @@ msgstr "Keresés és csere az értékekben és a kulcsokban egyaránt. Kulcsok �
 msgid "For safety, some rows are skipped and left untouched: values containing PHP objects, serialized data that cannot be read, and rows where a key rename would overwrite another existing key. The status message shows how many rows were skipped."
 msgstr "Biztonsági okokból egyes sorok kihagyásra kerülnek és érintetlenül maradnak: a PHP objektumot tartalmazó értékek, az olvashatatlan serialized adatok, valamint azok a sorok, ahol a kulcs átnevezése egy másik létező kulcsot írna felül. Az állapotüzenet mutatja a kihagyott sorok számát."
 
-#: admin/page-settings.php:34
-msgid "Settings saved."
-msgstr "Beállítások mentve."
-
-#: admin/page-settings.php:50
+#: admin/page-settings.php:27
 msgid "Process speed"
 msgstr "Feldolgozási sebesség"
 
-#: admin/page-settings.php:63
+#: admin/page-settings.php:40
 msgid "If you experience errors or timeouts, decrease this value and try again. Only set to high values if you know what you are doing."
 msgstr "Hiba vagy időtúllépés esetén az érték csökkentése és újrapróbálás ajánlott. Magas érték csak tapasztalt felhasználóknak, erős szerveren ajánlott."
 
-#: admin/page-settings.php:69
+#: admin/page-settings.php:46
 msgid "Items per page"
 msgstr "Elemek oldalanként"
 
-#: admin/page-settings.php:82
+#: admin/page-settings.php:59
 msgid "Specify how many meta keys to display per page. Not recommended to set too high, only on powerful servers."
 msgstr "Oldalanként megjelenítendő meta kulcsok száma. Magas érték csak erős szerveren ajánlott."
 
-#: admin/page-settings.php:88
+#: admin/page-settings.php:65
 msgid "Uninstall"
 msgstr "Eltávolítás"
 
-#: admin/page-settings.php:99
+#: admin/page-settings.php:78
 msgid "Delete plugin data when this plugin is removed from the Plugins list."
 msgstr "Plugin adatok törlése, amikor a bővítményt eltávolítod a Bővítmények listából."
 
-#: admin/page-settings.php:102
+#: admin/page-settings.php:81
 msgid "Warning:"
 msgstr "Figyelmeztetés:"
 
-#: admin/page-settings.php:103
+#: admin/page-settings.php:82
 msgid "This only applies when you delete the plugin (not when you deactivate it). Checked: removes plugin settings from the options table, the cached post meta overview index (transients), and leftover operation lock records. It does not delete post meta rows from the database (wp_postmeta)."
 msgstr "Ez csak a bővítmény törlésekor érvényes (deaktiváláskor nem). Bejelölve: törli a plugin beállításokat az options táblából, a gyorsítótárazott post meta áttekintés-indexet (transienteket) és a fennmaradt műveletzár rekordokat. Nem törli a bejegyzés meta sorokat az adatbázisból (wp_postmeta)."
 
-#: admin/page-settings.php:108
+#: admin/page-settings.php:95
 msgid "Post meta table index"
 msgstr "Post meta tábla index"
 
-#: admin/page-settings.php:111
+#: admin/page-settings.php:98
 msgid "Clears the cached overview so the Post Meta table page returns to the first-launch state. You will need to click Read data again before the table and tools appear. On large sites that scan can take several minutes."
 msgstr "Törli a gyorsítótárazott áttekintést, így a Post Meta táblázat oldal visszaáll az első indítás állapotára. Az Adatok kiolvasása gombra újra kattintani kell, mielőtt a táblázat és az eszközök megjelennek. Nagy webhelyeken ez a vizsgálat akár több percig is eltarthat."
 
-#: admin/page-settings.php:118
+#: admin/admin-core.php:1316
 msgid "Clear the cached post meta index and return to the Read data screen?"
 msgstr "Törlöd a gyorsítótárazott post meta indexet, és visszatérsz az Adatok kiolvasása képernyőre?"
 
-#: admin/page-settings.php:123
+#: admin/page-settings.php:110
 msgid "Clear index and require re-read"
 msgstr "Index törlése és újraolvasás"
+
+#. Plugin URI of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "https://rotistudio.com/plugins/post-meta-eac-editor-cleaner/"
+msgstr ""
+
+#. Description of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "Post Meta bulk editor to delete unused data, overwrite values, run search and replace, and clean your database directly from the admin panel."
+msgstr "Post Meta tömeges szerkesztő a nem használt adatok törléséhez, értékek felülírásához, kereséshez és cseréhez, valamint az adatbázis tisztításához közvetlenül az admin felületről."
+
+#. Author of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "RotiStudio - Tamas Rottenbacher"
+msgstr ""
+
+#. Author URI of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "https://rotistudio.com"
+msgstr ""
+
+#: admin/admin-core.php:861
+msgid "Start typing and pick a key from the list; leave empty to search all keys."
+msgstr "Gépeléskor megjelenik a kulcsok listája, ebből lehet választani; üresen hagyva minden kulcsban keres."
+
+#: admin/admin-core.php:1307
+msgid "Another batch is still running on this meta key. Please wait a few minutes, refresh the page and try again."
+msgstr "Ezen a meta kulcson még fut egy másik köteg. Néhány perc várakozás után érdemes újratölteni az oldalt, és újra próbálkozni."
+
+#: admin/admin-core.php:1866
+msgid "Reading the data is already running, or a previous reading was interrupted. Reload the page in a few minutes, or try again in 15 minutes."
+msgstr "Az adatok olvasása már folyamatban van, vagy egy korábbi olvasás megszakadt. Néhány perc múlva érdemes újratölteni az oldalt, vagy 15 perc múlva újra próbálkozni."
+
+#: admin/admin-core.php:2484
+msgid "This meta key is busy with another batch. Waiting…"
+msgstr "Ezen a meta kulcson épp egy másik köteg fut. Várakozás…"

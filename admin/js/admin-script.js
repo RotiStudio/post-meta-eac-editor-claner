@@ -16,11 +16,21 @@
 	window.rspmeacScriptLoaded = true;
 
 	// Prevents multiple bulk operations from running in parallel.
-	var bulkActionRunning = false;
+	let bulkActionRunning = false;
 
-	// Number of automatic retries after a failed/lost request. The server
-	// stores a per-operation checkpoint, so resending the same batch is safe.
-	var MAX_RETRIES = 2;
+	// Number of automatic retries after a failed/lost request or a busy meta
+	// key. The server stores a per-operation checkpoint and runs one batch per
+	// meta key at a time, so resending the same batch is safe.
+	const MAX_RETRIES = 3;
+
+	// Wait before a retry: after a lost request, and when the meta key is busy
+	// (the first attempt of a batch whose response was lost may still run).
+	const RETRY_DELAY = 2000;
+	const BUSY_RETRY_DELAY = 5000;
+
+	// A busy key usually frees up when the running batch finishes, which can
+	// take a while for large batches: wait up to 12 x 5 seconds.
+	const MAX_BUSY_RETRIES = 12;
 
 	/**
 	 * Generate a unique operation id for one logical operation.
@@ -36,13 +46,25 @@
 	}
 
 	/**
+	 * Read the error message of a failed AJAX response.
+	 *
+	 * @param {Object} response AJAX response.
+	 * @return {string} Server message, or the generic error text.
+	 */
+	function getResponseMessage( response ) {
+		return response && response.data && response.data.message
+			? response.data.message
+			: rspmeacData.i18n.error;
+	}
+
+	/**
 	 * Format an integer for progress display (locale-aware when available).
 	 *
 	 * @param {number} value Number to format.
 	 * @return {string} Formatted number.
 	 */
 	function formatProgressNumber( value ) {
-		var number = parseInt( value, 10 ) || 0;
+		const number = parseInt( value, 10 ) || 0;
 		if ( window.Intl && 'function' === typeof Intl.NumberFormat ) {
 			return new Intl.NumberFormat().format( number );
 		}
@@ -57,15 +79,16 @@
 	 * @return {string} Progress text.
 	 */
 	function formatProcessingProgress( completed, total ) {
-		var safeTotal = Math.max( 0, parseInt( total, 10 ) || 0 );
-		var safeCompleted = Math.max( 0, parseInt( completed, 10 ) || 0 );
+		const safeTotal = Math.max( 0, parseInt( total, 10 ) || 0 );
+		let safeCompleted = Math.max( 0, parseInt( completed, 10 ) || 0 );
 		if ( safeTotal > 0 ) {
 			safeCompleted = Math.min( safeCompleted, safeTotal );
 		}
-		var percent = safeTotal > 0 ? Math.min( 100, Math.round( ( safeCompleted / safeTotal ) * 100 ) ) : 0;
-		var template = rspmeacData.i18n.processingProgress || 'Processing: %1$d%% (%2$s / %3$s)';
+		const percent = safeTotal > 0
+			? Math.min( 100, Math.round( ( safeCompleted / safeTotal ) * 100 ) )
+			: 0;
 
-		return template
+		return rspmeacData.i18n.processingProgress
 			.replace( '%1$d', String( percent ) )
 			.replace( '%2$s', formatProgressNumber( safeCompleted ) )
 			.replace( '%3$s', formatProgressNumber( safeTotal ) )
@@ -118,13 +141,13 @@
 			renderProcessingProgress( statusEl, 0, 0 );
 		}
 
-		var postData = {
-			action:      'rspmeac_process_meta',
-			nonce:       rspmeacData.nonces.process,
-			meta_key:    metaKey,
+		const postData = {
+			action: 'rspmeac_process_meta',
+			nonce: rspmeacData.nonces.process,
+			meta_key: metaKey,
 			action_type: actionType,
-			cursor:      cursor,
-			op_id:       opId,
+			cursor,
+			op_id: opId,
 		};
 
 		if ( extraData ) {
@@ -135,16 +158,31 @@
 		}
 
 		/**
-		 * Handle a failed or lost request: retry the same batch a few times.
+		 * Retry the same batch a few times after a lost request or a busy key.
 		 * The server-side checkpoint guarantees that rows already processed
 		 * by a batch whose response was lost are not processed again.
+		 *
+		 * @param {string} message Status text while waiting.
+		 * @param {number} delay   Wait in milliseconds.
+		 * @param {number} limit   Maximum number of retries.
+		 * @return {boolean} False when no retry is left.
+		 */
+		function retryLater( message, delay, limit ) {
+			if ( retryCount >= limit ) {
+				return false;
+			}
+			statusEl.text( message );
+			setTimeout( function () {
+				processMeta( metaKey, actionType, cursor, statusEl, callback, extraData, opId, retryCount + 1 );
+			}, delay );
+			return true;
+		}
+
+		/**
+		 * Handle a failed or lost request.
 		 */
 		function handleFailure() {
-			if ( retryCount < MAX_RETRIES ) {
-				statusEl.text( rspmeacData.i18n.retrying );
-				setTimeout( function () {
-					processMeta( metaKey, actionType, cursor, statusEl, callback, extraData, opId, retryCount + 1 );
-				}, 2000 );
+			if ( retryLater( rspmeacData.i18n.retrying, RETRY_DELAY, MAX_RETRIES ) ) {
 				return;
 			}
 			statusEl.text( rspmeacData.i18n.error );
@@ -158,21 +196,23 @@
 			postData,
 			function ( response ) {
 				if ( ! response.success ) {
-					// Server-side validation/lock/DB error: show the exact
-					// message and stop, do not retry blindly.
-					var message = ( response.data && response.data.message )
-						? response.data.message
-						: rspmeacData.i18n.error;
-					statusEl.text( message );
+					const isBusy = !! ( response.data && response.data.busy );
+
+					if ( isBusy && retryLater( getResponseMessage( response ), BUSY_RETRY_DELAY, MAX_BUSY_RETRIES ) ) {
+						return;
+					}
+					// Server-side validation/lock/DB error (or a key that stayed
+					// busy): show the final message and stop, do not retry blindly.
+					statusEl.text( isBusy ? rspmeacData.i18n.busyGiveUp : getResponseMessage( response ) );
 					if ( 'function' === typeof callback ) {
-						callback( false );
+						callback( false, response.data );
 					}
 					return;
 				}
 
-				var data = response.data;
-				var total = 'undefined' !== typeof data.total ? parseInt( data.total, 10 ) : 0;
-				var completed = 'undefined' !== typeof data.completed ? parseInt( data.completed, 10 ) : 0;
+				const data = response.data;
+				const total = 'undefined' !== typeof data.total ? parseInt( data.total, 10 ) : 0;
+				const completed = 'undefined' !== typeof data.completed ? parseInt( data.completed, 10 ) : 0;
 
 				if ( extraData && 'function' === typeof extraData._onProgress ) {
 					extraData._onProgress( completed, total );
@@ -181,28 +221,25 @@
 				}
 
 				// Accumulate skipped row count across batches.
-				var skippedTotal =
+				const skippedTotal =
 					( extraData && extraData._skippedTotal ? extraData._skippedTotal : 0 ) +
 					( data.skipped || 0 );
 
 				if ( data.has_more ) {
-					var nextExtra = $.extend( {}, extraData, { _skippedTotal: skippedTotal } );
+					const nextExtra = $.extend( {}, extraData, { _skippedTotal: skippedTotal } );
 					// Keyset cursor from the server: retries can never step
 					// backwards, batches can never skip or repeat posts.
 					processMeta( metaKey, actionType, data.next_cursor, statusEl, callback, nextExtra, opId, 0 );
+					return;
+				}
+
+				if ( skippedTotal > 0 ) {
+					statusEl.text( rspmeacData.i18n.doneSkipped.replace( '%d', skippedTotal ) );
 				} else {
-					if ( skippedTotal > 0 ) {
-						statusEl.text( rspmeacData.i18n.doneSkipped.replace( '%d', skippedTotal ) );
-					} else {
-						statusEl.text( rspmeacData.i18n.done );
-					}
-					if ( 'function' === typeof callback ) {
-						callback( true, data );
-					} else {
-						setTimeout( function () {
-							window.location.reload();
-						}, 1500 );
-					}
+					statusEl.text( rspmeacData.i18n.done );
+				}
+				if ( 'function' === typeof callback ) {
+					callback( true, data );
 				}
 			}
 		).fail( handleFailure );
@@ -220,12 +257,13 @@
 			$row.next( 'tr.rspmeac-inline-edit-row' ).remove();
 			$row.fadeOut( 400, function () {
 				$( this ).remove();
+				syncSelectionState();
 			} );
 			return;
 		}
 
-		var $cells = $row.children( 'td' );
-		var $countCell = $cells.eq( 3 );
+		const $cells = $row.children( 'td' );
+		const $countCell = $cells.eq( 3 );
 
 		$cells.eq( 1 ).text( rowData.source || '' );
 		$cells.eq( 2 ).text( rowData.post_types || '' );
@@ -238,60 +276,126 @@
 		$cells.eq( 4 ).text( rowData.size || '' );
 		$cells.eq( 5 ).text( rowData.sample || '' );
 		$row.find( 'input[type="checkbox"]' ).prop( 'checked', false );
+		syncSelectionState();
 	}
 
 	/**
-	 * Refresh overview data for selected meta keys only.
+	 * Request fresh overview row data for the given meta keys.
+	 *
+	 * @param {Array} metaKeys Array of meta keys.
+	 * @return {Object} jqXHR.
+	 */
+	function fetchOverviewRows( metaKeys ) {
+		return $.post( rspmeacData.ajaxUrl, {
+			action: 'rspmeac_refresh_meta_overview',
+			nonce: rspmeacData.nonces.refresh,
+			meta_keys: metaKeys,
+		} );
+	}
+
+	/**
+	 * Apply a refresh response to the affected table rows.
+	 *
+	 * @param {Array}  metaKeys Array of meta keys.
+	 * @param {Object} rowMap   Map of meta key => jQuery row.
+	 * @param {Object} response AJAX response.
+	 * @return {void}
+	 */
+	function applyOverviewRows( metaKeys, rowMap, response ) {
+		const rows = response.data && response.data.rows ? response.data.rows : {};
+
+		metaKeys.forEach( function ( key ) {
+			if ( rowMap[ key ] ) {
+				applyOverviewRowData( rowMap[ key ], rows[ key ] );
+			}
+		} );
+	}
+
+	/**
+	 * Refresh rows after an operation without touching the status message.
+	 *
+	 * Runs after success and after failure too, so rows already processed
+	 * before an error also show their current counts, size and sample.
+	 *
+	 * @param {Array}  metaKeys Array of meta keys.
+	 * @param {Object} rowMap   Map of meta key => jQuery row.
+	 * @return {void}
+	 */
+	function refreshRowsQuietly( metaKeys, rowMap ) {
+		fetchOverviewRows( metaKeys ).done( function ( response ) {
+			if ( response && response.success ) {
+				applyOverviewRows( metaKeys, rowMap, response );
+			}
+		} );
+	}
+
+	/**
+	 * Build a meta key => row map that is safe for any key (no prototype).
+	 *
+	 * @return {Object} Empty map.
+	 */
+	function createRowMap() {
+		return Object.create( null );
+	}
+
+	/**
+	 * Update a table row after an operation on its meta key finished.
+	 *
+	 * The final batch response carries the refreshed row (the server already
+	 * refreshed the overview cache), so no extra scan is needed. Only when
+	 * that response is missing (lost request, validation error) the row is
+	 * fetched separately.
+	 *
+	 * @param {string} metaKey Meta key.
+	 * @param {Object} $row    jQuery data row.
+	 * @param {Object} data    Response data of the last batch (optional).
+	 * @return {void}
+	 */
+	function updateRowAfterOperation( metaKey, $row, data ) {
+		if ( ! $row || ! $row.length ) {
+			return;
+		}
+
+		if ( data && data.row ) {
+			applyOverviewRowData( $row, data.row );
+			return;
+		}
+
+		const rowMap = createRowMap();
+		rowMap[ metaKey ] = $row;
+		refreshRowsQuietly( [ metaKey ], rowMap );
+	}
+
+	/**
+	 * Refresh overview data for selected meta keys only (bulk Refresh data).
 	 *
 	 * @param {Array}    metaKeys Array of meta keys.
 	 * @param {Object}   statusEl jQuery status element.
-	 * @param {Object}   $rowMap  Map of meta key => jQuery row.
+	 * @param {Object}   rowMap   Map of meta key => jQuery row.
 	 * @param {Function} onDone   Completion callback.
 	 * @return {void}
 	 */
-	function refreshSelectedOverview( metaKeys, statusEl, $rowMap, onDone ) {
-		var total = metaKeys.length;
+	function refreshSelectedOverview( metaKeys, statusEl, rowMap, onDone ) {
+		const total = metaKeys.length;
 
 		renderProcessingProgress( statusEl, 0, total );
 
-		$.post(
-			rspmeacData.ajaxUrl,
-			{
-				action:    'rspmeac_refresh_meta_overview',
-				nonce:     rspmeacData.nonces.refresh,
-				meta_keys: metaKeys,
-			},
-			function ( response ) {
+		fetchOverviewRows( metaKeys )
+			.done( function ( response ) {
 				if ( ! response.success ) {
-					var message = ( response.data && response.data.message )
-						? response.data.message
-						: rspmeacData.i18n.error;
-					statusEl.text( message );
-					if ( 'function' === typeof onDone ) {
-						onDone( false );
-					}
+					statusEl.text( getResponseMessage( response ) );
+					onDone( false );
 					return;
 				}
 
 				renderProcessingProgress( statusEl, total, total );
-
-				var rows = ( response.data && response.data.rows ) ? response.data.rows : {};
-				$.each( metaKeys, function ( index, key ) {
-					if ( $rowMap[ key ] ) {
-						applyOverviewRowData( $rowMap[ key ], rows[ key ] );
-					}
-				} );
-
-				if ( 'function' === typeof onDone ) {
-					onDone( true );
-				}
-			}
-		).fail( function () {
-			statusEl.text( rspmeacData.i18n.error );
-			if ( 'function' === typeof onDone ) {
+				applyOverviewRows( metaKeys, rowMap, response );
+				onDone( true );
+			} )
+			.fail( function () {
+				statusEl.text( rspmeacData.i18n.error );
 				onDone( false );
-			}
-		} );
+			} );
 	}
 
 	/**
@@ -300,13 +404,14 @@
 	 * @param {Array}    metaKeys   Array of meta keys.
 	 * @param {string}   actionType Action type.
 	 * @param {Object}   statusEl   jQuery element for status display.
+	 * @param {Object}   rowMap     Map of meta key => jQuery row.
 	 * @param {Function} onDone     Callback when everything is finished.
 	 */
-	function processBulkAction( metaKeys, actionType, statusEl, onDone ) {
-		var index = 0;
-		var bulkTotal = 0;
-		var finishedBefore = 0;
-		var keyTotals = {};
+	function processBulkAction( metaKeys, actionType, statusEl, rowMap, onDone ) {
+		let index = 0;
+		let bulkTotal = 0;
+		let finishedBefore = 0;
+		let keyTotals = {};
 
 		/**
 		 * Paint overall bulk progress into the shared status element.
@@ -329,13 +434,11 @@
 		 */
 		function processNext() {
 			if ( index >= metaKeys.length ) {
-				if ( 'function' === typeof onDone ) {
-					onDone( true );
-				}
+				onDone( true );
 				return;
 			}
 
-			var metaKey = metaKeys[ index ];
+			const metaKey = metaKeys[ index ];
 			renderBulkProgress( 0 );
 
 			processMeta(
@@ -344,10 +447,12 @@
 				0,
 				statusEl,
 				function ( success, data ) {
+					// Every finished key updates its row right away, also the
+					// one that stopped with an error (partly processed).
+					updateRowAfterOperation( metaKey, rowMap[ metaKey ], data );
+
 					if ( ! success ) {
-						if ( 'function' === typeof onDone ) {
-							onDone( false );
-						}
+						onDone( false );
 						return;
 					}
 					finishedBefore += keyTotals[ metaKey ] || ( data && data.total ? parseInt( data.total, 10 ) : 0 );
@@ -355,7 +460,7 @@
 					processNext();
 				},
 				{
-					_onProgress: function ( completed ) {
+					_onProgress( completed ) {
 						renderBulkProgress( completed );
 					},
 				}
@@ -364,23 +469,16 @@
 
 		renderProcessingProgress( statusEl, 0, 0 );
 
-		$.post(
-			rspmeacData.ajaxUrl,
-			{
-				action:      'rspmeac_count_meta_operations',
-				nonce:       rspmeacData.nonces.count,
-				action_type: actionType,
-				meta_keys:   metaKeys,
-			},
-			function ( response ) {
+		$.post( rspmeacData.ajaxUrl, {
+			action: 'rspmeac_count_meta_operations',
+			nonce: rspmeacData.nonces.count,
+			action_type: actionType,
+			meta_keys: metaKeys,
+		} )
+			.done( function ( response ) {
 				if ( ! response.success ) {
-					var message = ( response.data && response.data.message )
-						? response.data.message
-						: rspmeacData.i18n.error;
-					statusEl.text( message );
-					if ( 'function' === typeof onDone ) {
-						onDone( false );
-					}
+					statusEl.text( getResponseMessage( response ) );
+					onDone( false );
 					return;
 				}
 
@@ -388,13 +486,11 @@
 				bulkTotal = parseInt( response.data.total, 10 ) || 0;
 				renderBulkProgress( 0 );
 				processNext();
-			}
-		).fail( function () {
-			statusEl.text( rspmeacData.i18n.error );
-			if ( 'function' === typeof onDone ) {
+			} )
+			.fail( function () {
+				statusEl.text( rspmeacData.i18n.error );
 				onDone( false );
-			}
-		} );
+			} );
 	}
 
 	/**
@@ -410,8 +506,22 @@
 	 * Update the Apply buttons' state based on the current selection.
 	 */
 	function updateApplyButtons() {
-		var checked = $( 'input[name="meta_keys[]"]:checked' ).length;
+		const checked = $( 'input[name="meta_keys[]"]:checked' ).length;
 		$( '#doaction, #doaction2' ).prop( 'disabled', 0 === checked );
+	}
+
+	/**
+	 * Sync the Select All checkbox and the Apply buttons with the row checkboxes.
+	 */
+	function syncSelectionState() {
+		const total = $( 'input[name="meta_keys[]"]' ).length;
+		const checked = $( 'input[name="meta_keys[]"]:checked' ).length;
+
+		$( '#cb-select-all-1' )
+			.prop( 'checked', total > 0 && checked === total )
+			.prop( 'indeterminate', checked > 0 && checked < total );
+
+		updateApplyButtons();
 	}
 
 	$( function () {
@@ -421,7 +531,7 @@
 			'click',
 			'a[href*="rspmeac_build="], a[href*="rspmeac_refresh="]',
 			function () {
-				var $link = $( this );
+				const $link = $( this );
 
 				if ( $link.hasClass( 'is-busy' ) ) {
 					return false;
@@ -429,19 +539,22 @@
 
 				$link.addClass( 'is-busy' ).attr( 'aria-disabled', 'true' );
 
-				var waitText =
-					( rspmeacData.i18n && rspmeacData.i18n.readingData )
-						? rspmeacData.i18n.readingData
-						: 'Reading data…';
-
 				if ( $link.hasClass( 'rspmeac-overview-empty__button' ) ) {
 					$link.find( '.dashicons' ).remove();
-					$link.text( waitText );
+					$link.text( rspmeacData.i18n.readingData );
 				} else {
-					$link.attr( 'title', waitText );
+					$link.attr( 'title', rspmeacData.i18n.readingData );
 				}
 			}
 		);
+
+		// Settings page: confirm before the cached index is cleared.
+		$( document ).on( 'submit', '.rspmeac-reset-overview-form', function ( e ) {
+			// eslint-disable-next-line no-alert -- Intentional confirmation dialog.
+			if ( ! window.confirm( rspmeacData.i18n.confirmResetOverview ) ) {
+				e.preventDefault();
+			}
+		} );
 
 		// Add spinner elements next to the Apply buttons.
 		$( '#doaction, #doaction2' ).after( '<span class="spinner rspmeac-bulk-spinner"></span>' );
@@ -462,15 +575,12 @@
 		 * @return {void}
 		 */
 		function applyTableFilters() {
-			var url = new URL( window.location.href );
-			var minLength =
-				rspmeacData && rspmeacData.filterMinLength
-					? parseInt( rspmeacData.filterMinLength, 10 )
-					: 2;
+			const url = new URL( window.location.href );
+			const minLength = parseInt( rspmeacData.filterMinLength, 10 ) || 2;
 
 			$( '.rspmeac-column-filter-input' ).each( function () {
-				var name = this.name;
-				var value = $.trim( $( this ).val() );
+				const name = this.name;
+				const value = String( $( this ).val() ).trim();
 
 				if ( value.length >= minLength ) {
 					url.searchParams.set( name, value );
@@ -480,21 +590,13 @@
 			} );
 
 			$( '.rspmeac-column-filter-select' ).each( function () {
-				var name = this.name;
-				var value = $( this ).val();
+				const name = this.name;
+				const value = $( this ).val();
 
 				if ( value ) {
 					url.searchParams.set( name, value );
 				} else {
 					url.searchParams.delete( name );
-				}
-			} );
-
-			// Keep advanced search params when using column filters.
-			[ 'rspmeac_s', 'rspmeac_s_in', 'rspmeac_s_key', 'rspmeac_s_source' ].forEach( function ( param ) {
-				var current = new URL( window.location.href ).searchParams.get( param );
-				if ( current ) {
-					url.searchParams.set( param, current );
 				}
 			} );
 
@@ -506,13 +608,13 @@
 		$( document ).on( 'click', '.rspmeac-column-filter-toggle', function ( e ) {
 			e.preventDefault();
 
-			var $button = $( this );
-			var panelType = $button.attr( 'data-rspmeac-filter-panel' );
-			var $th = $button.closest( 'th' );
-			var $panel = $th.find(
+			const $button = $( this );
+			const panelType = $button.attr( 'data-rspmeac-filter-panel' );
+			const $th = $button.closest( 'th' );
+			const $panel = $th.find(
 				'.rspmeac-column-filter[data-rspmeac-filter-panel="' + panelType + '"]'
 			);
-			var willOpen = $panel.prop( 'hidden' );
+			const willOpen = $panel.prop( 'hidden' );
 
 			$panel.prop( 'hidden', ! willOpen );
 			$button.attr( 'aria-expanded', willOpen ? 'true' : 'false' );
@@ -531,7 +633,7 @@
 
 		// Enter in a filter search field also applies filters.
 		$( document ).on( 'keydown', '.rspmeac-column-filter-input', function ( e ) {
-			if ( 'Enter' === e.key || 13 === e.keyCode ) {
+			if ( 'Enter' === e.key ) {
 				e.preventDefault();
 				applyTableFilters();
 			}
@@ -544,9 +646,9 @@
 
 		// Toggle the advanced search panel under the Search button.
 		$( '#rspmeac-toggle-advanced-search' ).on( 'click', function () {
-			var $button = $( this );
-			var $panel = $( '#rspmeac-advanced-search-panel' );
-			var willOpen = $panel.prop( 'hidden' );
+			const $button = $( this );
+			const $panel = $( '#rspmeac-advanced-search-panel' );
+			const willOpen = $panel.prop( 'hidden' );
 
 			$panel.prop( 'hidden', ! willOpen );
 			$button.attr( 'aria-expanded', willOpen ? 'true' : 'false' );
@@ -564,16 +666,7 @@
 		} );
 
 		// Individual checkboxes: update the Select All state and the buttons.
-		$( document ).on( 'change', 'input[name="meta_keys[]"]', function () {
-			var total   = $( 'input[name="meta_keys[]"]' ).length;
-			var checked = $( 'input[name="meta_keys[]"]:checked' ).length;
-
-			$( '#cb-select-all-1' )
-				.prop( 'checked', checked === total )
-				.prop( 'indeterminate', checked > 0 && checked < total );
-
-			updateApplyButtons();
-		} );
+		$( document ).on( 'change', 'input[name="meta_keys[]"]', syncSelectionState );
 
 		// Bulk action buttons.
 		$( '#doaction, #doaction2' ).off( 'click.rspmeac' ).on( 'click.rspmeac', function ( e ) {
@@ -583,7 +676,7 @@
 				return;
 			}
 
-			var selectedAction = $( this ).is( '#doaction' )
+			const selectedAction = $( this ).is( '#doaction' )
 				? $( '#bulk-action-selector-top' ).val()
 				: $( '#bulk-action-selector-bottom' ).val();
 
@@ -593,13 +686,13 @@
 				return;
 			}
 
-			var checkedItems = $( 'input[name="meta_keys[]"]:checked' );
+			const checkedItems = $( 'input[name="meta_keys[]"]:checked' );
 
 			if ( 0 === checkedItems.length ) {
 				return;
 			}
 
-			var confirmMsg = rspmeacData.i18n.confirmBulk.replace( '%d', checkedItems.length );
+			const confirmMsg = rspmeacData.i18n.confirmBulk.replace( '%d', checkedItems.length );
 
 			// eslint-disable-next-line no-alert -- Intentional confirmation dialog.
 			if ( ! window.confirm( confirmMsg ) ) {
@@ -609,12 +702,12 @@
 			bulkActionRunning = true;
 
 			// Collect the affected rows for the DOM update.
-			var $rowMap = {};
-			var metaKeys = [];
+			const rowMap = createRowMap();
+			const metaKeys = [];
 			checkedItems.each( function () {
-				var key = $( this ).val();
+				const key = $( this ).val();
 				metaKeys.push( key );
-				$rowMap[ key ] = $( this ).closest( 'tr' );
+				rowMap[ key ] = $( this ).closest( 'tr' );
 			} );
 
 			// Disable the buttons and start the spinner.
@@ -623,12 +716,15 @@
 
 			// Remove any existing status notice and create a new one.
 			$( '.rspmeac-bulk-status' ).remove();
-			var $statusDiv = $( '<div class="notice notice-info rspmeac-bulk-status"><p></p></div>' );
+			const $statusDiv = $( '<div class="notice notice-info rspmeac-bulk-status"><p></p></div>' );
 			$( '#rspmeac-meta-form' ).prepend( $statusDiv );
-			var statusEl = $statusDiv.find( 'p' );
+			const statusEl = $statusDiv.find( 'p' );
 
 			/**
 			 * Shared bulk completion: reset controls and show result notice.
+			 *
+			 * On failure the status already holds the specific error message
+			 * (lock conflict, failed post IDs, connection error), so it is kept.
 			 *
 			 * @param {boolean} success Whether the bulk action succeeded.
 			 * @return {void}
@@ -639,7 +735,6 @@
 				toggleSpinners( false );
 
 				if ( ! success ) {
-					statusEl.text( rspmeacData.i18n.error );
 					$statusDiv.removeClass( 'notice-info' ).addClass( 'notice-error' );
 					return;
 				}
@@ -648,45 +743,28 @@
 				statusEl.text( rspmeacData.i18n.done );
 
 				$( '#cb-select-all-1' ).prop( 'checked', false ).prop( 'indeterminate', false );
+				checkedItems.prop( 'checked', false );
 				updateApplyButtons();
 			}
 
 			if ( 'refresh' === selectedAction ) {
-				refreshSelectedOverview( metaKeys, statusEl, $rowMap, finishBulkAction );
+				refreshSelectedOverview( metaKeys, statusEl, rowMap, finishBulkAction );
 				return;
 			}
 
-			processBulkAction( metaKeys, selectedAction, statusEl, function ( success ) {
-				if ( success ) {
-					// Update the DOM without a full page reload.
-					$.each( $rowMap, function ( key, $row ) {
-						if ( 'delete' === selectedAction ) {
-							$row.next( 'tr.rspmeac-inline-edit-row' ).remove();
-							$row.fadeOut( 400, function () {
-								$( this ).remove();
-							} );
-						} else if ( 'delete_value' === selectedAction ) {
-							$row.find( 'td strong' ).first().text( '0' );
-							$row.find( 'td small' ).remove();
-							$row.find( 'td' ).eq( 5 ).text( '' );
-							$row.find( 'input[type="checkbox"]' ).prop( 'checked', false );
-						}
-					} );
-				}
-
-				finishBulkAction( success );
-			} );
+			// Rows update in place as each key finishes (deleted keys disappear).
+			processBulkAction( metaKeys, selectedAction, statusEl, rowMap, finishBulkAction );
 		} );
 
 		// Toggle Edit / Delete action selects in the merged Actions column.
 		$( document ).on( 'click', '.rspmeac-action-toggle', function ( e ) {
 			e.preventDefault();
 
-			var $button = $( this );
-			var panelType = $button.attr( 'data-rspmeac-action-panel' );
-			var $cell = $button.closest( '.rspmeac-row-actions' );
-			var $panel = $cell.find( '.rspmeac-action-panel--' + panelType );
-			var willOpen = $panel.prop( 'hidden' );
+			const $button = $( this );
+			const panelType = $button.attr( 'data-rspmeac-action-panel' );
+			const $cell = $button.closest( '.rspmeac-row-actions' );
+			const $panel = $cell.find( '.rspmeac-action-panel--' + panelType );
+			const willOpen = $panel.prop( 'hidden' );
 
 			$cell.find( '.rspmeac-action-panel' ).prop( 'hidden', true );
 			$cell.find( '.rspmeac-action-toggle' )
@@ -702,20 +780,20 @@
 
 		// Delete actions dropdown - run the delete when an option is selected.
 		$( document ).on( 'change', '.rspmeac-delete-actions-select', function () {
-			var action   = $( this ).val();
-			var $select  = $( this );
+			const $select = $( this );
+			const action = $select.val();
 			// .attr() keeps the value as a verbatim string; .data() would
 			// type-cast keys such as "null", "true" or JSON-looking strings
 			// and their AJAX validation would then fail.
-			var metaKey  = $select.attr( 'data-key' );
-			var statusEl = $select.closest( 'td' ).find( '.rspmeac-meta-status-delete' );
-			var $row     = $select.closest( 'tr' );
+			const metaKey = $select.attr( 'data-key' );
+			const statusEl = $select.closest( 'td' ).find( '.rspmeac-meta-status-delete' );
+			const $row = $select.closest( 'tr' );
 
 			if ( '' === action ) {
 				return;
 			}
 
-			var confirmMsg = 'delete_value' === action
+			const confirmMsg = 'delete_value' === action
 				? rspmeacData.i18n.confirmDeleteValue
 				: rspmeacData.i18n.confirmDelete;
 
@@ -727,19 +805,9 @@
 
 			$select.prop( 'disabled', true );
 
-			processMeta( metaKey, action, 0, statusEl, function ( success ) {
+			processMeta( metaKey, action, 0, statusEl, function ( success, data ) {
 				$select.prop( 'disabled', false ).val( '' );
-				if ( success && 'delete' === action ) {
-					setTimeout( function () {
-						$row.fadeOut( 400, function () {
-							$( this ).remove();
-						} );
-					}, 800 );
-				} else if ( success && 'delete_value' === action ) {
-					$row.find( 'td strong' ).first().text( '0' );
-					$row.find( 'td small' ).remove();
-					$row.find( 'td' ).eq( 5 ).text( '' );
-				}
+				updateRowAfterOperation( metaKey, $row, data );
 			} );
 		} );
 
@@ -747,19 +815,18 @@
 		 * Close all inline-edit rows and clear their inputs.
 		 */
 		function closeAllInlineEdits() {
-			$( '.rspmeac-inline-edit-row' ).hide();
-			$( '.rspmeac-inline-edit-overwrite, .rspmeac-inline-edit-search-replace' ).hide();
+			$( '.rspmeac-inline-edit-row, .rspmeac-inline-edit-overwrite, .rspmeac-inline-edit-search-replace' ).prop( 'hidden', true );
 			$( '.rspmeac-input-new-value, .rspmeac-input-search, .rspmeac-input-replace' ).val( '' );
 			$( '.rspmeac-meta-status-edit' ).text( '' );
 		}
 
 		// Edit actions dropdown - open the inline edit panel on selection.
 		$( document ).on( 'change', '.rspmeac-edit-actions-select', function () {
-			var action   = $( this ).val();
-			var $select  = $( this );
+			const $select = $( this );
+			const action = $select.val();
 			// Use DOM traversal instead of an attribute selector to avoid breakage
 			// when the meta key contains CSS-special characters (quotes, brackets…).
-			var $editRow = $select.closest( 'tr' ).next( '.rspmeac-inline-edit-row' );
+			const $editRow = $select.closest( 'tr' ).next( '.rspmeac-inline-edit-row' );
 
 			if ( '' === action ) {
 				return;
@@ -768,58 +835,64 @@
 			$select.val( '' );
 
 			closeAllInlineEdits();
+			$editRow.prop( 'hidden', false );
 
 			if ( 'overwrite' === action ) {
-				$editRow.show().find( '.rspmeac-inline-edit-overwrite' ).show();
+				$editRow.find( '.rspmeac-inline-edit-overwrite' ).prop( 'hidden', false );
 				$editRow.find( '.rspmeac-input-new-value' ).trigger( 'focus' );
 			} else {
 				$editRow.data( 'searchReplaceAction', action );
-				$editRow.show().find( '.rspmeac-inline-edit-search-replace' ).show();
+				$editRow.find( '.rspmeac-inline-edit-search-replace' ).prop( 'hidden', false );
 				$editRow.find( '.rspmeac-input-search' ).trigger( 'focus' );
 			}
 		} );
 
+		/**
+		 * Run an edit operation from an inline edit row.
+		 *
+		 * @param {Object} $editRow   jQuery inline edit row.
+		 * @param {string} actionType Action type.
+		 * @param {Object} extraData  Additional POST data.
+		 * @return {void}
+		 */
+		function runInlineEdit( $editRow, actionType, extraData ) {
+			const metaKey = $editRow.attr( 'data-key' );
+			const statusEl = $editRow.find( '.rspmeac-meta-status-edit' ).filter( function () {
+				return ! $( this ).parent().prop( 'hidden' );
+			} );
+			const $buttons = $editRow.find( 'button' );
+
+			$buttons.prop( 'disabled', true );
+
+			processMeta( metaKey, actionType, 0, statusEl, function ( success, data ) {
+				$buttons.prop( 'disabled', false );
+				updateRowAfterOperation( metaKey, $editRow.prev( 'tr' ), data );
+				if ( success ) {
+					setTimeout( closeAllInlineEdits, 1000 );
+				}
+			}, extraData );
+		}
+
 		// Apply Overwrite.
 		$( document ).on( 'click', '.rspmeac-apply-overwrite', function () {
-			var $editRow = $( this ).closest( '.rspmeac-inline-edit-row' );
-			var metaKey  = $editRow.attr( 'data-key' );
-			var newValue = $editRow.find( '.rspmeac-input-new-value' ).val();
-			var statusEl = $editRow.find( '.rspmeac-meta-status-edit' );
-			var $dataRow = $editRow.prev( 'tr' );
-			var $buttons = $editRow.find( 'button' );
+			const $editRow = $( this ).closest( '.rspmeac-inline-edit-row' );
 
 			// eslint-disable-next-line no-alert -- Intentional confirmation dialog.
 			if ( ! window.confirm( rspmeacData.i18n.confirmOverwrite ) ) {
 				return;
 			}
 
-			$buttons.prop( 'disabled', true );
-
-			processMeta( metaKey, 'overwrite', 0, statusEl, function ( success, data ) {
-				$buttons.prop( 'disabled', false );
-				if ( success ) {
-					var displayVal = data && data.new_value ? data.new_value : newValue;
-					if ( displayVal.length > 100 ) {
-						displayVal = displayVal.substring( 0, 100 ) + '\u2026';
-					}
-					$dataRow.find( 'td[data-label]' ).eq( 5 ).text( displayVal );
-					setTimeout( function () {
-						closeAllInlineEdits();
-					}, 1000 );
-				}
-			}, { new_value: newValue } );
+			runInlineEdit( $editRow, 'overwrite', {
+				new_value: $editRow.find( '.rspmeac-input-new-value' ).val(),
+			} );
 		} );
 
 		// Apply Search & Replace.
 		$( document ).on( 'click', '.rspmeac-apply-search-replace', function () {
-			var $editRow     = $( this ).closest( '.rspmeac-inline-edit-row' );
-			var metaKey      = $editRow.attr( 'data-key' );
-			var action       = $editRow.data( 'searchReplaceAction' ) || 'search_replace_value';
-			var searchValue  = $editRow.find( '.rspmeac-input-search' ).val();
-			var replaceValue = $editRow.find( '.rspmeac-input-replace' ).val();
-			var statusEl     = $editRow.find( '.rspmeac-meta-status-edit' );
-			var $buttons     = $editRow.find( 'button' );
-			var confirmMsg   = 'search_replace_value_and_key' === action
+			const $editRow = $( this ).closest( '.rspmeac-inline-edit-row' );
+			const action = $editRow.data( 'searchReplaceAction' ) || 'search_replace_value';
+			const searchValue = $editRow.find( '.rspmeac-input-search' ).val();
+			const confirmMsg = 'search_replace_value_and_key' === action
 				? rspmeacData.i18n.confirmSearchReplaceValueAndKey
 				: rspmeacData.i18n.confirmSearchReplaceValue;
 
@@ -833,16 +906,10 @@
 				return;
 			}
 
-			$buttons.prop( 'disabled', true );
-
-			processMeta( metaKey, action, 0, statusEl, function ( success ) {
-				$buttons.prop( 'disabled', false );
-				if ( success ) {
-					setTimeout( function () {
-						closeAllInlineEdits();
-					}, 1000 );
-				}
-			}, { search_value: searchValue, replace_value: replaceValue } );
+			runInlineEdit( $editRow, action, {
+				search_value: searchValue,
+				replace_value: $editRow.find( '.rspmeac-input-replace' ).val(),
+			} );
 		} );
 
 		// Cancel inline edit.

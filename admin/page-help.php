@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php esc_html_e( 'Do I need to create a backup before using this plugin?', 'post-meta-eac-rotistudio' ); ?>
 		</h3>
 		<div class="rspmeac-faq-answer">
-			<p><?php esc_html_e( 'Yes — always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup.', 'post-meta-eac-rotistudio' ); ?></p>
+			<p><?php esc_html_e( 'Yes - always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup.', 'post-meta-eac-rotistudio' ); ?></p>
 			<p><?php esc_html_e( 'You can create a backup using a backup plugin (e.g. UpdraftPlus, All-in-One WP Migration) or directly from phpMyAdmin by exporting your database.', 'post-meta-eac-rotistudio' ); ?></p>
 		</div>
 	</div>
@@ -38,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="rspmeac-faq-item">
 		<h3 class="rspmeac-faq-question">
 			<span class="dashicons dashicons-controls-pause"></span>
-			<?php esc_html_e( 'The operation is very slow or seems to be stuck — what should I do?', 'post-meta-eac-rotistudio' ); ?>
+			<?php esc_html_e( 'The operation is very slow or seems to be stuck - what should I do?', 'post-meta-eac-rotistudio' ); ?>
 		</h3>
 		<div class="rspmeac-faq-answer">
 			<p><?php esc_html_e( 'The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size in the Settings page.', 'post-meta-eac-rotistudio' ); ?></p>
