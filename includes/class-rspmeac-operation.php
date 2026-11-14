@@ -229,7 +229,7 @@ final class RSPMEAC_Operation {
 			return new WP_Error( 'rspmeac_invalid_action', __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) );
 		}
 
-		if ( ! $rspmeac_op['dry_run'] && ! preg_match( '/^[a-z0-9_-]{8,64}$/', $rspmeac_op['op_id'] ) ) {
+		if ( ! $rspmeac_op['dry_run'] && ! preg_match( '/^[a-z0-9_-]{8,64}\z/', $rspmeac_op['op_id'] ) ) {
 			return new WP_Error( 'rspmeac_invalid_op_id', __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) );
 		}
 

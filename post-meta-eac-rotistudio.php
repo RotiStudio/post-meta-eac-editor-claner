@@ -97,14 +97,19 @@ add_action( 'admin_init', 'rspmeac_ensure_capability', 5 );
  * the plugin MO when a global language pack exists. Explicitly merge the
  * plugin MO so new strings ship with each plugin release.
  *
- * The plugin has no front-end output, so translations load in admin only.
+ * The plugin has no front-end output, so translations load for the admin
+ * screens (on 'init') and for the plugin's own REST routes (from their
+ * permission check, so other REST requests do not load them).
  *
  * @return void
  */
 function rspmeac_load_textdomain() {
-	if ( ! is_admin() ) {
+	static $rspmeac_loaded = false;
+
+	if ( $rspmeac_loaded || ( ! is_admin() && ! wp_is_serving_rest_request() ) ) {
 		return;
 	}
+	$rspmeac_loaded = true;
 
 	$rspmeac_domain = 'post-meta-eac-rotistudio';
 	$rspmeac_rel    = dirname( plugin_basename( __FILE__ ) ) . '/languages';
@@ -118,9 +123,10 @@ function rspmeac_load_textdomain() {
 		load_textdomain( $rspmeac_domain, $rspmeac_mofile, $rspmeac_locale );
 	}
 }
-add_action( 'plugins_loaded', 'rspmeac_load_textdomain', 1 );
+add_action( 'init', 'rspmeac_load_textdomain', 1 );
 
 add_action( 'init', 'rspmeac_register_settings', 10 );
+add_action( 'rest_api_init', 'rspmeac_register_rest_routes', 10 );
 
 /**
  * Announce that the plugin is loaded, for add-ons that use RSPMEAC_API.

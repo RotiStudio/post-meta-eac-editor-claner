@@ -86,6 +86,7 @@ function rspmeac_load_services() {
 	require_once RSPMEAC_PATH . 'includes/class-rspmeac-operation.php';
 	require_once RSPMEAC_PATH . 'includes/class-rspmeac-row-formatter.php';
 	require_once RSPMEAC_PATH . 'includes/class-rspmeac-api.php';
+	require_once RSPMEAC_PATH . 'includes/rest/class-rspmeac-rest-controller.php';
 }
 
 /**
@@ -100,4 +101,14 @@ function rspmeac_load_services() {
 function rspmeac_register_settings() {
 	require_once RSPMEAC_PATH . 'includes/class-rspmeac-settings.php';
 	RSPMEAC_Settings::register();
+}
+
+/**
+ * Register the REST routes of the admin app.
+ *
+ * @return void
+ */
+function rspmeac_register_rest_routes() {
+	rspmeac_load_services();
+	RSPMEAC_REST_Controller::register_routes();
 }

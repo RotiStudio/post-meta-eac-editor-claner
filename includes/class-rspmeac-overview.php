@@ -73,6 +73,18 @@ final class RSPMEAC_Overview {
 	}
 
 	/**
+	 * Whether a meta key is in the cached overview.
+	 *
+	 * @param string $meta_key Meta key.
+	 * @return bool
+	 */
+	public static function has_key( $meta_key ) {
+		$rspmeac_overview = self::get();
+
+		return false !== $rspmeac_overview && in_array( $meta_key, $rspmeac_overview['meta_keys'], true );
+	}
+
+	/**
 	 * Clear the cached overview (the dashboard shows the Read data screen again).
 	 *
 	 * @return void

@@ -18,8 +18,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  *
  * Removes plugin options, the cached overview index and field content search
  * results (transients), leftover operation checkpoints (rspmeac_op_*) and
- * lock rows (rspmeac_lock_*), and the custom capability granted to
- * administrators on activation.
+ * lock rows (rspmeac_lock_*), the per-user dismissal of the backup notice,
+ * and the custom capability granted to administrators on activation.
  *
  * Does not delete rows from wp_postmeta.
  *
@@ -56,6 +56,9 @@ function rspmeac_uninstall_site_data() {
 			delete_option( $rspmeac_lock_option );
 		}
 	}
+
+	// Remove the per-user dismissal of the backup notice on this site.
+	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'rspmeac_backup_notice_dismissed', '', true );
 
 	// Remove the capability granted on activation.
 	$rspmeac_role = get_role( 'administrator' );

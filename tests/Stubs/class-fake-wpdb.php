@@ -59,6 +59,15 @@ class Fake_Wpdb {
 	public $handler = null;
 
 	/**
+	 * Table prefix of the current site.
+	 *
+	 * @return string
+	 */
+	public function get_blog_prefix() {
+		return 'wp_';
+	}
+
+	/**
 	 * Escape for LIKE.
 	 *
 	 * @param string $text Text.

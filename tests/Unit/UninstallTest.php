@@ -70,6 +70,12 @@ final class UninstallTest extends TestCase {
 				return true;
 			}
 		);
+		Functions\when( 'delete_metadata' )->alias(
+			function ( $type, $id, $key, $value, $all ) use ( &$site ) {
+				$this->deleted[] = $site . ':' . $type . ':' . $key . ( $all ? ':all' : '' );
+				return true;
+			}
+		);
 		$role = \Mockery::mock();
 		$role->shouldReceive( 'remove_cap' )->with( 'manage_post_meta_cleanup' );
 		Functions\when( 'get_role' )->justReturn( $role );
@@ -96,6 +102,7 @@ final class UninstallTest extends TestCase {
 				'1:transient:rspmeac_meta_overview_lock',
 				'1:rspmeac_op_abc',
 				'1:_transient_rspmeac_fcs_def',
+				'1:user:wp_rspmeac_backup_notice_dismissed:all',
 			),
 			$this->deleted
 		);

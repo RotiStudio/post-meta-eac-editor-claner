@@ -21,6 +21,7 @@ require_once RSPMEAC_TESTS_PLUGIN_DIR . 'vendor/brain/monkey/inc/wp-helper-funct
 require_once __DIR__ . '/Stubs/wp-functions.php';
 require_once __DIR__ . '/Stubs/class-wp-error.php';
 require_once __DIR__ . '/Stubs/class-fake-wpdb.php';
+require_once __DIR__ . '/Stubs/class-wp-rest.php';
 
 require_once RSPMEAC_TESTS_PLUGIN_DIR . 'post-meta-eac-rotistudio.php';
 rspmeac_load_services();
