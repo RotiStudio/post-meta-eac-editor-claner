@@ -1,0 +1,33 @@
+/**
+ * RS Sitekit: license state cards of the Pro page.
+ */
+.rsk-grid--licenses {
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	align-items: start;
+}
+
+.rsk-license {
+	display: grid;
+	gap: 12px;
+	align-content: start;
+	justify-items: start;
+	padding: 16px;
+	border: 1px solid var(--rsk-line);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-surface);
+}
+
+.rsk-license.is-active {
+	border: 2px solid var(--rsk-950);
+}
+
+.rsk-license__title {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	font-weight: 400;
+}
+
+.rsk-license p {
+	margin: 0;
+}

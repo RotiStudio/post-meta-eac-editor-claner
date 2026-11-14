@@ -1,0 +1,35 @@
+{
+    "name": "rotistudio/post-meta-eac-rotistudio",
+    "description": "Post Meta bulk editor to delete unused data, overwrite values, run search and replace, and clean your database directly from the admin panel.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://rotistudio.com/plugins/post-meta-eac-editor-cleaner/",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "brain/monkey": "^2.6",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpunit/phpunit": "^9.6",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "RotiStudio\\PostMetaEacRotistudio\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "phpcs --standard=WordPress,PHPCompatibilityWP --runtime-set testVersion 7.4- --runtime-set text_domain post-meta-eac-rotistudio --runtime-set prefixes rspmeac,RSPMEAC --runtime-set minimum_wp_version 6.6 --extensions=php --ignore=*/vendor/*,*/node_modules/*,*/build/*,*/dist-check/*,*/tests/*,*/index.php -s .",
+        "lint:fix": "phpcbf --standard=WordPress --runtime-set text_domain post-meta-eac-rotistudio --runtime-set prefixes rspmeac,RSPMEAC --runtime-set minimum_wp_version 6.6 --extensions=php --ignore=*/vendor/*,*/node_modules/*,*/build/*,*/dist-check/*,*/tests/*,*/index.php .",
+        "test": "phpunit"
+    }
+}

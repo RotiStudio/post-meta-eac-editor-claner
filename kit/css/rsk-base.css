@@ -1,0 +1,452 @@
+/**
+ * RS Sitekit: page root, cards, grids, field labels and help text, empty
+ * state, progress.
+ */
+.rsk-app {
+	max-width: 1240px;
+	color: var(--rsk-text);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.rsk-page {
+	display: block;
+	min-width: 0;
+}
+
+.rsk-stack {
+	display: grid;
+	gap: 24px;
+	min-width: 0;
+}
+
+.rsk-stack--tight {
+	gap: 12px;
+}
+
+.rsk-grid {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+.rsk-grid > * {
+	min-width: 0;
+}
+
+.rsk-grid--2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rsk-grid--3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rsk-grid--2-1 {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	align-items: start;
+}
+
+.rsk-muted {
+	color: var(--rsk-muted);
+}
+
+.rsk-help {
+	margin: 0;
+	color: var(--rsk-muted);
+	font-size: 13px;
+}
+
+.rsk-inline {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.rsk-inline .components-spinner {
+	margin: 0;
+}
+
+/* Card: title, description and content are direct children of one grid. */
+.rsk-card {
+	display: grid;
+	gap: 16px;
+	align-content: start;
+	min-width: 0;
+	padding: 16px 20px 20px;
+	border: 1px solid var(--rsk-line);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-surface);
+}
+
+.rsk-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.rsk-card__title {
+	margin: 0;
+	padding: 0;
+	color: var(--rsk-text);
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 1.35;
+}
+
+.rsk-card__description {
+	max-width: 80ch;
+	margin: -12px 0 0;
+	color: var(--rsk-muted);
+}
+
+/* Field labels: sentence case 15px instead of the components' 11px capitals;
+   help text in the AAA gray. The input control label gets a runtime rule
+   with a triple class, so its selectors here are one step stronger. */
+.rsk-app .components-base-control__label,
+.rsk-wrap .rsk-app .components-input-control__label.components-input-control__label,
+.rsk-app .components-form-token-field__label,
+.rsk-portal .components-base-control__label,
+.rsk-portal.rsk-portal .components-input-control__label.components-input-control__label {
+	color: var(--rsk-text);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-transform: none;
+}
+
+.rsk-app .components-base-control__help,
+.rsk-app .components-form-token-field__help,
+.rsk-portal .components-base-control__help {
+	color: var(--rsk-muted);
+	font-size: 13px;
+}
+
+.rsk-app .components-checkbox-control__label,
+.rsk-app .components-toggle-control__label,
+.rsk-app .components-radio-control__label {
+	color: var(--rsk-text);
+	font-size: 14px;
+}
+
+/* Label and value pairs. */
+.rsk-kv {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 12px;
+	margin: 0;
+}
+
+.rsk-kv dt {
+	color: var(--rsk-muted);
+}
+
+.rsk-kv dd {
+	margin: 0;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+
+/* Empty state. */
+.rsk-empty {
+	display: grid;
+	gap: 12px;
+	justify-items: center;
+	padding: 32px 24px;
+	border: 1px dashed var(--rsk-line-strong);
+	border-radius: var(--rsk-radius-card);
+	text-align: center;
+}
+
+.rsk-empty p {
+	margin: 0;
+	max-width: 60ch;
+}
+
+/* Progress: label and value on one line, the bar under them. */
+.rsk-progress {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px 12px;
+	max-width: 420px;
+}
+
+.rsk-progress__label {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.rsk-progress__label .components-spinner {
+	margin: 0;
+}
+
+.rsk-progress__value {
+	font-variant-numeric: tabular-nums;
+}
+
+.rsk-progress__bar {
+	grid-column: 1 / -1;
+	width: 100%;
+	height: 8px;
+	overflow: hidden;
+	border: 0;
+	border-radius: 4px;
+	background: var(--rsk-line);
+	appearance: none;
+}
+
+.rsk-progress__bar::-webkit-progress-bar {
+	background: var(--rsk-line);
+}
+
+.rsk-progress__bar::-webkit-progress-value {
+	background: var(--rsk-900);
+}
+
+.rsk-progress__bar::-moz-progress-bar {
+	background: var(--rsk-900);
+}
+
+@media (max-width: 1100px) {
+
+	.rsk-grid--3 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 782px) {
+
+	.rsk-grid--2,
+	.rsk-grid--3,
+	.rsk-grid--2-1 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.rsk-card {
+		padding: 16px;
+	}
+}
+
+/* Settings section and two-column field rows (like the WP form table). */
+.rsk-settings {
+	display: grid;
+	gap: 4px;
+}
+
+.rsk-settings__title {
+	margin: 0;
+	padding: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rsk-settings__description {
+	margin: 0 0 8px;
+	max-width: 80ch;
+	color: var(--rsk-muted);
+}
+
+.rsk-field-row {
+	display: grid;
+	grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+	gap: 8px 24px;
+	padding: 16px 0;
+	border-top: 1px solid var(--rsk-line);
+}
+
+.rsk-field-row__label {
+	display: flex;
+	gap: 4px;
+	align-items: flex-start;
+	align-self: start;
+	padding-top: 10px;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.rsk-field-row__control {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	max-width: 640px;
+}
+
+/* Help icon next to a label. */
+.rsk-help-tip.components-button {
+	min-width: 24px;
+	height: 24px;
+	padding: 0;
+	color: var(--rsk-900);
+}
+
+/* Content that expands and fades in, and collapses and fades out (Collapse:
+   conditional settings, disclosure panels, table detail rows; the FAQ answers
+   expand without fading). 200ms, the same as COLLAPSE_DURATION in the script.
+   Once open, nothing is clipped (lists and popovers inside can overflow). */
+.rsk-collapse {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 200ms ease;
+}
+
+.rsk-collapse.is-open {
+	grid-template-rows: 1fr;
+}
+
+.rsk-collapse--fade {
+	opacity: 0;
+	transition: grid-template-rows 200ms ease, opacity 200ms ease;
+}
+
+.rsk-collapse--fade.is-open {
+	opacity: 1;
+}
+
+.rsk-collapse__clip {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.rsk-collapse.is-settled > .rsk-collapse__clip {
+	overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.rsk-collapse,
+	.rsk-collapse--fade {
+		transition: none;
+	}
+}
+
+/* Settings revealed by a controller: indented under it. */
+.rsk-conditional {
+	display: grid;
+	gap: 16px;
+	margin: 4px 0 0 8px;
+	padding: 4px 0 4px 16px;
+	border-left: 3px solid var(--rsk-mint);
+}
+
+/* Module cards (overview grid): the whole card is a link. */
+.rsk-module,
+.rsk-module:visited {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px;
+	align-content: start;
+	align-items: start;
+	padding: 16px;
+	border: 1px solid var(--rsk-line-strong);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-surface);
+	color: var(--rsk-text);
+	text-decoration: none;
+}
+
+.rsk-module:hover {
+	border-color: var(--rsk-900);
+	background: var(--rsk-gray);
+	color: var(--rsk-text);
+}
+
+.rsk-module:focus,
+.rsk-module:active {
+	outline: none;
+	box-shadow: none;
+	color: var(--rsk-text);
+	text-decoration: none;
+}
+
+.rsk-module:focus-visible {
+	outline: 2px solid var(--rsk-900);
+	outline-offset: 2px;
+}
+
+.rsk-module__title {
+	color: var(--rsk-900);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rsk-module__description,
+.rsk-module__counter {
+	grid-column: 1 / -1;
+}
+
+.rsk-module__description {
+	color: var(--rsk-muted);
+}
+
+.rsk-module__counter {
+	padding-top: 8px;
+	border-top: 1px solid var(--rsk-line);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Questions and answers. */
+.rsk-faq {
+	border-top: 1px solid var(--rsk-line-strong);
+}
+
+.rsk-faq__item {
+	border-bottom: 1px solid var(--rsk-line-strong);
+}
+
+.rsk-faq__question {
+	padding: 12px 0;
+	color: var(--rsk-900);
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.rsk-faq__question:focus-visible {
+	outline: 2px solid var(--rsk-900);
+	outline-offset: 2px;
+}
+
+.rsk-faq__answer-content {
+	max-width: 80ch;
+	padding-bottom: 12px;
+}
+
+.rsk-faq__answer-content > :first-child {
+	margin-top: 0;
+}
+
+.rsk-faq__answer-content > :last-child {
+	margin-bottom: 0;
+}
+
+/* Disclosure (for example advanced search): the button keeps its width, the
+   panel opens under it. */
+.rsk-disclosure__toggle.components-button {
+	justify-self: start;
+}
+
+.rsk-disclosure__panel {
+	display: grid;
+	gap: 16px;
+	margin-top: 8px;
+	padding: 16px;
+	border: 1px solid var(--rsk-line-strong);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-gray);
+}
+
+@media (max-width: 782px) {
+
+	.rsk-field-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.rsk-field-row__label {
+		padding-top: 0;
+	}
+}

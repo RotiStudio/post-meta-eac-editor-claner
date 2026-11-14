@@ -1,0 +1,369 @@
+/**
+ * RS Sitekit: data table, toolbar, row actions and pagination.
+ */
+.rsk-table-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.rsk-table-tools__count {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+}
+
+.rsk-table-wrap {
+	position: relative;
+	overflow-x: auto;
+	border: 1px solid var(--rsk-line-strong);
+	border-radius: var(--rsk-radius-card);
+}
+
+.rsk-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.rsk-table thead th,
+.rsk-table thead td {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--rsk-line-strong);
+	background: var(--rsk-page);
+	color: var(--rsk-text);
+	font-weight: 600;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.rsk-table tbody td {
+	padding: 12px;
+	border-bottom: 1px solid var(--rsk-line-strong);
+	vertical-align: top;
+}
+
+.rsk-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.rsk-table tbody tr:nth-child(even) {
+	background: var(--rsk-gray);
+}
+
+.rsk-table tbody tr:hover {
+	background: var(--rsk-mint-soft);
+}
+
+.rsk-table tbody tr.is-selected {
+	background: var(--rsk-mint-soft);
+}
+
+.rsk-table__check {
+	width: 32px;
+}
+
+.rsk-table input[type="checkbox"] {
+	margin: 0;
+}
+
+.rsk-table__num {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.rsk-table th.rsk-table__num {
+	text-align: right;
+}
+
+.rsk-table__nowrap {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.rsk-table__sort {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.rsk-table__sort.is-sorted {
+	color: var(--rsk-text);
+}
+
+/* The WordPress list table sort indicator (both arrows, Dashicons): the arrow of the current direction is solid,
+   the others are faint (35% opacity, like the core light gray). The core rules are repeated here, so the kit does not depend on list-tables.css. */
+.rsk-table__sort .sorting-indicators {
+	display: grid;
+}
+
+.rsk-table__sort .sorting-indicator {
+	display: block;
+	width: 10px;
+	height: 4px;
+	margin-top: 4px;
+	margin-left: 3px;
+}
+
+.rsk-table__sort .sorting-indicator::before {
+	position: relative;
+	top: -4px;
+	left: -8px;
+	display: inline-block;
+	padding: 0;
+	color: var(--rsk-text);
+	font: normal 20px/1 dashicons;
+	line-height: 0.5;
+	vertical-align: top;
+	opacity: 0.35;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.rsk-table__sort .sorting-indicator.asc::before {
+	content: "\f142";
+}
+
+.rsk-table__sort .sorting-indicator.desc::before {
+	content: "\f140";
+}
+
+.rsk-table__sort .sorting-indicator.is-active::before {
+	opacity: 1;
+}
+
+.rsk-table__primary {
+	color: var(--rsk-900);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.rsk-table__primary:hover {
+	text-decoration: underline;
+}
+
+.rsk-row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 4px;
+	color: var(--rsk-muted);
+	font-size: 12px;
+	visibility: hidden;
+}
+
+.rsk-table tbody tr:hover .rsk-row-actions,
+.rsk-table tbody tr:focus-within .rsk-row-actions {
+	visibility: visible;
+}
+
+.rsk-row-actions a,
+.rsk-row-actions button {
+	color: var(--rsk-900);
+}
+
+/* Actions without a link are buttons that look like the links. */
+.rsk-row-actions button {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.rsk-row-actions button:focus-visible {
+	border-radius: var(--rsk-radius-control);
+	outline: 2px solid var(--rsk-900);
+	outline-offset: 1px;
+}
+
+.rsk-row-actions a.is-destructive,
+.rsk-row-actions button.is-destructive {
+	color: var(--rsk-error);
+}
+
+.rsk-row-actions button:disabled {
+	color: var(--rsk-disabled-text);
+	text-decoration: none;
+	cursor: default;
+}
+
+/* Pagination: page window, gaps and the "go to page" field. */
+.rsk-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	align-items: center;
+	justify-content: flex-end;
+	margin-top: 12px;
+}
+
+.rsk-pagination__gap {
+	min-width: 24px;
+	color: var(--rsk-muted);
+	text-align: center;
+}
+
+.rsk-pagination__jump {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin-left: 8px;
+	font-size: 13px;
+}
+
+.rsk-app .rsk-pagination__input {
+	width: 72px;
+	min-height: 32px;
+	height: 32px;
+	padding: 0 8px;
+}
+
+/* Loading: the current rows stay, dimmed; the spinner sits at the bottom of the screen like a snackbar, so it is
+   visible wherever the table is scrolled. */
+.rsk-table__status {
+	position: fixed;
+	z-index: 100000;
+	bottom: 24px;
+	left: 50%;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+	padding: 8px 14px;
+	border: 1px solid var(--rsk-line-strong);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-surface);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+	transform: translateX(-50%);
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.rsk-table__status:empty {
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+}
+
+.rsk-table__status .components-spinner {
+	margin: 0;
+}
+
+.rsk-table-wrap.is-loading tbody {
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+/* No rows: one full-width row under the header. */
+.rsk-table tbody tr.rsk-table__empty-row td {
+	height: 96px;
+	padding: 24px 12px;
+	color: var(--rsk-muted);
+	text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.rsk-table-wrap tbody {
+		transition: opacity 0.2s ease;
+	}
+}
+
+@media (max-width: 782px) {
+
+	.rsk-row-actions {
+		visibility: visible;
+	}
+
+	.rsk-table-tools__count {
+		width: 100%;
+		margin-left: 0;
+	}
+}
+
+/* Column filter button and its popover. */
+.rsk-table__filter {
+	display: inline-block;
+	margin-left: 4px;
+	vertical-align: middle;
+}
+
+.rsk-table__filter .components-button {
+	position: relative;
+}
+
+/* Active filter: green icon plus a dot, so it does not rely on color alone. */
+.rsk-table__filter .components-button.is-filtered {
+	color: var(--rsk-900);
+}
+
+.rsk-table__filter-dot {
+	position: absolute;
+	top: 1px;
+	right: 1px;
+	width: 8px;
+	height: 8px;
+	border: 1px solid var(--rsk-surface);
+	border-radius: 50%;
+	background: var(--rsk-900);
+}
+
+.rsk-table__filter-content {
+	display: grid;
+	gap: 8px;
+	min-width: 220px;
+	padding: 12px;
+}
+
+/* Detail row under a row (inline edit panel). */
+.rsk-table tbody tr.rsk-table__expanded,
+.rsk-table tbody tr.rsk-table__expanded:hover {
+	background: var(--rsk-mint-soft);
+}
+
+.rsk-table tbody tr.rsk-table__expanded td {
+	padding: 0;
+}
+
+.rsk-table__expanded-content {
+	padding: 16px;
+}
+
+.rsk-table__expanded .rsk-grid {
+	align-items: end;
+}
+
+/* Checkbox matrix. */
+.rsk-matrix tbody th {
+	padding: 12px;
+	border-bottom: 1px solid var(--rsk-line-strong);
+	font-weight: 600;
+	text-align: left;
+}
+
+.rsk-matrix tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+.rsk-matrix__extra {
+	display: block;
+	color: var(--rsk-muted);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.rsk-table th.rsk-matrix__option,
+.rsk-table td.rsk-matrix__option {
+	width: 120px;
+	text-align: center;
+}
