@@ -1,0 +1,103 @@
+<?php
+/**
+ * Functions that are always loaded: capability, meta key normalization and the service loader.
+ *
+ * @package PostMetaEAC_RotiStudio
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Capability required to use the plugin.
+ *
+ * The plugin exposes and edits post meta of every post type, which can
+ * include private or personal data. On sites with custom roles this may be
+ * broader than what 'manage_options' should imply, so the capability can be
+ * tightened via the filter.
+ *
+ * Part of the public API (see RSPMEAC_API).
+ *
+ * @since 1.0.0
+ *
+ * @return string Capability name.
+ */
+function rspmeac_get_capability() {
+	/**
+	 * Filters the capability required to view and use the plugin pages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $capability Capability name. Default 'manage_post_meta_cleanup'.
+	 */
+	return apply_filters( 'rspmeac_capability', 'manage_post_meta_cleanup' );
+}
+
+/**
+ * Normalize a meta key from request input for prepared SQL / meta API use.
+ *
+ * Preserves the key verbatim (no sanitize_text_field) so DB matches succeed,
+ * but rejects invalid UTF-8 and strips null bytes.
+ *
+ * @param mixed $raw Raw input value.
+ * @return string Normalized meta key, or empty string when invalid.
+ */
+function rspmeac_normalize_meta_key( $raw ) {
+	if ( ! is_string( $raw ) ) {
+		return '';
+	}
+
+	$rspmeac_key = wp_check_invalid_utf8( $raw );
+	if ( ! is_string( $rspmeac_key ) ) {
+		return '';
+	}
+
+	return str_replace( "\0", '', $rspmeac_key );
+}
+
+/**
+ * Load the service classes of the plugin (once).
+ *
+ * Called by the admin bootstrap, by the REST routes, and by any code that
+ * uses RSPMEAC_API (for example an add-on). Front-end requests do not load
+ * the services.
+ *
+ * Part of the public API (see RSPMEAC_API).
+ *
+ * @since 2.0.0
+ *
+ * @return void
+ */
+function rspmeac_load_services() {
+	static $rspmeac_loaded = false;
+
+	if ( $rspmeac_loaded ) {
+		return;
+	}
+	$rspmeac_loaded = true;
+
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-settings.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-lock.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-value-replacer.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-sources.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-meta-query.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-overview.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-operation.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-row-formatter.php';
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-api.php';
+}
+
+/**
+ * Register the plugin settings on every request.
+ *
+ * Settings are registered on 'init' (not 'admin_init') so their sanitizers
+ * run on every write path: the settings form, the REST route and add-ons.
+ * Only the small settings class is loaded here.
+ *
+ * @return void
+ */
+function rspmeac_register_settings() {
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-settings.php';
+	RSPMEAC_Settings::register();
+}

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // The overview index (keys, counts, sizes, sources) is built only on an
 // explicit user action. Cold page views stay fast and show a Read data CTA.
-$rspmeac_overview = rspmeac_get_meta_overview_cache();
+$rspmeac_overview = RSPMEAC_Overview::get();
 ?>
 
 <div class="rspmeac-notice-error">
@@ -36,47 +36,34 @@ if ( false === $rspmeac_overview ) {
 	return;
 }
 
-$rspmeac_meta_keys   = $rspmeac_overview['meta_keys'];
-$rspmeac_post_types  = $rspmeac_overview['post_types'];
-$rspmeac_post_counts = $rspmeac_overview['post_counts'];
-$rspmeac_sizes       = $rspmeac_overview['sizes'];
-$rspmeac_sources     = $rspmeac_overview['sources'];
-
-// Filter option lists are built from the full (unfiltered) overview so choices stay stable while filtering.
-$rspmeac_source_options     = rspmeac_get_filter_source_options( $rspmeac_meta_keys, $rspmeac_sources );
-$rspmeac_post_type_options  = rspmeac_get_filter_post_type_options( $rspmeac_post_types );
-$rspmeac_search_key_options = rspmeac_get_search_meta_key_options( $rspmeac_meta_keys );
-$rspmeac_advanced_search    = rspmeac_get_advanced_search();
-$rspmeac_filters            = rspmeac_get_table_filters();
-
-$rspmeac_meta_keys = rspmeac_apply_advanced_search(
-	$rspmeac_meta_keys,
-	$rspmeac_post_types,
-	$rspmeac_advanced_search,
-	$rspmeac_sources,
-	isset( $rspmeac_overview['stamp'] ) ? (string) $rspmeac_overview['stamp'] : ''
-);
-$rspmeac_meta_keys = rspmeac_filter_meta_keys( $rspmeac_meta_keys, $rspmeac_post_types, $rspmeac_filters, $rspmeac_sources );
+$rspmeac_advanced_search = rspmeac_get_advanced_search();
+$rspmeac_filters         = rspmeac_get_table_filters();
 
 list( $rspmeac_orderby, $rspmeac_order ) = rspmeac_get_table_order();
-$rspmeac_meta_keys                       = rspmeac_sort_meta_keys( $rspmeac_meta_keys, $rspmeac_post_counts, $rspmeac_orderby, $rspmeac_order, $rspmeac_sizes, $rspmeac_sources );
 
-// Pagination settings - slice the filtered index; do not load per-row details yet.
-$rspmeac_per_page     = max( 1, intval( get_option( 'rspmeac_items_per_page', 40 ) ) );
-$rspmeac_current_page = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Pagination, no state change.
-$rspmeac_total_items  = count( $rspmeac_meta_keys );
-$rspmeac_total_pages  = max( 1, (int) ceil( $rspmeac_total_items / $rspmeac_per_page ) );
+// Search, filters, sort and the current page over the cached index; the
+// filter choices (facets) come from the full, unfiltered overview.
+$rspmeac_result = RSPMEAC_Meta_Query::query(
+	$rspmeac_overview,
+	array(
+		'search'   => $rspmeac_advanced_search,
+		'filters'  => $rspmeac_filters,
+		'orderby'  => $rspmeac_orderby,
+		'order'    => $rspmeac_order,
+		'page'     => isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Pagination, no state change.
+		'per_page' => max( 1, intval( get_option( 'rspmeac_items_per_page', 40 ) ) ),
+	)
+);
 
-// Keep the current page in range after a sort or items-per-page change.
-$rspmeac_current_page = min( $rspmeac_current_page, $rspmeac_total_pages );
-$rspmeac_offset       = ( $rspmeac_current_page - 1 ) * $rspmeac_per_page;
+$rspmeac_source_options     = $rspmeac_result['facets']['sources'];
+$rspmeac_post_type_options  = $rspmeac_result['facets']['post_types'];
+$rspmeac_search_key_options = RSPMEAC_Meta_Query::sort_select_options( $rspmeac_overview['meta_keys'] );
+$rspmeac_current_page       = $rspmeac_result['page'];
+$rspmeac_total_pages        = $rspmeac_result['pages'];
+$rspmeac_total_items        = $rspmeac_result['total'];
 
-// Current page keys only - one short sample per key (LIMIT 1, not GROUP BY).
-$rspmeac_paged_meta_keys = array_slice( $rspmeac_meta_keys, $rspmeac_offset, $rspmeac_per_page );
-$rspmeac_sample_values   = array();
-if ( ! empty( $rspmeac_paged_meta_keys ) ) {
-	$rspmeac_sample_values = rspmeac_get_sample_values_for_keys( $rspmeac_paged_meta_keys );
-}
+// Current page rows only - one short sample per key (LIMIT 1, not GROUP BY).
+$rspmeac_paged_rows = RSPMEAC_Overview::rows_for_keys( $rspmeac_overview, $rspmeac_result['keys'] );
 
 ?>
 
@@ -188,22 +175,16 @@ if ( ! empty( $rspmeac_paged_meta_keys ) ) {
 		</tr>
 	</thead>
 	<tbody>
-		<?php if ( empty( $rspmeac_paged_meta_keys ) ) : ?>
+		<?php if ( empty( $rspmeac_paged_rows ) ) : ?>
 			<tr>
 				<td colspan="8"><?php esc_html_e( 'No post meta data found.', 'post-meta-eac-rotistudio' ); ?></td>
 			</tr>
 		<?php else : ?>
-			<?php foreach ( $rspmeac_paged_meta_keys as $rspmeac_key ) : ?>
+			<?php foreach ( $rspmeac_paged_rows as $rspmeac_raw_row ) : ?>
 				<?php
 				// Same payload as the AJAX row refresh, so PHP and JS render identical cells.
-				$rspmeac_row       = rspmeac_build_overview_row_payload(
-					$rspmeac_key,
-					$rspmeac_post_types[ $rspmeac_key ],
-					$rspmeac_post_counts[ $rspmeac_key ],
-					isset( $rspmeac_sizes[ $rspmeac_key ] ) ? $rspmeac_sizes[ $rspmeac_key ] : 0,
-					isset( $rspmeac_sources[ $rspmeac_key ] ) ? $rspmeac_sources[ $rspmeac_key ] : rspmeac_get_source_for_key( $rspmeac_key ),
-					isset( $rspmeac_sample_values[ $rspmeac_key ] ) ? $rspmeac_sample_values[ $rspmeac_key ] : null
-				);
+				$rspmeac_key       = $rspmeac_raw_row['meta_key'];
+				$rspmeac_row       = RSPMEAC_Row_Formatter::format_row( $rspmeac_raw_row );
 				$rspmeac_key_hash  = md5( $rspmeac_key );
 				$rspmeac_cb_id     = 'cb-select-' . $rspmeac_key_hash;
 				$rspmeac_edit_id   = 'rspmeac-edit-actions-' . $rspmeac_key_hash;

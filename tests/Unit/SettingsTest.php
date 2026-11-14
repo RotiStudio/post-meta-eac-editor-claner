@@ -1,0 +1,137 @@
+<?php
+/**
+ * Tests of the settings sanitizers, reading and updating.
+ *
+ * @package PostMetaEAC_RotiStudio
+ */
+
+namespace RotiStudio\PostMetaEacRotistudio\Tests\Unit;
+
+use Brain\Monkey\Functions;
+use RSPMEAC_Settings;
+
+/**
+ * RSPMEAC_Settings.
+ */
+final class SettingsTest extends TestCase {
+
+	/**
+	 * Process speed inputs.
+	 *
+	 * @return array
+	 */
+	public function provide_process_speeds() {
+		return array(
+			'allowed 1'       => array( 1, 1 ),
+			'allowed string'  => array( '500', 500 ),
+			'not in the list' => array( 7, 50 ),
+			'negative'        => array( -5, 5 ),
+			'text'            => array( 'fast', 50 ),
+			'array'           => array( array( 10 ), 50 ),
+		);
+	}
+
+	/**
+	 * Only the listed batch sizes are kept.
+	 *
+	 * @dataProvider provide_process_speeds
+	 *
+	 * @param mixed $input    Input.
+	 * @param int   $expected Expected value.
+	 */
+	public function test_process_speed_is_sanitized( $input, $expected ) {
+		$this->assertSame( $expected, RSPMEAC_Settings::sanitize_process_speed( $input ) );
+	}
+
+	/**
+	 * Items-per-page inputs.
+	 *
+	 * @return array
+	 */
+	public function provide_items_per_page() {
+		return array(
+			'lower bound' => array( 10, 10 ),
+			'upper bound' => array( '500', 500 ),
+			'too small'   => array( 9, 40 ),
+			'too large'   => array( 501, 40 ),
+			'text'        => array( 'many', 40 ),
+		);
+	}
+
+	/**
+	 * Items per page stay between 10 and 500.
+	 *
+	 * @dataProvider provide_items_per_page
+	 *
+	 * @param mixed $input    Input.
+	 * @param int   $expected Expected value.
+	 */
+	public function test_items_per_page_is_sanitized( $input, $expected ) {
+		$this->assertSame( $expected, RSPMEAC_Settings::sanitize_items_per_page( $input ) );
+	}
+
+	public function test_uninstall_flag_is_one_or_zero() {
+		$this->assertSame( 1, RSPMEAC_Settings::sanitize_delete_on_uninstall( 'on' ) );
+		$this->assertSame( 0, RSPMEAC_Settings::sanitize_delete_on_uninstall( '' ) );
+	}
+
+	public function test_corrupted_stored_settings_fall_back_to_the_defaults() {
+		$this->set_options(
+			array(
+				'rspmeac_process_speed'            => 'broken',
+				'rspmeac_items_per_page'           => array( 'x' ),
+				'rspmeac_delete_data_on_uninstall' => '1',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'process_speed'            => 50,
+				'items_per_page'           => 40,
+				'delete_data_on_uninstall' => true,
+			),
+			RSPMEAC_Settings::get()
+		);
+	}
+
+	public function test_defaults_are_added_without_autoload() {
+		Functions\expect( 'add_option' )->times( 3 )->with( \Mockery::type( 'string' ), \Mockery::any(), '', false );
+
+		RSPMEAC_Settings::add_defaults();
+	}
+
+	public function test_update_writes_only_known_keys_with_sanitized_values() {
+		Functions\when( 'add_option' )->justReturn( true );
+		$this->set_options( array() );
+		Functions\expect( 'update_option' )->once()->with( 'rspmeac_process_speed', 50 );
+		Functions\expect( 'update_option' )->once()->with( 'rspmeac_delete_data_on_uninstall', 1 );
+
+		RSPMEAC_Settings::update(
+			array(
+				'process_speed'            => 999,
+				'delete_data_on_uninstall' => true,
+				'unknown'                  => 'x',
+			)
+		);
+	}
+
+	public function test_batch_size_is_capped_at_500() {
+		$this->set_options( array( 'rspmeac_process_speed' => 5000 ) );
+
+		$this->assertSame( 500, RSPMEAC_Settings::get_batch_size() );
+	}
+
+	public function test_settings_are_registered_with_their_sanitizers() {
+		Functions\expect( 'register_setting' )->times( 3 )->with(
+			RSPMEAC_Settings::GROUP,
+			\Mockery::type( 'string' ),
+			\Mockery::on(
+				static function ( $args ) {
+					return is_callable( $args['sanitize_callback'] ) && false === $args['show_in_rest'];
+				}
+			)
+		);
+
+		RSPMEAC_Settings::register();
+	}
+}

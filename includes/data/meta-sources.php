@@ -7,7 +7,8 @@
  *  - 'prefix' : Prefix-based matches.   Plugin name => list of prefixes.
  *               E.g. 'attribute_*' matches all WooCommerce product variation attributes.
  *
- * The reverse lookup map is built from this in admin-core.php.
+ * The reverse lookup map is built from this by RSPMEAC_Sources (filterable
+ * through the rspmeac_meta_sources filter).
  *
  * @package PostMetaEAC_RotiStudio
  */

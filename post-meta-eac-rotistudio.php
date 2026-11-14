@@ -26,6 +26,13 @@ define( 'RSPMEAC_URL', plugin_dir_url( __FILE__ ) );
 define( 'RSPMEAC_PLUGIN_URI', 'https://rotistudio.com/plugins/post-meta-eac-editor-cleaner/' );
 
 /**
+ * Version of the public API (RSPMEAC_API). Raised only on a breaking change.
+ */
+define( 'RSPMEAC_API_VERSION', 1 );
+
+require_once RSPMEAC_PATH . 'includes/functions.php';
+
+/**
  * Grant the plugin capability to administrators.
  *
  * Shared by activation and upgrade so capability sync stays in one place.
@@ -49,9 +56,8 @@ function rspmeac_add_capabilities() {
  * @return void
  */
 function rspmeac_add_default_options() {
-	add_option( 'rspmeac_process_speed', 50, '', false );
-	add_option( 'rspmeac_items_per_page', 40, '', false );
-	add_option( 'rspmeac_delete_data_on_uninstall', 0, '', false );
+	require_once RSPMEAC_PATH . 'includes/class-rspmeac-settings.php';
+	RSPMEAC_Settings::add_defaults();
 }
 
 /**
@@ -114,6 +120,29 @@ function rspmeac_load_textdomain() {
 }
 add_action( 'plugins_loaded', 'rspmeac_load_textdomain', 1 );
 
+add_action( 'init', 'rspmeac_register_settings', 10 );
+
+/**
+ * Announce that the plugin is loaded, for add-ons that use RSPMEAC_API.
+ *
+ * @return void
+ */
+function rspmeac_announce_loaded() {
+	/**
+	 * Fires when Post Meta EAC is loaded.
+	 *
+	 * Add-ons call rspmeac_load_services() and use RSPMEAC_API after this,
+	 * when $api_version is at least the version they were written for.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param int $api_version Version of the public API (RSPMEAC_API_VERSION).
+	 */
+	do_action( 'rspmeac_loaded', RSPMEAC_API_VERSION );
+}
+add_action( 'plugins_loaded', 'rspmeac_announce_loaded', 10 );
+
 if ( is_admin() ) {
+	rspmeac_load_services();
 	require_once RSPMEAC_PATH . 'admin/admin-core.php';
 }

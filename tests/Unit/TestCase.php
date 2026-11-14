@@ -9,6 +9,7 @@ namespace RotiStudio\PostMetaEacRotistudio\Tests\Unit;
 
 use Brain\Monkey;
 use PHPUnit\Framework\TestCase as PHPUnitTestCase;
+use RotiStudio\PostMetaEacRotistudio\Tests\Stubs\Fake_Wpdb;
 
 /**
  * Sets up and tears down Brain Monkey around every test, so WordPress
@@ -24,6 +25,40 @@ abstract class TestCase extends PHPUnitTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		Monkey\Functions\stubTranslationFunctions();
+		$this->reset_static( 'RSPMEAC_Lock', 'held', array() );
+		$this->reset_static( 'RSPMEAC_Lock', 'shutdown_registered', true );
+		$this->reset_static( 'RSPMEAC_Sources', 'map', null );
+		$this->reset_static( 'RSPMEAC_Sources', 'resolved', array() );
+		unset( $GLOBALS['wpdb'] );
+	}
+
+	/**
+	 * Sets a private static property of a plugin class.
+	 *
+	 * @param string $class_name Class name.
+	 * @param string $property   Property name.
+	 * @param mixed  $value      New value.
+	 * @return void
+	 */
+	protected function reset_static( $class_name, $property, $value ) {
+		$reflection = new \ReflectionProperty( $class_name, $property );
+		if ( PHP_VERSION_ID < 80100 ) {
+			// Needed for private properties before PHP 8.1 (deprecated since 8.5).
+			$reflection->setAccessible( true );
+		}
+		$reflection->setValue( null, $value );
+	}
+
+	/**
+	 * Installs a fresh in-memory $wpdb.
+	 *
+	 * @return Fake_Wpdb
+	 */
+	protected function fake_wpdb() {
+		$GLOBALS['wpdb'] = new Fake_Wpdb();
+
+		return $GLOBALS['wpdb'];
 	}
 
 	/**

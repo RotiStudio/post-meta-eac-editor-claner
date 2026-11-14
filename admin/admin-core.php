@@ -10,163 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Maximum nesting depth processed by the serialization-aware replace helper.
- */
-define( 'RSPMEAC_MAX_REPLACE_DEPTH', 32 );
-
-/**
- * Maximum nodes visited during one replace walk.
- */
-define( 'RSPMEAC_MAX_REPLACE_NODES', 10000 );
-
-/**
- * Maximum bytes processed during one replace walk.
- */
-define( 'RSPMEAC_MAX_REPLACE_BYTES', 10485760 );
-
-/**
- * Capability required to use the plugin.
- *
- * The plugin exposes and edits post meta of every post type, which can
- * include private or personal data. On sites with custom roles this may be
- * broader than what 'manage_options' should imply, so the capability can be
- * tightened via the filter.
- *
- * @return string Capability name.
- */
-function rspmeac_get_capability() {
-	/**
-	 * Filters the capability required to view and use the plugin pages.
-	 *
-	 * @param string $capability Capability name. Default 'manage_post_meta_cleanup'.
-	 */
-	return apply_filters( 'rspmeac_capability', 'manage_post_meta_cleanup' );
-}
-
-/**
- * Normalize a meta key from request input for prepared SQL / meta API use.
- *
- * Preserves the key verbatim (no sanitize_text_field) so DB matches succeed,
- * but rejects invalid UTF-8 and strips null bytes.
- *
- * @param mixed $raw Raw input value.
- * @return string Normalized meta key, or empty string when invalid.
- */
-function rspmeac_normalize_meta_key( $raw ) {
-	if ( ! is_string( $raw ) ) {
-		return '';
-	}
-
-	$rspmeac_key = wp_check_invalid_utf8( $raw );
-	if ( ! is_string( $rspmeac_key ) ) {
-		return '';
-	}
-
-	return str_replace( "\0", '', $rspmeac_key );
-}
-
-/**
- * Build reverse lookup maps for meta keys based on meta-sources.php.
- *
- * Return value:
- *  - 'exact'  : meta_key => plugin name
- *  - 'prefix' : prefix   => plugin name (sorted from longest to shortest)
- *
- * @return array{exact: array<string,string>, prefix: array<string,string>}
- */
-function rspmeac_get_meta_source_map() {
-	static $rspmeac_data = null;
-
-	if ( null !== $rspmeac_data ) {
-		return $rspmeac_data;
-	}
-
-	$rspmeac_sources = include RSPMEAC_PATH . 'admin/meta-sources.php';
-
-	$rspmeac_exact_map  = array();
-	$rspmeac_prefix_map = array();
-
-	$rspmeac_exact_sources = isset( $rspmeac_sources['exact'] ) ? $rspmeac_sources['exact'] : $rspmeac_sources;
-	foreach ( $rspmeac_exact_sources as $rspmeac_plugin_name => $rspmeac_keys ) {
-		foreach ( $rspmeac_keys as $rspmeac_key ) {
-			$rspmeac_exact_map[ $rspmeac_key ] = $rspmeac_plugin_name;
-		}
-	}
-
-	$rspmeac_prefix_sources = isset( $rspmeac_sources['prefix'] ) ? $rspmeac_sources['prefix'] : array();
-	foreach ( $rspmeac_prefix_sources as $rspmeac_plugin_name => $rspmeac_prefixes ) {
-		foreach ( $rspmeac_prefixes as $rspmeac_prefix ) {
-			$rspmeac_prefix_map[ $rspmeac_prefix ] = $rspmeac_plugin_name;
-		}
-	}
-
-	// Match longest prefix first.
-	uksort(
-		$rspmeac_prefix_map,
-		function ( $a, $b ) {
-			return strlen( $b ) - strlen( $a );
-		}
-	);
-
-	$rspmeac_data = array(
-		'exact'  => $rspmeac_exact_map,
-		'prefix' => $rspmeac_prefix_map,
-	);
-
-	return $rspmeac_data;
-}
-
-/**
- * Find the source plugin for a meta key: first exact match, then prefix-based match.
- *
- * Results are memoized for the current request so each meta key is resolved
- * at most once (sort, filters and row rendering share the same map).
- *
- * @param string $key The meta key to search for.
- * @return string Plugin name, or empty string if unknown.
- */
-function rspmeac_get_source_for_key( $key ) {
-	static $rspmeac_resolved = array();
-
-	if ( array_key_exists( $key, $rspmeac_resolved ) ) {
-		return $rspmeac_resolved[ $key ];
-	}
-
-	$rspmeac_map = rspmeac_get_meta_source_map();
-
-	if ( isset( $rspmeac_map['exact'][ $key ] ) ) {
-		$rspmeac_resolved[ $key ] = $rspmeac_map['exact'][ $key ];
-		return $rspmeac_resolved[ $key ];
-	}
-
-	foreach ( $rspmeac_map['prefix'] as $rspmeac_prefix => $rspmeac_plugin_name ) {
-		if ( 0 === strpos( $key, $rspmeac_prefix ) ) {
-			$rspmeac_resolved[ $key ] = $rspmeac_plugin_name;
-			return $rspmeac_resolved[ $key ];
-		}
-	}
-
-	$rspmeac_resolved[ $key ] = '';
-	return '';
-}
-
-/**
- * Resolve and cache sources for a list of meta keys in one pass.
- *
- * @param array $meta_keys Meta keys.
- * @return array<string,string> meta_key => plugin name (empty string if unknown).
- */
-function rspmeac_resolve_sources_for_keys( $meta_keys ) {
-	$rspmeac_sources = array();
-
-	foreach ( $meta_keys as $rspmeac_key ) {
-		$rspmeac_sources[ $rspmeac_key ] = rspmeac_get_source_for_key( $rspmeac_key );
-	}
-
-	return $rspmeac_sources;
-}
-
-/**
  * Read and sanitize the overview table orderby / order query args.
  *
  * Default: meta key ascending (matches the SQL overview ORDER BY).
@@ -189,59 +32,6 @@ function rspmeac_get_table_order() {
 	}
 
 	return array( $rspmeac_orderby, $rspmeac_order );
-}
-
-/**
- * Sort meta keys for the overview table before pagination.
- *
- * Tie-break is always meta key ascending so equal sources/counts/sizes stay stable.
- *
- * @param array  $meta_keys   List of meta keys.
- * @param array  $post_counts Post counts keyed by meta key => post_type => count.
- * @param string $orderby     Column: meta_key, source, count, or size.
- * @param string $order       Direction: asc or desc.
- * @param array  $sizes       Byte sizes keyed by meta key.
- * @param array  $sources     Optional meta_key => plugin map (avoids per-compare lookups).
- * @return array Sorted list of meta keys.
- */
-function rspmeac_sort_meta_keys( $meta_keys, $post_counts, $orderby, $order, $sizes = array(), $sources = array() ) {
-	$rspmeac_keys = array_values( $meta_keys );
-	$rspmeac_dir  = ( 'desc' === $order ) ? -1 : 1;
-
-	usort(
-		$rspmeac_keys,
-		static function ( $rspmeac_a, $rspmeac_b ) use ( $orderby, $rspmeac_dir, $post_counts, $sizes, $sources ) {
-			$rspmeac_cmp = 0;
-
-			if ( 'source' === $orderby ) {
-				$rspmeac_source_a = array_key_exists( $rspmeac_a, $sources )
-					? $sources[ $rspmeac_a ]
-					: rspmeac_get_source_for_key( $rspmeac_a );
-				$rspmeac_source_b = array_key_exists( $rspmeac_b, $sources )
-					? $sources[ $rspmeac_b ]
-					: rspmeac_get_source_for_key( $rspmeac_b );
-				$rspmeac_cmp      = strcasecmp( $rspmeac_source_a, $rspmeac_source_b );
-			} elseif ( 'count' === $orderby ) {
-				$rspmeac_count_a = isset( $post_counts[ $rspmeac_a ] ) ? array_sum( $post_counts[ $rspmeac_a ] ) : 0;
-				$rspmeac_count_b = isset( $post_counts[ $rspmeac_b ] ) ? array_sum( $post_counts[ $rspmeac_b ] ) : 0;
-				$rspmeac_cmp     = $rspmeac_count_a <=> $rspmeac_count_b;
-			} elseif ( 'size' === $orderby ) {
-				$rspmeac_size_a = isset( $sizes[ $rspmeac_a ] ) ? (int) $sizes[ $rspmeac_a ] : 0;
-				$rspmeac_size_b = isset( $sizes[ $rspmeac_b ] ) ? (int) $sizes[ $rspmeac_b ] : 0;
-				$rspmeac_cmp    = $rspmeac_size_a <=> $rspmeac_size_b;
-			} else {
-				$rspmeac_cmp = strcasecmp( $rspmeac_a, $rspmeac_b );
-			}
-
-			if ( 0 === $rspmeac_cmp ) {
-				return strcasecmp( $rspmeac_a, $rspmeac_b );
-			}
-
-			return $rspmeac_cmp * $rspmeac_dir;
-		}
-	);
-
-	return $rspmeac_keys;
 }
 
 /**
@@ -279,30 +69,6 @@ function rspmeac_get_sortable_header_url( $column, $current_orderby, $current_or
 			)
 		)
 	);
-}
-
-/**
- * Format a byte size as megabytes for the overview table.
- *
- * The "MB" unit is never translated.
- *
- * @param int $bytes Size in bytes.
- * @return string Size with unit, e.g. "1.25 MB".
- */
-function rspmeac_format_size_mb( $bytes ) {
-	$rspmeac_bytes = max( 0, (int) $bytes );
-	$rspmeac_mb    = $rspmeac_bytes / ( 1024 * 1024 );
-
-	return number_format_i18n( $rspmeac_mb, 2 ) . ' MB';
-}
-
-/**
- * Sentinel value for filtering rows with an empty Source / Post Type value.
- *
- * @return string Sentinel slug.
- */
-function rspmeac_get_empty_filter_sentinel() {
-	return 'rspmeac_empty';
 }
 
 /**
@@ -359,208 +125,6 @@ function rspmeac_get_table_filters() {
 }
 
 /**
- * Case-insensitive substring match helper (mbstring-safe when available).
- *
- * @param string $haystack Haystack.
- * @param string $needle   Needle.
- * @return bool Whether needle is found in haystack.
- */
-function rspmeac_stripos_contains( $haystack, $needle ) {
-	if ( '' === $needle ) {
-		return true;
-	}
-
-	if ( function_exists( 'mb_stripos' ) ) {
-		return false !== mb_stripos( $haystack, $needle );
-	}
-
-	return false !== stripos( $haystack, $needle );
-}
-
-/**
- * Filter meta keys by the active overview table filters.
- *
- * @param array $meta_keys  List of meta keys.
- * @param array $post_types Post types keyed by meta key => list of types.
- * @param array $filters    Filters from rspmeac_get_table_filters().
- * @param array $sources    Optional meta_key => plugin map.
- * @return array Filtered meta keys.
- */
-function rspmeac_filter_meta_keys( $meta_keys, $post_types, $filters, $sources = array() ) {
-	$rspmeac_empty = rspmeac_get_empty_filter_sentinel();
-
-	$rspmeac_filtered = array();
-	foreach ( $meta_keys as $rspmeac_key ) {
-		if ( '' !== $filters['meta_key_search'] && ! rspmeac_stripos_contains( $rspmeac_key, $filters['meta_key_search'] ) ) {
-			continue;
-		}
-
-		$rspmeac_source = array_key_exists( $rspmeac_key, $sources )
-			? $sources[ $rspmeac_key ]
-			: rspmeac_get_source_for_key( $rspmeac_key );
-		if ( '' !== $filters['source'] ) {
-			if ( $rspmeac_empty === $filters['source'] ) {
-				if ( '' !== $rspmeac_source ) {
-					continue;
-				}
-			} elseif ( $rspmeac_source !== $filters['source'] ) {
-				continue;
-			}
-		}
-
-		$rspmeac_types = isset( $post_types[ $rspmeac_key ] ) ? $post_types[ $rspmeac_key ] : array();
-		if ( '' !== $filters['post_type'] ) {
-			if ( $rspmeac_empty === $filters['post_type'] ) {
-				if ( ! empty( $rspmeac_types ) ) {
-					continue;
-				}
-			} elseif ( ! in_array( $filters['post_type'], $rspmeac_types, true ) ) {
-				continue;
-			}
-		}
-
-		if ( '' !== $filters['post_type_search'] ) {
-			$rspmeac_type_hit = false;
-			foreach ( $rspmeac_types as $rspmeac_type ) {
-				if ( rspmeac_stripos_contains( $rspmeac_type, $filters['post_type_search'] ) ) {
-					$rspmeac_type_hit = true;
-					break;
-				}
-			}
-			if ( ! $rspmeac_type_hit ) {
-				continue;
-			}
-		}
-
-		$rspmeac_filtered[] = $rspmeac_key;
-	}
-
-	return $rspmeac_filtered;
-}
-
-/**
- * Sort select option values naturally (case-insensitive).
- *
- * The lists are not capped: every value must stay selectable.
- *
- * @param array $values Option values.
- * @return string[] Sorted values.
- */
-function rspmeac_sort_select_options( $values ) {
-	$rspmeac_values = array_values( $values );
-	natcasesort( $rspmeac_values );
-
-	return array_values( $rspmeac_values );
-}
-
-/**
- * Collect unique Source values for the filter select (ASC).
- *
- * @param array $meta_keys Meta keys to scan.
- * @param array $sources   Optional meta_key => plugin map.
- * @return array{values: string[], has_empty: bool}
- */
-function rspmeac_get_filter_source_options( $meta_keys, $sources = array() ) {
-	$rspmeac_values    = array();
-	$rspmeac_has_empty = false;
-
-	foreach ( $meta_keys as $rspmeac_key ) {
-		$rspmeac_source = array_key_exists( $rspmeac_key, $sources )
-			? $sources[ $rspmeac_key ]
-			: rspmeac_get_source_for_key( $rspmeac_key );
-		if ( '' === $rspmeac_source ) {
-			$rspmeac_has_empty = true;
-			continue;
-		}
-		$rspmeac_values[ $rspmeac_source ] = $rspmeac_source;
-	}
-
-	return array(
-		'values'    => rspmeac_sort_select_options( $rspmeac_values ),
-		'has_empty' => $rspmeac_has_empty,
-	);
-}
-
-/**
- * Collect unique Post Type values for the filter select (ASC).
- *
- * @param array $post_types Post types keyed by meta key => list of types.
- * @return array{values: string[], has_empty: bool}
- */
-function rspmeac_get_filter_post_type_options( $post_types ) {
-	$rspmeac_values    = array();
-	$rspmeac_has_empty = false;
-
-	foreach ( $post_types as $rspmeac_types ) {
-		if ( empty( $rspmeac_types ) ) {
-			$rspmeac_has_empty = true;
-			continue;
-		}
-		foreach ( $rspmeac_types as $rspmeac_type ) {
-			if ( '' === $rspmeac_type ) {
-				$rspmeac_has_empty = true;
-				continue;
-			}
-			$rspmeac_values[ $rspmeac_type ] = $rspmeac_type;
-		}
-	}
-
-	return array(
-		'values'    => rspmeac_sort_select_options( $rspmeac_values ),
-		'has_empty' => $rspmeac_has_empty,
-	);
-}
-
-/**
- * Clean a raw advanced search input value.
- *
- * Strips tags and null bytes to block HTML/JS injection, but keeps quotes,
- * braces and colons so serialized PHP fragments and meta keys stay
- * searchable verbatim. Non-string input (for example an array from
- * "name[]=") is rejected.
- *
- * @param mixed $raw Raw (slashed) request value.
- * @return string Cleaned value, or empty string when invalid.
- */
-function rspmeac_clean_search_input( $raw ) {
-	if ( ! is_string( $raw ) ) {
-		return '';
-	}
-
-	$rspmeac_value = wp_check_invalid_utf8( wp_unslash( $raw ) );
-	$rspmeac_value = str_replace( "\0", '', $rspmeac_value );
-	$rspmeac_value = wp_strip_all_tags( $rspmeac_value );
-
-	return str_replace( array( '<', '>' ), '', $rspmeac_value );
-}
-
-/**
- * Sanitize the advanced search query string.
- *
- * @param mixed $raw Raw input.
- * @return string Sanitized query (max 99 characters).
- */
-function rspmeac_sanitize_search_query( $raw ) {
-	$rspmeac_value = rspmeac_clean_search_input( $raw );
-
-	if ( function_exists( 'mb_substr' ) ) {
-		return mb_substr( $rspmeac_value, 0, 99 );
-	}
-
-	return substr( $rspmeac_value, 0, 99 );
-}
-
-/**
- * Meta key suggestions for the advanced search field (ASC).
- *
- * @param array $meta_keys Overview meta keys.
- * @return string[]
- */
-function rspmeac_get_search_meta_key_options( $meta_keys ) {
-	return rspmeac_sort_select_options( $meta_keys );
-}
-
-/**
  * Read advanced search query args from the request.
  *
  * @return array{
@@ -585,8 +149,8 @@ function rspmeac_get_advanced_search() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only advanced search GET args, no state change.
 	if ( isset( $_GET['rspmeac_s'] ) ) {
 		// Custom sanitize allows serialized fragments; unslash happens inside the helper.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via rspmeac_sanitize_search_query().
-		$rspmeac_search['query'] = rspmeac_sanitize_search_query( $_GET['rspmeac_s'] );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via RSPMEAC_Meta_Query::sanitize_search_query().
+		$rspmeac_search['query'] = RSPMEAC_Meta_Query::sanitize_search_query( $_GET['rspmeac_s'] );
 	}
 
 	if ( isset( $_GET['rspmeac_s_in'] ) ) {
@@ -598,8 +162,8 @@ function rspmeac_get_advanced_search() {
 
 	if ( isset( $_GET['rspmeac_s_key'] ) ) {
 		// Meta key kept verbatim after UTF-8 / tag strip for exact matching; unslash happens inside the helper.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via rspmeac_clean_search_input().
-		$rspmeac_key = rspmeac_clean_search_input( $_GET['rspmeac_s_key'] );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via RSPMEAC_Meta_Query::clean_search_input().
+		$rspmeac_key = RSPMEAC_Meta_Query::clean_search_input( $_GET['rspmeac_s_key'] );
 		if ( '' !== $rspmeac_key && 'all' !== strtolower( $rspmeac_key ) ) {
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Assigning search filter value, not a database query argument.
 			$rspmeac_search['meta_key'] = $rspmeac_key;
@@ -624,175 +188,15 @@ function rspmeac_get_advanced_search() {
 }
 
 /**
- * Find meta keys whose stored values contain the search needle.
- *
- * Uses a prepared LIKE query; the needle is never executed as code.
- *
- * The query scans every meta value, so the result is cached for 10 minutes
- * per search. The cache key contains the overview change stamp: every plugin
- * operation and every rebuild changes it, so paging, sorting and filtering
- * reuse the result, but data changed by the plugin is never served stale.
- *
- * @param string $search        Search needle.
- * @param string $meta_key_only Optional exact meta key restriction.
- * @param string $cache_stamp   Overview change stamp ('' disables the cache).
- * @return string[] Matching meta keys.
- */
-function rspmeac_search_meta_keys_by_field_content( $search, $meta_key_only = '', $cache_stamp = '' ) {
-	global $wpdb;
-
-	if ( '' === $search ) {
-		return array();
-	}
-
-	$rspmeac_cache_name = '';
-	if ( '' !== $cache_stamp ) {
-		$rspmeac_cache_name = 'rspmeac_fcs_' . md5( wp_json_encode( array( $search, $meta_key_only, $cache_stamp ) ) );
-		$rspmeac_cached     = get_transient( $rspmeac_cache_name );
-
-		if ( is_array( $rspmeac_cached ) ) {
-			return $rspmeac_cached;
-		}
-	}
-
-	$rspmeac_like = '%' . $wpdb->esc_like( $search ) . '%';
-
-	if ( '' !== $meta_key_only ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin search; overview already cached separately.
-		$rspmeac_keys = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT DISTINCT pm.meta_key
-				FROM {$wpdb->postmeta} pm
-				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-				WHERE pm.meta_value LIKE %s
-				AND pm.meta_key = %s
-				AND p.post_status NOT IN ('trash', 'auto-draft')",
-				$rspmeac_like,
-				$meta_key_only
-			)
-		);
-	} else {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Admin search across meta values; scoped to non-trash posts.
-		$rspmeac_keys = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT DISTINCT pm.meta_key
-				FROM {$wpdb->postmeta} pm
-				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-				WHERE pm.meta_value LIKE %s
-				AND p.post_status NOT IN ('trash', 'auto-draft')",
-				$rspmeac_like
-			)
-		);
-	}
-
-	$rspmeac_keys = is_array( $rspmeac_keys ) ? $rspmeac_keys : array();
-
-	if ( '' !== $rspmeac_cache_name ) {
-		set_transient( $rspmeac_cache_name, $rspmeac_keys, 10 * MINUTE_IN_SECONDS );
-	}
-
-	return $rspmeac_keys;
-}
-
-/**
- * Apply the advanced search form criteria to the meta key list.
- *
- * @param array  $meta_keys   Meta keys.
- * @param array  $post_types  Post types keyed by meta key.
- * @param array  $search      From rspmeac_get_advanced_search().
- * @param array  $sources     Optional meta_key => plugin map.
- * @param string $cache_stamp Overview change stamp for the field content search cache.
- * @return array Filtered meta keys.
- */
-function rspmeac_apply_advanced_search( $meta_keys, $post_types, $search, $sources = array(), $cache_stamp = '' ) {
-	if ( empty( $search['active'] ) ) {
-		return $meta_keys;
-	}
-
-	$rspmeac_empty = rspmeac_get_empty_filter_sentinel();
-	$rspmeac_keys  = array_values( $meta_keys );
-
-	if ( '' !== $search['meta_key'] ) {
-		$rspmeac_keys = in_array( $search['meta_key'], $rspmeac_keys, true )
-			? array( $search['meta_key'] )
-			: array();
-	}
-
-	if ( '' !== $search['source'] ) {
-		$rspmeac_source_filtered = array();
-		foreach ( $rspmeac_keys as $rspmeac_key ) {
-			$rspmeac_source = array_key_exists( $rspmeac_key, $sources )
-				? $sources[ $rspmeac_key ]
-				: rspmeac_get_source_for_key( $rspmeac_key );
-			if ( $rspmeac_empty === $search['source'] ) {
-				if ( '' === $rspmeac_source ) {
-					$rspmeac_source_filtered[] = $rspmeac_key;
-				}
-			} elseif ( $rspmeac_source === $search['source'] ) {
-				$rspmeac_source_filtered[] = $rspmeac_key;
-			}
-		}
-		$rspmeac_keys = $rspmeac_source_filtered;
-	}
-
-	if ( '' === $search['query'] ) {
-		return $rspmeac_keys;
-	}
-
-	$rspmeac_in         = $search['in'];
-	$rspmeac_value_keys = array();
-
-	if ( 'field_content' === $rspmeac_in || 'all' === $rspmeac_in ) {
-		$rspmeac_value_keys = array_fill_keys(
-			rspmeac_search_meta_keys_by_field_content( $search['query'], $search['meta_key'], $cache_stamp ),
-			true
-		);
-	}
-
-	$rspmeac_matched = array();
-	foreach ( $rspmeac_keys as $rspmeac_key ) {
-		$rspmeac_hit = false;
-
-		if ( 'meta_key' === $rspmeac_in || 'all' === $rspmeac_in ) {
-			if ( rspmeac_stripos_contains( $rspmeac_key, $search['query'] ) ) {
-				$rspmeac_hit = true;
-			}
-		}
-
-		if ( ! $rspmeac_hit && ( 'post_type' === $rspmeac_in || 'all' === $rspmeac_in ) ) {
-			$rspmeac_types = isset( $post_types[ $rspmeac_key ] ) ? $post_types[ $rspmeac_key ] : array();
-			foreach ( $rspmeac_types as $rspmeac_type ) {
-				if ( rspmeac_stripos_contains( $rspmeac_type, $search['query'] ) ) {
-					$rspmeac_hit = true;
-					break;
-				}
-			}
-		}
-
-		if ( ! $rspmeac_hit && ( 'field_content' === $rspmeac_in || 'all' === $rspmeac_in ) ) {
-			if ( isset( $rspmeac_value_keys[ $rspmeac_key ] ) ) {
-				$rspmeac_hit = true;
-			}
-		}
-
-		if ( $rspmeac_hit ) {
-			$rspmeac_matched[] = $rspmeac_key;
-		}
-	}
-
-	return $rspmeac_matched;
-}
-
-/**
  * Render the advanced search form markup (used inside the shared modal).
  *
  * @param array $search            Current search state.
  * @param array $meta_key_options  Meta key suggestions for the searchable field.
- * @param array $source_options    Source select options from rspmeac_get_filter_source_options().
+ * @param array $source_options    Source select options from RSPMEAC_Meta_Query::source_options().
  * @return void
  */
 function rspmeac_render_advanced_search_form( $search, $meta_key_options, $source_options ) {
-	$rspmeac_empty       = rspmeac_get_empty_filter_sentinel();
+	$rspmeac_empty       = RSPMEAC_Meta_Query::EMPTY_VALUE;
 	$rspmeac_empty_label = __( 'No value', 'post-meta-eac-rotistudio' );
 	$rspmeac_action      = admin_url( 'tools.php' );
 	?>
@@ -919,7 +323,7 @@ function rspmeac_render_advanced_search_form( $search, $meta_key_options, $sourc
  *     @type bool   $filter_select    Whether a select filter is shown.
  *     @type string $filter_select_name GET param name for select filter.
  *     @type string $filter_select_value Current select value.
- *     @type array  $filter_select_options From rspmeac_get_filter_*_options().
+ *     @type array  $filter_select_options From RSPMEAC_Meta_Query::source_options() or post_type_options().
  * }
  * @return void
  */
@@ -959,7 +363,7 @@ function rspmeac_render_table_column_header( $args ) {
 	}
 
 	$rspmeac_empty_label = __( 'No value', 'post-meta-eac-rotistudio' );
-	$rspmeac_empty       = rspmeac_get_empty_filter_sentinel();
+	$rspmeac_empty       = RSPMEAC_Meta_Query::EMPTY_VALUE;
 	$rspmeac_search_open = ( $args['filter_search'] && '' !== $args['filter_search_value'] );
 	$rspmeac_select_open = ( $args['filter_select'] && '' !== $args['filter_select_value'] );
 	?>
@@ -1137,93 +541,6 @@ function rspmeac_register_admin_menu() {
 	);
 }
 add_action( 'admin_menu', 'rspmeac_register_admin_menu', 10 );
-
-/**
- * Sanitize the process speed option.
- *
- * @param mixed $value Submitted value.
- * @return int
- */
-function rspmeac_sanitize_process_speed( $value ) {
-	$rspmeac_value   = absint( $value );
-	$rspmeac_allowed = array( 1, 5, 10, 20, 50, 100, 500 );
-
-	if ( ! in_array( $rspmeac_value, $rspmeac_allowed, true ) ) {
-		return 50;
-	}
-
-	return $rspmeac_value;
-}
-
-/**
- * Sanitize the items-per-page option.
- *
- * @param mixed $value Submitted value.
- * @return int
- */
-function rspmeac_sanitize_items_per_page( $value ) {
-	$rspmeac_value = absint( $value );
-
-	if ( $rspmeac_value < 10 || $rspmeac_value > 500 ) {
-		return 40;
-	}
-
-	return $rspmeac_value;
-}
-
-/**
- * Sanitize the uninstall checkbox option.
- *
- * @param mixed $value Submitted value.
- * @return int 1 or 0.
- */
-function rspmeac_sanitize_delete_on_uninstall( $value ) {
-	return ! empty( $value ) ? 1 : 0;
-}
-
-/**
- * Register plugin settings via the WordPress Settings API.
- *
- * The options are created without autoload by rspmeac_add_default_options(),
- * so options.php only updates existing rows and keeps that flag.
- *
- * @return void
- */
-function rspmeac_register_settings() {
-	register_setting(
-		'rspmeac_settings_group',
-		'rspmeac_process_speed',
-		array(
-			'type'              => 'integer',
-			'sanitize_callback' => 'rspmeac_sanitize_process_speed',
-			'default'           => 50,
-			'show_in_rest'      => false,
-		)
-	);
-
-	register_setting(
-		'rspmeac_settings_group',
-		'rspmeac_items_per_page',
-		array(
-			'type'              => 'integer',
-			'sanitize_callback' => 'rspmeac_sanitize_items_per_page',
-			'default'           => 40,
-			'show_in_rest'      => false,
-		)
-	);
-
-	register_setting(
-		'rspmeac_settings_group',
-		'rspmeac_delete_data_on_uninstall',
-		array(
-			'type'              => 'integer',
-			'sanitize_callback' => 'rspmeac_sanitize_delete_on_uninstall',
-			'default'           => 0,
-			'show_in_rest'      => false,
-		)
-	);
-}
-add_action( 'admin_init', 'rspmeac_register_settings', 10 );
 
 // Saving the settings group through options.php requires the plugin
 // capability instead of the core default 'manage_options'.
@@ -1511,293 +828,6 @@ function rspmeac_render_pagination( $current_page, $total_pages, $total_items, $
 }
 
 /**
- * Option name of the overview rebuild lock.
- */
-define( 'RSPMEAC_OVERVIEW_LOCK', 'rspmeac_lock_overview' );
-
-/**
- * Seconds after which a batch lock counts as abandoned (the request that held it died).
- */
-define( 'RSPMEAC_LOCK_TTL', 5 * MINUTE_IN_SECONDS );
-
-/**
- * Seconds after which the overview rebuild lock counts as abandoned.
- *
- * Longer than the batch lock: on Linux the PHP time limit does not count the
- * time spent waiting for the database, so a scan of a large catalog can run
- * past 5 minutes of wall-clock time while it is still alive.
- */
-define( 'RSPMEAC_OVERVIEW_LOCK_TTL', 15 * MINUTE_IN_SECONDS );
-
-/**
- * Abandon timeout of a lock.
- *
- * @param string $name Lock option name.
- * @return int Seconds.
- */
-function rspmeac_get_lock_ttl( $name ) {
-	return ( RSPMEAC_OVERVIEW_LOCK === $name ) ? RSPMEAC_OVERVIEW_LOCK_TTL : RSPMEAC_LOCK_TTL;
-}
-
-/**
- * Read the raw value of a lock row, bypassing the options cache.
- *
- * @param string $name Lock option name.
- * @return string|null Lock token, or null when there is no lock.
- */
-function rspmeac_get_lock_token( $name ) {
-	global $wpdb;
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock rows must be read from the database, never from a cache.
-	return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
-}
-
-/**
- * Whether a lock token is still fresh (its request may still be running).
- *
- * @param string|null $token Lock token ("<timestamp>:<random>").
- * @param int         $ttl   Abandon timeout in seconds.
- * @return bool True when the lock is held and not abandoned.
- */
-function rspmeac_is_lock_token_fresh( $token, $ttl ) {
-	return null !== $token && (int) $token > time() - $ttl;
-}
-
-/**
- * Whether a lock is currently held by a running request.
- *
- * @param string $name Lock option name.
- * @return bool
- */
-function rspmeac_is_lock_held( $name ) {
-	return rspmeac_is_lock_token_fresh( rspmeac_get_lock_token( $name ), rspmeac_get_lock_ttl( $name ) );
-}
-
-/**
- * Acquire a lock atomically.
- *
- * Same pattern as WordPress core (WP_Upgrader::create_lock()): an
- * INSERT IGNORE into the options table succeeds for exactly one request,
- * even when several arrive at the same moment. The Options API cannot do
- * this, because add_option() runs INSERT ... ON DUPLICATE KEY UPDATE. An
- * abandoned lock (older than rspmeac_get_lock_ttl()) is taken over with a
- * delete that only matches the old token, so only one request can win it.
- *
- * Release it with rspmeac_release_lock() as soon as the work is done. A
- * shutdown callback releases it anyway when the request ends (fatal error,
- * wp_send_json_*() / exit); a second release is harmless.
- *
- * @param string $name Lock option name.
- * @return string|false Lock token when this request now holds the lock, false otherwise.
- */
-function rspmeac_acquire_lock( $name ) {
-	global $wpdb;
-
-	$rspmeac_token  = time() . ':' . wp_generate_password( 12, false );
-	$rspmeac_insert = $wpdb->prepare(
-		"INSERT IGNORE INTO {$wpdb->options} ( option_name, option_value, autoload ) VALUES ( %s, %s, 'off' )",
-		$name,
-		$rspmeac_token
-	);
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Atomic lock (core WP_Upgrader pattern); query prepared above.
-	$rspmeac_acquired = ( 1 === (int) $wpdb->query( $rspmeac_insert ) );
-
-	if ( ! $rspmeac_acquired ) {
-		$rspmeac_held = rspmeac_get_lock_token( $name );
-
-		if ( rspmeac_is_lock_token_fresh( $rspmeac_held, rspmeac_get_lock_ttl( $name ) ) ) {
-			return false;
-		}
-
-		if ( null !== $rspmeac_held ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Takes over an abandoned lock; matches the old token only.
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $rspmeac_held ) );
-		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Atomic lock (core WP_Upgrader pattern); query prepared above.
-		$rspmeac_acquired = ( 1 === (int) $wpdb->query( $rspmeac_insert ) );
-	}
-
-	if ( ! $rspmeac_acquired ) {
-		return false;
-	}
-
-	register_shutdown_function( 'rspmeac_release_lock', $name, $rspmeac_token );
-
-	return $rspmeac_token;
-}
-
-/**
- * Release a lock, but only when it still carries the given token.
- *
- * @param string $name  Lock option name.
- * @param string $token Token written by rspmeac_acquire_lock().
- * @return void
- */
-function rspmeac_release_lock( $name, $token ) {
-	global $wpdb;
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Releases the own lock row only.
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $token ) );
-}
-
-/**
- * Delete abandoned lock rows and expired operation checkpoints.
- *
- * Operations that were never finished (tab closed, retries used up) leave
- * their rspmeac_op_* checkpoint behind; it is harmless after it expires,
- * but would stay in wp_options forever without this cleanup.
- *
- * @return void
- */
-function rspmeac_purge_expired_locks() {
-	global $wpdb;
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prefix lookup has no core API; option_name is indexed.
-	$rspmeac_rows = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-			$wpdb->esc_like( 'rspmeac_op_' ) . '%',
-			$wpdb->esc_like( 'rspmeac_lock_' ) . '%'
-		)
-	);
-
-	foreach ( (array) $rspmeac_rows as $rspmeac_row ) {
-		if ( 0 === strpos( $rspmeac_row->option_name, 'rspmeac_lock_' ) ) {
-			if ( ! rspmeac_is_lock_token_fresh( $rspmeac_row->option_value, rspmeac_get_lock_ttl( $rspmeac_row->option_name ) ) ) {
-				rspmeac_release_lock( $rspmeac_row->option_name, $rspmeac_row->option_value );
-			}
-			continue;
-		}
-
-		$rspmeac_state = rspmeac_unserialize_meta_value( $rspmeac_row->option_value );
-		$rspmeac_state = $rspmeac_state['value'];
-		if ( ! is_array( $rspmeac_state ) || ! isset( $rspmeac_state['expires'] ) || (int) $rspmeac_state['expires'] < time() ) {
-			delete_option( $rspmeac_row->option_name );
-		}
-	}
-}
-
-/**
- * Whether a cached meta overview payload is complete and usable.
- *
- * @param mixed $overview Transient value.
- * @return bool True when the overview can drive the dashboard table.
- */
-function rspmeac_is_meta_overview_valid( $overview ) {
-	return is_array( $overview )
-		&& isset(
-			$overview['meta_keys'],
-			$overview['post_types'],
-			$overview['post_counts'],
-			$overview['sizes'],
-			$overview['sources']
-		)
-		&& is_array( $overview['meta_keys'] )
-		&& is_array( $overview['post_types'] )
-		&& is_array( $overview['post_counts'] )
-		&& is_array( $overview['sizes'] )
-		&& is_array( $overview['sources'] );
-}
-
-/**
- * Read the cached meta overview, or false when missing / incomplete.
- *
- * @return array|false Overview payload or false.
- */
-function rspmeac_get_meta_overview_cache() {
-	$rspmeac_overview = get_transient( 'rspmeac_meta_overview' );
-
-	return rspmeac_is_meta_overview_valid( $rspmeac_overview ) ? $rspmeac_overview : false;
-}
-
-/**
- * Store the meta overview with a fresh change stamp.
- *
- * The stamp changes on every save (full rebuild or selective refresh after
- * an operation), so caches derived from the data, such as the field content
- * search results, become invalid automatically.
- *
- * @param array $overview Overview payload.
- * @return void
- */
-function rspmeac_save_meta_overview_cache( $overview ) {
-	// Longer TTL: rebuild is explicit; use Refresh all data for a fresh scan.
-	$overview['stamp'] = uniqid( '', true );
-	set_transient( 'rspmeac_meta_overview', $overview, 12 * HOUR_IN_SECONDS );
-}
-
-/**
- * Rebuild the full meta overview index and store it in a transient.
- *
- * This runs the expensive grouped postmeta scan. Call only from an explicit
- * user action (Read data / Refresh all data), never on a cold page view.
- *
- * Only one rebuild runs at a time: when another request holds the rebuild
- * lock, nothing is scanned (the dashboard shows the buttons disabled until
- * the lock is released or abandoned).
- *
- * @return array|false Overview payload, or false when another rebuild is running.
- */
-function rspmeac_rebuild_meta_overview() {
-	global $wpdb;
-
-	$rspmeac_lock_token = rspmeac_acquire_lock( RSPMEAC_OVERVIEW_LOCK );
-
-	if ( false === $rspmeac_lock_token ) {
-		return false;
-	}
-
-	if ( function_exists( 'set_time_limit' ) ) {
-		// Large WooCommerce catalogs can need several minutes for one scan.
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- Optional raise for admin rebuild only.
-		@set_time_limit( 300 );
-	}
-
-	// One grouped scan: per meta_key + post_type counts, and byte size that is
-	// later summed per meta_key. COUNT(DISTINCT ...) counts posts, not rows.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin overview rebuild; result cached in a transient.
-	$rspmeac_type_rows = $wpdb->get_results(
-		"SELECT pm.meta_key, p.post_type,
-			COUNT(DISTINCT CASE WHEN pm.meta_value != '' THEN pm.post_id END) AS cnt,
-			SUM(LENGTH(pm.meta_key) + IFNULL(LENGTH(pm.meta_value), 0)) AS bytes
-		FROM {$wpdb->postmeta} pm
-		INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-		WHERE p.post_status NOT IN ('trash', 'auto-draft')
-		GROUP BY pm.meta_key, p.post_type
-		ORDER BY pm.meta_key ASC, p.post_type ASC"
-	);
-
-	$rspmeac_overview = array(
-		'meta_keys'   => array(),
-		'post_types'  => array(),
-		'post_counts' => array(),
-		'sizes'       => array(),
-		'sources'     => array(),
-	);
-
-	foreach ( (array) $rspmeac_type_rows as $rspmeac_row ) {
-		if ( ! isset( $rspmeac_overview['post_types'][ $rspmeac_row->meta_key ] ) ) {
-			$rspmeac_overview['meta_keys'][]                           = $rspmeac_row->meta_key;
-			$rspmeac_overview['post_types'][ $rspmeac_row->meta_key ]  = array();
-			$rspmeac_overview['post_counts'][ $rspmeac_row->meta_key ] = array();
-			$rspmeac_overview['sizes'][ $rspmeac_row->meta_key ]       = 0;
-		}
-		$rspmeac_overview['post_types'][ $rspmeac_row->meta_key ][]                           = $rspmeac_row->post_type;
-		$rspmeac_overview['post_counts'][ $rspmeac_row->meta_key ][ $rspmeac_row->post_type ] = (int) $rspmeac_row->cnt;
-		$rspmeac_overview['sizes'][ $rspmeac_row->meta_key ]                                 += (int) $rspmeac_row->bytes;
-	}
-
-	$rspmeac_overview['sources'] = rspmeac_resolve_sources_for_keys( $rspmeac_overview['meta_keys'] );
-
-	rspmeac_save_meta_overview_cache( $rspmeac_overview );
-	rspmeac_release_lock( RSPMEAC_OVERVIEW_LOCK, $rspmeac_lock_token );
-
-	return $rspmeac_overview;
-}
-
-/**
  * Handle explicit overview build / full refresh before any dashboard output.
  *
  * Cold page views no longer run the expensive scan. The user must click
@@ -1829,8 +859,7 @@ function rspmeac_handle_overview_build() {
 
 	// A full refresh simply overwrites the cache when the scan finishes, so
 	// the current table stays usable if another rebuild is already running.
-	rspmeac_rebuild_meta_overview();
-	rspmeac_purge_expired_locks();
+	RSPMEAC_API::rebuild_overview();
 
 	wp_safe_redirect(
 		remove_query_arg(
@@ -1862,7 +891,7 @@ add_action( 'load-tools_page_rspmeac-main', 'rspmeac_handle_overview_build', 10 
 function rspmeac_render_overview_button( $action, $label, $icon, $classes = '' ) {
 	$rspmeac_classes = trim( 'button ' . $classes );
 
-	if ( rspmeac_is_lock_held( RSPMEAC_OVERVIEW_LOCK ) ) {
+	if ( RSPMEAC_Overview::is_rebuilding() ) {
 		$rspmeac_help    = __( 'Reading the data is already running, or a previous reading was interrupted. Reload the page in a few minutes, or try again in 15 minutes.', 'post-meta-eac-rotistudio' );
 		$rspmeac_help_id = $action . '-locked-help';
 		?>
@@ -1902,7 +931,7 @@ function rspmeac_handle_overview_reset() {
 
 	check_admin_referer( 'rspmeac_reset_overview' );
 
-	delete_transient( 'rspmeac_meta_overview' );
+	RSPMEAC_API::reset_overview();
 
 	wp_safe_redirect( rspmeac_get_admin_page_url( 'rspmeac-main' ) );
 	exit;
@@ -1910,217 +939,16 @@ function rspmeac_handle_overview_reset() {
 add_action( 'admin_post_rspmeac_reset_overview', 'rspmeac_handle_overview_reset', 10 );
 
 /**
- * Truncate a sample meta value for the overview table display.
+ * Refresh meta keys and return the labelled rows the legacy script expects.
  *
- * @param string|null $sample Raw sample value.
- * @return string Display string.
- */
-function rspmeac_truncate_sample_value( $sample ) {
-	if ( null === $sample || '' === $sample ) {
-		return '';
-	}
-
-	if ( function_exists( 'mb_strimwidth' ) ) {
-		return mb_strimwidth( $sample, 0, 100, '…' );
-	}
-
-	return ( strlen( $sample ) > 100 ) ? substr( $sample, 0, 100 ) . '…' : $sample;
-}
-
-/**
- * Fetch one short sample value per meta key for the overview table.
- *
- * Uses LIMIT 1 per key instead of GROUP BY / MIN() over the full key set.
- * On large WooCommerce catalogs the aggregate form can scan millions of
- * postmeta rows; an indexed meta_key lookup that stops at the first hit
- * stays near-constant cost per visible table row.
- *
- * @param array $meta_keys Meta keys to sample (current page / selection).
- * @return array<string, string> Map of meta_key => truncated raw sample.
- */
-function rspmeac_get_sample_values_for_keys( $meta_keys ) {
-	global $wpdb;
-
-	$rspmeac_samples = array();
-
-	foreach ( (array) $meta_keys as $rspmeac_raw_key ) {
-		$rspmeac_key = rspmeac_normalize_meta_key( $rspmeac_raw_key );
-		if ( '' === $rspmeac_key ) {
-			continue;
-		}
-
-		// LEFT() keeps huge LONGTEXT values out of PHP; JOIN + status filter
-		// matches the count scope (no trash / auto-draft / orphan rows).
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin sample preview; prepared LIMIT 1 on indexed meta_key.
-		$rspmeac_value = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT LEFT(pm.meta_value, 400)
-				FROM {$wpdb->postmeta} pm
-				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-				WHERE pm.meta_key = %s
-				AND pm.meta_value != ''
-				AND p.post_status NOT IN ('trash', 'auto-draft')
-				LIMIT 1",
-				$rspmeac_key
-			)
-		);
-
-		if ( null !== $rspmeac_value && '' !== $rspmeac_value ) {
-			$rspmeac_samples[ $rspmeac_key ] = $rspmeac_value;
-		}
-	}
-
-	return $rspmeac_samples;
-}
-
-/**
- * Build a table-row payload for one meta key from overview fragments.
- *
- * @param string               $meta_key    Meta key.
- * @param array<string, mixed> $post_types  Post types for the key.
- * @param array<string, int>   $post_counts Counts keyed by post type.
- * @param int                  $size_bytes  Byte size.
- * @param string               $source      Source plugin label.
- * @param string|null          $sample      Optional sample value.
- * @return array<string, mixed> Row payload for the admin JS.
- */
-function rspmeac_build_overview_row_payload( $meta_key, $post_types, $post_counts, $size_bytes, $source, $sample = null ) {
-	$rspmeac_types   = is_array( $post_types ) ? array_values( $post_types ) : array();
-	$rspmeac_counts  = is_array( $post_counts ) ? $post_counts : array();
-	$rspmeac_total   = array_sum( array_map( 'intval', $rspmeac_counts ) );
-	$rspmeac_details = array();
-
-	foreach ( $rspmeac_types as $rspmeac_post_type ) {
-		$rspmeac_c         = isset( $rspmeac_counts[ $rspmeac_post_type ] ) ? (int) $rspmeac_counts[ $rspmeac_post_type ] : 0;
-		$rspmeac_details[] = $rspmeac_post_type . ': ' . number_format_i18n( $rspmeac_c );
-	}
-
-	return array(
-		'exists'        => true,
-		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON/API payload key, not a database query argument.
-		'meta_key'      => $meta_key,
-		'source'        => (string) $source,
-		'post_types'    => implode( ', ', $rspmeac_types ),
-		'count'         => number_format_i18n( $rspmeac_total ),
-		'count_details' => ( count( $rspmeac_types ) > 1 ) ? implode( ', ', $rspmeac_details ) : '',
-		'size'          => rspmeac_format_size_mb( (int) $size_bytes ),
-		'sample'        => rspmeac_truncate_sample_value( $sample ),
-	);
-}
-
-/**
- * Refresh overview cache entries for selected meta keys only.
- *
- * Re-queries counts, sizes, post types, sources and sample values for the
- * given keys, merges them into the cached overview when present, and returns
- * row payloads for an in-place admin table update.
- *
- * @param array $meta_keys Meta keys to refresh.
+ * @param array $meta_keys Meta keys.
  * @return array<string, array<string, mixed>> Map of meta_key => row payload.
  */
-function rspmeac_refresh_overview_for_keys( $meta_keys ) {
-	global $wpdb;
-
-	$rspmeac_keys = array();
-	foreach ( (array) $meta_keys as $rspmeac_raw_key ) {
-		$rspmeac_key = rspmeac_normalize_meta_key( $rspmeac_raw_key );
-		if ( '' === $rspmeac_key ) {
-			continue;
-		}
-		$rspmeac_keys[ $rspmeac_key ] = true;
-	}
-	$rspmeac_keys = array_keys( $rspmeac_keys );
-
-	if ( empty( $rspmeac_keys ) ) {
-		return array();
-	}
-
-	$rspmeac_placeholders = implode( ', ', array_fill( 0, count( $rspmeac_keys ), '%s' ) );
-
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- IN() placeholder count is built from array_fill(); every value is passed to prepare().
-	$rspmeac_type_query = $wpdb->prepare(
-		"SELECT pm.meta_key, p.post_type,
-			COUNT(DISTINCT CASE WHEN pm.meta_value != '' THEN pm.post_id END) AS cnt,
-			SUM(LENGTH(pm.meta_key) + IFNULL(LENGTH(pm.meta_value), 0)) AS bytes
-		FROM {$wpdb->postmeta} pm
-		INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-		WHERE pm.meta_key IN ( $rspmeac_placeholders )
-		AND p.post_status NOT IN ('trash', 'auto-draft')
-		GROUP BY pm.meta_key, p.post_type
-		ORDER BY pm.meta_key ASC, p.post_type ASC",
-		$rspmeac_keys
-	);
-	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Admin selective refresh; query built with prepare() above.
-	$rspmeac_type_rows = $wpdb->get_results( $rspmeac_type_query );
-	$rspmeac_samples   = rspmeac_get_sample_values_for_keys( $rspmeac_keys );
-
-	$rspmeac_found_types  = array();
-	$rspmeac_found_counts = array();
-	$rspmeac_found_sizes  = array();
-
-	foreach ( $rspmeac_type_rows as $rspmeac_row ) {
-		if ( ! isset( $rspmeac_found_types[ $rspmeac_row->meta_key ] ) ) {
-			$rspmeac_found_types[ $rspmeac_row->meta_key ]  = array();
-			$rspmeac_found_counts[ $rspmeac_row->meta_key ] = array();
-			$rspmeac_found_sizes[ $rspmeac_row->meta_key ]  = 0;
-		}
-		$rspmeac_found_types[ $rspmeac_row->meta_key ][]                           = $rspmeac_row->post_type;
-		$rspmeac_found_counts[ $rspmeac_row->meta_key ][ $rspmeac_row->post_type ] = (int) $rspmeac_row->cnt;
-		$rspmeac_found_sizes[ $rspmeac_row->meta_key ]                            += (int) $rspmeac_row->bytes;
-	}
-
-	$rspmeac_sources = rspmeac_resolve_sources_for_keys( array_keys( $rspmeac_found_types ) );
-
-	$rspmeac_overview = rspmeac_get_meta_overview_cache();
-
-	if ( false !== $rspmeac_overview ) {
-		// Drop the refreshed keys once, then re-add the ones that still exist.
-		$rspmeac_overview['meta_keys'] = array_values( array_diff( $rspmeac_overview['meta_keys'], $rspmeac_keys ) );
-
-		foreach ( $rspmeac_keys as $rspmeac_key ) {
-			unset(
-				$rspmeac_overview['post_types'][ $rspmeac_key ],
-				$rspmeac_overview['post_counts'][ $rspmeac_key ],
-				$rspmeac_overview['sizes'][ $rspmeac_key ],
-				$rspmeac_overview['sources'][ $rspmeac_key ]
-			);
-
-			if ( ! isset( $rspmeac_found_types[ $rspmeac_key ] ) ) {
-				continue;
-			}
-
-			$rspmeac_overview['meta_keys'][]                 = $rspmeac_key;
-			$rspmeac_overview['post_types'][ $rspmeac_key ]  = $rspmeac_found_types[ $rspmeac_key ];
-			$rspmeac_overview['post_counts'][ $rspmeac_key ] = $rspmeac_found_counts[ $rspmeac_key ];
-			$rspmeac_overview['sizes'][ $rspmeac_key ]       = $rspmeac_found_sizes[ $rspmeac_key ];
-			$rspmeac_overview['sources'][ $rspmeac_key ]     = $rspmeac_sources[ $rspmeac_key ];
-		}
-
-		sort( $rspmeac_overview['meta_keys'], SORT_STRING );
-		rspmeac_save_meta_overview_cache( $rspmeac_overview );
-	}
-
+function rspmeac_refresh_rows_payload( $meta_keys ) {
 	$rspmeac_rows = array();
-	foreach ( $rspmeac_keys as $rspmeac_key ) {
-		if ( ! isset( $rspmeac_found_types[ $rspmeac_key ] ) ) {
-			$rspmeac_rows[ $rspmeac_key ] = array(
-				'exists'   => false,
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON/API payload key, not a database query argument.
-				'meta_key' => $rspmeac_key,
-			);
-			continue;
-		}
 
-		$rspmeac_rows[ $rspmeac_key ] = rspmeac_build_overview_row_payload(
-			$rspmeac_key,
-			$rspmeac_found_types[ $rspmeac_key ],
-			$rspmeac_found_counts[ $rspmeac_key ],
-			$rspmeac_found_sizes[ $rspmeac_key ],
-			$rspmeac_sources[ $rspmeac_key ],
-			isset( $rspmeac_samples[ $rspmeac_key ] ) ? $rspmeac_samples[ $rspmeac_key ] : null
-		);
+	foreach ( RSPMEAC_Overview::refresh_keys( $meta_keys ) as $rspmeac_row ) {
+		$rspmeac_rows[ $rspmeac_row['meta_key'] ] = RSPMEAC_Row_Formatter::format_row( $rspmeac_row );
 	}
 
 	return $rspmeac_rows;
@@ -2149,7 +977,7 @@ function rspmeac_ajax_refresh_meta_overview() {
 	// Cap batch size to limit expensive selective scans from a single request.
 	$rspmeac_raw_keys = array_slice( $rspmeac_raw_keys, 0, 500 );
 
-	$rspmeac_rows = rspmeac_refresh_overview_for_keys( $rspmeac_raw_keys );
+	$rspmeac_rows = rspmeac_refresh_rows_payload( $rspmeac_raw_keys );
 
 	wp_send_json_success(
 		array(
@@ -2159,266 +987,6 @@ function rspmeac_ajax_refresh_meta_overview() {
 	);
 }
 add_action( 'wp_ajax_rspmeac_refresh_meta_overview', 'rspmeac_ajax_refresh_meta_overview', 10 );
-
-/**
- * Unserialize a raw meta value without instantiating objects.
- *
- * Same result as maybe_unserialize() for plain and serialized scalar/array
- * data, but objects come back as __PHP_Incomplete_Class (no __wakeup() or
- * __destruct() code runs), and the replace walker then skips the row.
- *
- * @param string $raw Raw meta_value from the database.
- * @return array{ok: bool, value: mixed} ok is false when the serialized payload is unreadable.
- */
-function rspmeac_unserialize_meta_value( $raw ) {
-	if ( ! is_serialized( $raw ) ) {
-		return array(
-			'ok'    => true,
-			'value' => $raw,
-		);
-	}
-
-	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- Object instantiation blocked; failure handled explicitly.
-	$rspmeac_value = @unserialize( trim( $raw ), array( 'allowed_classes' => false ) );
-
-	return array(
-		'ok'    => ( false !== $rspmeac_value || 'b:0;' === trim( $raw ) ),
-		'value' => $rspmeac_value,
-	);
-}
-
-/**
- * Recursively apply search & replace on an unserialized value.
- *
- * Serialization-aware: strings that themselves contain serialized data
- * (double-serialized meta) are unserialized without object instantiation,
- * processed recursively and re-serialized, so the s:N byte-length prefixes
- * stay valid. A plain str_replace() on such strings would corrupt them.
- *
- * The whole row is left untouched ('ok' => false) when:
- *  - an object (including __PHP_Incomplete_Class) is found anywhere,
- *  - an embedded serialized string cannot be unserialized,
- *  - a key rename would collide with another key (data would be lost),
- *  - the nesting depth limit is exceeded (self-referencing structures).
- *
- * @param mixed  $value           Any value (string, array, scalar).
- * @param string $search          Text to search for.
- * @param string $replace         Replacement text.
- * @param bool   $replace_in_keys When true, string array keys are replaced too.
- * @param int    $depth           Current recursion depth (internal).
- * @param array  $context         Walk context shared by reference across the
- *                                whole recursion (nodes, bytes), so the node
- *                                and byte limits apply to the entire value.
- * @return array{ok: bool, changed: bool, value: mixed} Result descriptor.
- */
-function rspmeac_replace_in_value( $value, $search, $replace, $replace_in_keys, $depth = 0, &$context = null ) {
-	if ( null === $context ) {
-		$context = array(
-			'nodes' => 0,
-			'bytes' => 0,
-		);
-	}
-
-	$rspmeac_unchanged = array(
-		'ok'      => true,
-		'changed' => false,
-		'value'   => $value,
-	);
-	$rspmeac_skip_row  = array(
-		'ok'      => false,
-		'changed' => false,
-		'value'   => $value,
-	);
-
-	++$context['nodes'];
-	if ( $context['nodes'] > RSPMEAC_MAX_REPLACE_NODES ) {
-		return $rspmeac_skip_row;
-	}
-
-	// Depth guard against self-referencing (R:) serialized structures.
-	if ( $depth > RSPMEAC_MAX_REPLACE_DEPTH ) {
-		return $rspmeac_skip_row;
-	}
-
-	// Objects are never rewritten via string replacement; skip the row so it
-	// is reported instead of silently half-processed.
-	if ( is_object( $value ) ) {
-		return $rspmeac_skip_row;
-	}
-
-	if ( is_array( $value ) ) {
-		if ( $replace_in_keys ) {
-			$rspmeac_seen_keys = array();
-			foreach ( $value as $rspmeac_k => $rspmeac_unused ) {
-				unset( $rspmeac_unused );
-				$rspmeac_new_key = is_string( $rspmeac_k ) ? str_replace( $search, $replace, $rspmeac_k ) : $rspmeac_k;
-				$rspmeac_norm    = is_int( $rspmeac_new_key ) ? 'i:' . $rspmeac_new_key : ( is_string( $rspmeac_new_key ) && is_numeric( $rspmeac_new_key ) ? 'i:' . (int) $rspmeac_new_key : 's:' . (string) $rspmeac_new_key );
-
-				if ( isset( $rspmeac_seen_keys[ $rspmeac_norm ] ) ) {
-					return $rspmeac_skip_row;
-				}
-
-				$rspmeac_seen_keys[ $rspmeac_norm ] = true;
-			}
-		}
-
-		$rspmeac_result  = array();
-		$rspmeac_changed = false;
-
-		foreach ( $value as $rspmeac_k => $rspmeac_v ) {
-			$rspmeac_new_key = $rspmeac_k;
-
-			if ( $replace_in_keys && is_string( $rspmeac_k ) ) {
-				$rspmeac_new_key = str_replace( $search, $replace, $rspmeac_k );
-			}
-
-			// PHP casts numeric-string keys to integers, so a renamed key can
-			// silently collide with an existing key and drop its data. Abort
-			// the whole row instead of losing entries.
-			if ( array_key_exists( $rspmeac_new_key, $rspmeac_result ) ) {
-				return $rspmeac_skip_row;
-			}
-
-			$rspmeac_child = rspmeac_replace_in_value( $rspmeac_v, $search, $replace, $replace_in_keys, $depth + 1, $context );
-
-			if ( ! $rspmeac_child['ok'] ) {
-				return $rspmeac_skip_row;
-			}
-
-			if ( $rspmeac_child['changed'] || $rspmeac_new_key !== $rspmeac_k ) {
-				$rspmeac_changed = true;
-			}
-
-			$rspmeac_result[ $rspmeac_new_key ] = $rspmeac_child['value'];
-		}
-
-		return array(
-			'ok'      => true,
-			'changed' => $rspmeac_changed,
-			'value'   => $rspmeac_changed ? $rspmeac_result : $value,
-		);
-	}
-
-	if ( is_string( $value ) ) {
-		$context['bytes'] += strlen( $value );
-		if ( $context['bytes'] > RSPMEAC_MAX_REPLACE_BYTES ) {
-			return $rspmeac_skip_row;
-		}
-
-		if ( is_serialized( $value ) ) {
-			$rspmeac_inner = rspmeac_unserialize_meta_value( $value );
-
-			if ( ! $rspmeac_inner['ok'] ) {
-				// Corrupt or unreadable serialized payload: leave it untouched.
-				return $rspmeac_skip_row;
-			}
-
-			$rspmeac_child = rspmeac_replace_in_value( $rspmeac_inner['value'], $search, $replace, $replace_in_keys, $depth + 1, $context );
-
-			if ( ! $rspmeac_child['ok'] ) {
-				return $rspmeac_skip_row;
-			}
-
-			if ( ! $rspmeac_child['changed'] ) {
-				return $rspmeac_unchanged;
-			}
-
-			return array(
-				'ok'      => true,
-				'changed' => true,
-				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Data was stored serialized inside a string; the format must be preserved.
-				'value'   => serialize( $rspmeac_child['value'] ),
-			);
-		}
-
-		$rspmeac_new = str_replace( $search, $replace, $value );
-
-		return array(
-			'ok'      => true,
-			'changed' => $rspmeac_new !== $value,
-			'value'   => $rspmeac_new,
-		);
-	}
-
-	// Other scalars and null are never string-replaced.
-	return $rspmeac_unchanged;
-}
-
-/**
- * Build the operation lock/checkpoint option name for a meta key.
- *
- * @param string $meta_key Meta key being processed.
- * @return string Option name.
- */
-function rspmeac_get_operation_lock_name( $meta_key ) {
-	return 'rspmeac_op_' . md5( $meta_key );
-}
-
-/**
- * Meta operations accepted by the AJAX handlers.
- *
- * @return string[] Action types.
- */
-function rspmeac_get_allowed_actions() {
-	return array( 'delete', 'delete_value', 'overwrite', 'search_replace_value', 'search_replace_value_and_key' );
-}
-
-/**
- * Store the lock / checkpoint record of a running operation.
- *
- * The record is a non-autoloaded option that expires 5 minutes after the
- * last batch, so an abandoned operation does not block the meta key forever.
- *
- * @param string $lock_name   Option name from rspmeac_get_operation_lock_name().
- * @param string $op_id       Operation id sent by the browser.
- * @param int    $user_id     Owning user id.
- * @param string $fingerprint Hash of the operation parameters.
- * @param int    $cursor      Last completed post id (keyset cursor).
- * @param int    $total       Total number of affected posts.
- * @param int    $completed   Number of posts walked so far.
- * @return void
- */
-function rspmeac_save_operation_state( $lock_name, $op_id, $user_id, $fingerprint, $cursor, $total, $completed ) {
-	update_option(
-		$lock_name,
-		array(
-			'op_id'       => $op_id,
-			'user_id'     => $user_id,
-			'fingerprint' => $fingerprint,
-			'cursor'      => $cursor,
-			'total'       => $total,
-			'completed'   => $completed,
-			'expires'     => time() + 5 * MINUTE_IN_SECONDS,
-		),
-		false
-	);
-}
-
-/**
- * Count distinct posts affected by a meta operation (same scope as batch queries).
- *
- * @param string $meta_key    Meta key.
- * @param string $action_type Operation type.
- * @return int Post count.
- */
-function rspmeac_count_posts_for_meta_operation( $meta_key, $action_type ) {
-	global $wpdb;
-
-	$rspmeac_sql = "SELECT COUNT(DISTINCT pm.post_id)
-		FROM {$wpdb->postmeta} pm
-		INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-		WHERE pm.meta_key = %s
-		AND p.post_status NOT IN ('trash', 'auto-draft')";
-
-	if ( 'delete_value' === $action_type ) {
-		$rspmeac_sql .= " AND pm.meta_value != ''";
-	}
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin progress total; static SQL + prepare().
-	$rspmeac_count = $wpdb->get_var( $wpdb->prepare( $rspmeac_sql, $meta_key ) );
-
-	return absint( $rspmeac_count );
-}
 
 /**
  * AJAX handler: batched post meta delete / edit operations.
@@ -2462,11 +1030,11 @@ function rspmeac_ajax_process_meta() {
 	$rspmeac_replace_value = is_string( $rspmeac_replace_value ) ? str_replace( "\0", '', $rspmeac_replace_value ) : '';
 	// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
-	if ( '' === $rspmeac_meta_key || strlen( $rspmeac_op_id ) < 8 || ! in_array( $rspmeac_action_type, rspmeac_get_allowed_actions(), true ) ) {
+	if ( '' === $rspmeac_meta_key || strlen( $rspmeac_op_id ) < 8 || ! in_array( $rspmeac_action_type, RSPMEAC_Operation::actions(), true ) ) {
 		wp_send_json_error( array( 'message' => __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) ) );
 	}
 
-	$rspmeac_is_search_replace = in_array( $rspmeac_action_type, array( 'search_replace_value', 'search_replace_value_and_key' ), true );
+	$rspmeac_is_search_replace = RSPMEAC_Operation::is_search_replace( $rspmeac_action_type );
 	if ( $rspmeac_is_search_replace && '' === $rspmeac_search_value ) {
 		wp_send_json_error( array( 'message' => __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) ) );
 	}
@@ -2475,8 +1043,8 @@ function rspmeac_ajax_process_meta() {
 	// started at the same moment, and a retried batch whose first attempt is
 	// still running, cannot both pass the checkpoint checks below. The browser
 	// waits and retries a busy key. Released automatically when the request ends.
-	$rspmeac_batch_lock  = 'rspmeac_lock_op_' . md5( $rspmeac_meta_key );
-	$rspmeac_batch_token = rspmeac_acquire_lock( $rspmeac_batch_lock );
+	$rspmeac_batch_lock  = RSPMEAC_Lock::batch_lock_name( $rspmeac_meta_key );
+	$rspmeac_batch_token = RSPMEAC_Lock::acquire( $rspmeac_batch_lock );
 
 	if ( false === $rspmeac_batch_token ) {
 		wp_send_json_error(
@@ -2488,7 +1056,7 @@ function rspmeac_ajax_process_meta() {
 	}
 
 	// Server-side operation lock and checkpoint.
-	$rspmeac_lock_name   = rspmeac_get_operation_lock_name( $rspmeac_meta_key );
+	$rspmeac_lock_name   = RSPMEAC_Operation::checkpoint_name( $rspmeac_meta_key );
 	$rspmeac_now         = time();
 	$rspmeac_user_id     = get_current_user_id();
 	$rspmeac_fingerprint = md5( wp_json_encode( array( $rspmeac_action_type, $rspmeac_new_value, $rspmeac_search_value, $rspmeac_replace_value ) ) );
@@ -2520,20 +1088,16 @@ function rspmeac_ajax_process_meta() {
 
 	$rspmeac_total     = ( is_array( $rspmeac_state ) && isset( $rspmeac_state['op_id'], $rspmeac_state['total'] ) && $rspmeac_state['op_id'] === $rspmeac_op_id )
 		? absint( $rspmeac_state['total'] )
-		: rspmeac_count_posts_for_meta_operation( $rspmeac_meta_key, $rspmeac_action_type );
+		: RSPMEAC_Operation::count_posts( $rspmeac_meta_key, $rspmeac_action_type );
 	$rspmeac_completed = ( is_array( $rspmeac_state ) && isset( $rspmeac_state['op_id'], $rspmeac_state['completed'] ) && $rspmeac_state['op_id'] === $rspmeac_op_id )
 		? absint( $rspmeac_state['completed'] )
 		: 0;
 
-	rspmeac_save_operation_state( $rspmeac_lock_name, $rspmeac_op_id, $rspmeac_user_id, $rspmeac_fingerprint, $rspmeac_cursor, $rspmeac_total, $rspmeac_completed );
+	RSPMEAC_Operation::save_checkpoint( $rspmeac_lock_name, $rspmeac_op_id, $rspmeac_user_id, $rspmeac_fingerprint, $rspmeac_cursor, $rspmeac_total, $rspmeac_completed );
 
 	global $wpdb;
 
-	$rspmeac_limit = absint( get_option( 'rspmeac_process_speed', 50 ) );
-	if ( 0 === $rspmeac_limit ) {
-		$rspmeac_limit = 50;
-	}
-	$rspmeac_limit = min( $rspmeac_limit, 500 );
+	$rspmeac_limit = RSPMEAC_Settings::get_batch_size();
 
 	$rspmeac_sql = "SELECT DISTINCT pm.post_id
 		FROM {$wpdb->postmeta} pm
@@ -2633,14 +1197,14 @@ function rspmeac_ajax_process_meta() {
 				// Raw DB value: one unserialize layer here (without object
 				// instantiation); nested serialized strings are handled
 				// inside the replace helper.
-				$rspmeac_value = rspmeac_unserialize_meta_value( $rspmeac_row->meta_value );
+				$rspmeac_value = RSPMEAC_Value_Replacer::unserialize( $rspmeac_row->meta_value );
 
 				if ( ! $rspmeac_value['ok'] ) {
 					++$rspmeac_skipped_count;
 					continue;
 				}
 
-				$rspmeac_result = rspmeac_replace_in_value( $rspmeac_value['value'], $rspmeac_search_value, $rspmeac_replace_value, ( 'search_replace_value_and_key' === $rspmeac_action_type ) );
+				$rspmeac_result = RSPMEAC_Value_Replacer::replace( $rspmeac_value['value'], $rspmeac_search_value, $rspmeac_replace_value, ( 'search_replace_value_and_key' === $rspmeac_action_type ) );
 
 				if ( ! $rspmeac_result['ok'] ) {
 					++$rspmeac_skipped_count;
@@ -2672,7 +1236,7 @@ function rspmeac_ajax_process_meta() {
 
 	if ( $rspmeac_has_more && empty( $rspmeac_failed_ids ) ) {
 		// Persist the checkpoint for the next batch (and for safe retries).
-		rspmeac_save_operation_state( $rspmeac_lock_name, $rspmeac_op_id, $rspmeac_user_id, $rspmeac_fingerprint, $rspmeac_last_post_id, $rspmeac_total, $rspmeac_completed );
+		RSPMEAC_Operation::save_checkpoint( $rspmeac_lock_name, $rspmeac_op_id, $rspmeac_user_id, $rspmeac_fingerprint, $rspmeac_last_post_id, $rspmeac_total, $rspmeac_completed );
 	} else {
 		delete_option( $rspmeac_lock_name );
 	}
@@ -2684,14 +1248,14 @@ function rspmeac_ajax_process_meta() {
 	// sent back, so the browser updates the table without another scan.
 	$rspmeac_final_row = null;
 	if ( ! $rspmeac_has_more || ! empty( $rspmeac_failed_ids ) ) {
-		$rspmeac_refreshed = rspmeac_refresh_overview_for_keys( array( $rspmeac_meta_key ) );
+		$rspmeac_refreshed = rspmeac_refresh_rows_payload( array( $rspmeac_meta_key ) );
 		$rspmeac_final_row = isset( $rspmeac_refreshed[ $rspmeac_meta_key ] ) ? $rspmeac_refreshed[ $rspmeac_meta_key ] : null;
-		rspmeac_purge_expired_locks();
+		RSPMEAC_Lock::purge_expired();
 	}
 
 	// Release before the response is sent, so the next batch never finds the
 	// key busy just because the shutdown callback has not run yet.
-	rspmeac_release_lock( $rspmeac_batch_lock, $rspmeac_batch_token );
+	RSPMEAC_Lock::release( $rspmeac_batch_lock, $rspmeac_batch_token );
 
 	if ( ! empty( $rspmeac_failed_ids ) ) {
 		wp_send_json_error(
@@ -2742,7 +1306,7 @@ function rspmeac_ajax_count_meta_operations() {
 
 	$rspmeac_action_type = isset( $_POST['action_type'] ) ? sanitize_text_field( wp_unslash( $_POST['action_type'] ) ) : '';
 
-	if ( ! in_array( $rspmeac_action_type, rspmeac_get_allowed_actions(), true ) ) {
+	if ( ! in_array( $rspmeac_action_type, RSPMEAC_Operation::actions(), true ) ) {
 		wp_send_json_error( array( 'message' => __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) ) );
 	}
 
@@ -2754,24 +1318,18 @@ function rspmeac_ajax_count_meta_operations() {
 		wp_send_json_error( array( 'message' => __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) ) );
 	}
 
-	$rspmeac_raw_keys = array_slice( $rspmeac_raw_keys, 0, 500 );
-	$rspmeac_totals   = array();
-	$rspmeac_sum      = 0;
+	$rspmeac_count  = RSPMEAC_Operation::count( $rspmeac_action_type, $rspmeac_raw_keys );
+	$rspmeac_totals = array();
 
-	foreach ( $rspmeac_raw_keys as $rspmeac_raw_key ) {
-		$rspmeac_key = rspmeac_normalize_meta_key( $rspmeac_raw_key );
-		if ( '' === $rspmeac_key ) {
-			continue;
-		}
-		$rspmeac_count                  = rspmeac_count_posts_for_meta_operation( $rspmeac_key, $rspmeac_action_type );
-		$rspmeac_totals[ $rspmeac_key ] = $rspmeac_count;
-		$rspmeac_sum                   += $rspmeac_count;
+	// The legacy script expects a map keyed by meta key.
+	foreach ( $rspmeac_count['totals'] as $rspmeac_entry ) {
+		$rspmeac_totals[ $rspmeac_entry['meta_key'] ] = $rspmeac_entry['total'];
 	}
 
 	wp_send_json_success(
 		array(
 			'totals' => $rspmeac_totals,
-			'total'  => $rspmeac_sum,
+			'total'  => $rspmeac_count['total'],
 		)
 	);
 }
