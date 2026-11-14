@@ -256,7 +256,7 @@ final class RSPMEAC_API {
 	 *
 	 * @since 2.0.0
 	 *
-	 * @return array{process_speed: int, items_per_page: int, delete_data_on_uninstall: bool}
+	 * @return array{process_speed: int, items_per_page: int, keep_data: bool}
 	 */
 	public static function get_settings() {
 		return RSPMEAC_Settings::get();

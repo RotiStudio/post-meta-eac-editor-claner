@@ -131,7 +131,7 @@ final class RSPMEAC_Admin {
 	}
 
 	/**
-	 * Render the app root, and the PHP table on the Post Meta table tab.
+	 * Render the app root, and the PHP table on the Post meta table tab.
 	 *
 	 * @return void
 	 */
@@ -159,7 +159,7 @@ final class RSPMEAC_Admin {
 		$rspmeac_items = array(
 			array(
 				'id'    => 'dashboard',
-				'label' => __( 'Post Meta table', 'post-meta-eac-rotistudio' ),
+				'label' => __( 'Post meta table', 'post-meta-eac-rotistudio' ),
 				'href'  => self::tab_url( 'dashboard' ),
 			),
 			array(
@@ -245,7 +245,7 @@ final class RSPMEAC_Admin {
 	 */
 	public static function action_links( $links ) {
 		$rspmeac_links = array(
-			sprintf( '<a href="%s">%s</a>', esc_url( self::tab_url( 'dashboard' ) ), esc_html__( 'Post Meta list', 'post-meta-eac-rotistudio' ) ),
+			sprintf( '<a href="%s">%s</a>', esc_url( self::tab_url( 'dashboard' ) ), esc_html__( 'Post meta table', 'post-meta-eac-rotistudio' ) ),
 			sprintf( '<a href="%s">%s</a>', esc_url( self::tab_url( 'settings' ) ), esc_html__( 'Settings', 'post-meta-eac-rotistudio' ) ),
 			sprintf( '<a href="%s">%s</a>', esc_url( self::tab_url( 'help' ) ), esc_html__( 'Help', 'post-meta-eac-rotistudio' ) ),
 		);

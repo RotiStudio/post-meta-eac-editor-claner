@@ -59,9 +59,7 @@ export default function SettingsPage() {
 	const [ itemsPerPage, setItemsPerPage ] = useState(
 		String( initial.items_per_page )
 	);
-	const [ deleteData, setDeleteData ] = useState(
-		Boolean( initial.delete_data_on_uninstall )
-	);
+	const [ keepData, setKeepData ] = useState( false !== initial.keep_data );
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ showErrors, setShowErrors ] = useState( false );
@@ -89,7 +87,7 @@ export default function SettingsPage() {
 			data: {
 				process_speed: Number( processSpeed ),
 				items_per_page: Number( itemsPerPage ),
-				delete_data_on_uninstall: deleteData,
+				keep_data: keepData,
 			},
 		} )
 			.then( ( saved ) => {
@@ -98,7 +96,7 @@ export default function SettingsPage() {
 				}
 				setProcessSpeed( String( saved.process_speed ) );
 				setItemsPerPage( String( saved.items_per_page ) );
-				setDeleteData( Boolean( saved.delete_data_on_uninstall ) );
+				setKeepData( Boolean( saved.keep_data ) );
 				setShowErrors( false );
 				notify( t( 'settingsSaved' ) );
 			} )
@@ -189,13 +187,16 @@ export default function SettingsPage() {
 						<FieldRow label={ t( 'labelPluginData' ) }>
 							<ToggleControl
 								__nextHasNoMarginBottom
-								label={ t( 'labelDeleteData' ) }
-								checked={ deleteData }
-								onChange={ setDeleteData }
+								label={ t( 'labelKeepData' ) }
+								help={ t( 'helpKeepData' ) }
+								checked={ keepData }
+								onChange={ setKeepData }
 							/>
-							<FieldNote status="warning">
-								{ t( 'noteDeleteData' ) }
-							</FieldNote>
+							{ keepData ? null : (
+								<FieldNote status="warning">
+									{ t( 'noteRemoveData' ) }
+								</FieldNote>
+							) }
 						</FieldRow>
 					</SettingsSection>
 

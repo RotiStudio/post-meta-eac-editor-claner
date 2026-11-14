@@ -232,16 +232,16 @@ final class RSPMEAC_REST_Controller {
 					'permission_callback' => $rspmeac_permission,
 					'show_in_index'       => false,
 					'args'                => array(
-						'process_speed'            => array(
+						'process_speed'  => array(
 							'type' => 'integer',
 							'enum' => RSPMEAC_Settings::PROCESS_SPEEDS,
 						),
-						'items_per_page'           => array(
+						'items_per_page' => array(
 							'type'    => 'integer',
 							'minimum' => RSPMEAC_Settings::MIN_ITEMS_PER_PAGE,
 							'maximum' => RSPMEAC_Settings::MAX_ITEMS_PER_PAGE,
 						),
-						'delete_data_on_uninstall' => array( 'type' => 'boolean' ),
+						'keep_data'      => array( 'type' => 'boolean' ),
 					),
 				),
 			)
@@ -560,7 +560,7 @@ final class RSPMEAC_REST_Controller {
 				'items'       => array_map( array( __CLASS__, 'format_row' ), $rspmeac_result['items'] ),
 				'total'       => $rspmeac_result['total'],
 				'total_label' => sprintf(
-					/* translators: %s: number of items */
+					/* translators: %s: number of items. */
 					_n( '%s item', '%s items', $rspmeac_result['total'], 'post-meta-eac-rotistudio' ),
 					number_format_i18n( $rspmeac_result['total'] )
 				),
@@ -741,7 +741,7 @@ final class RSPMEAC_REST_Controller {
 	public static function update_settings( $request ) {
 		$rspmeac_changes = array();
 
-		foreach ( array( 'process_speed', 'items_per_page', 'delete_data_on_uninstall' ) as $rspmeac_name ) {
+		foreach ( array( 'process_speed', 'items_per_page', 'keep_data' ) as $rspmeac_name ) {
 			if ( isset( $request[ $rspmeac_name ] ) ) {
 				$rspmeac_changes[ $rspmeac_name ] = $request[ $rspmeac_name ];
 			}

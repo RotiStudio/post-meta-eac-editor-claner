@@ -2,9 +2,11 @@
 /**
  * Plugin uninstall handler.
  *
- * Runs only when the user deletes the plugin from the WordPress admin.
- * Data cleanup is opt-in via Settings → “Delete plugin data when this plugin
- * is removed from the Plugins list.”
+ * Runs only when the plugin is deleted from the Plugins screen. Temporary
+ * data (the cached index, search results, locks and checkpoints) is always
+ * removed. Settings, the per-user notice choice and the capability are kept
+ * unless the "Keep settings and data when the plugin is deleted" setting is
+ * turned off. Post meta rows (wp_postmeta) are never deleted.
  *
  * @package PostMetaEAC_RotiStudio
  */
@@ -14,34 +16,39 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 /**
- * Delete all plugin data for the current site.
+ * Whether the current site keeps the plugin data.
  *
- * Removes plugin options, the cached overview index and field content search
- * results (transients), leftover operation checkpoints (rspmeac_op_*) and
- * lock rows (rspmeac_lock_*), the per-user dismissal of the backup notice,
- * and the custom capability granted to administrators on activation.
+ * Sites that were never opened after the update to 2.0.0 still have the old
+ * opt-in option (delete the data when checked) instead of rspmeac_keep_data.
  *
- * Does not delete rows from wp_postmeta.
+ * @return bool
+ */
+function rspmeac_uninstall_keeps_data() {
+	$rspmeac_keep = get_option( 'rspmeac_keep_data', null );
+
+	if ( null !== $rspmeac_keep ) {
+		return ! empty( $rspmeac_keep );
+	}
+
+	return empty( get_option( 'rspmeac_delete_data_on_uninstall', false ) );
+}
+
+/**
+ * Clean up the current site.
  *
  * @return void
  */
-function rspmeac_uninstall_site_data() {
+function rspmeac_uninstall_site() {
 	global $wpdb;
 
-	// Delete plugin options.
-	delete_option( 'rspmeac_process_speed' );
-	delete_option( 'rspmeac_items_per_page' );
-	delete_option( 'rspmeac_delete_data_on_uninstall' );
-	delete_option( 'rspmeac_caps_version' );
-
-	// Delete cached overview index (and the lock transient of version 1.4.0 and older).
+	// Always: the cached index (and the lock transient of version 1.4.0 and older).
 	delete_transient( 'rspmeac_meta_overview' );
 	delete_transient( 'rspmeac_meta_overview_lock' );
 
-	// Delete leftover checkpoints, lock rows and cached search results. Their
-	// names contain an md5 hash, so they must be collected with a prefix query.
+	// Always: leftover checkpoints, lock rows and cached search results. Their
+	// names contain an md5 hash, so they are collected with a prefix query.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup, prefix lookup has no core API.
-	$rspmeac_lock_options = $wpdb->get_col(
+	$rspmeac_temporary = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 			$wpdb->esc_like( 'rspmeac_op_' ) . '%',
@@ -51,25 +58,32 @@ function rspmeac_uninstall_site_data() {
 		)
 	);
 
-	if ( is_array( $rspmeac_lock_options ) ) {
-		foreach ( $rspmeac_lock_options as $rspmeac_lock_option ) {
-			delete_option( $rspmeac_lock_option );
-		}
+	foreach ( (array) $rspmeac_temporary as $rspmeac_option ) {
+		delete_option( $rspmeac_option );
 	}
 
-	// Remove the per-user dismissal of the backup notice on this site.
+	if ( rspmeac_uninstall_keeps_data() ) {
+		return;
+	}
+
+	delete_option( 'rspmeac_process_speed' );
+	delete_option( 'rspmeac_items_per_page' );
+	delete_option( 'rspmeac_keep_data' );
+	delete_option( 'rspmeac_delete_data_on_uninstall' );
+	delete_option( 'rspmeac_caps_version' );
+
+	// The per-user dismissal of the backup notice on this site.
 	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'rspmeac_backup_notice_dismissed', '', true );
 
-	// Remove the capability granted on activation.
+	// The capability granted on activation.
 	$rspmeac_role = get_role( 'administrator' );
 	if ( $rspmeac_role ) {
 		$rspmeac_role->remove_cap( 'manage_post_meta_cleanup' );
 	}
 }
 
-// The opt-in flag is read per site, before any option is deleted.
+// Every site decides for itself.
 if ( is_multisite() ) {
-	// Clean up every site where the option is enabled.
 	$rspmeac_site_ids = get_sites(
 		array(
 			'fields' => 'ids',
@@ -79,13 +93,9 @@ if ( is_multisite() ) {
 
 	foreach ( $rspmeac_site_ids as $rspmeac_site_id ) {
 		switch_to_blog( (int) $rspmeac_site_id );
-
-		if ( get_option( 'rspmeac_delete_data_on_uninstall', false ) ) {
-			rspmeac_uninstall_site_data();
-		}
-
+		rspmeac_uninstall_site();
 		restore_current_blog();
 	}
-} elseif ( get_option( 'rspmeac_delete_data_on_uninstall', false ) ) {
-	rspmeac_uninstall_site_data();
+} else {
+	rspmeac_uninstall_site();
 }

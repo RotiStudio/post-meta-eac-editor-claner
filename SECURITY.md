@@ -6,7 +6,7 @@ Only the latest release of Post Meta Editor and Cleaner receives security fixes.
 
 ## Reporting a vulnerability
 
-Please do not report security issues in public issues.
+Please do not report security issues in public issues or on the WordPress.org support forum.
 
 Report them privately on GitHub: open the **Security** tab of this repository and choose **Report a vulnerability**.
 If you cannot use GitHub, use the form at [rotistudio.com/contact](https://rotistudio.com/contact/).

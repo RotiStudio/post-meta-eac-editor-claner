@@ -70,25 +70,61 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( $expected, RSPMEAC_Settings::sanitize_items_per_page( $input ) );
 	}
 
-	public function test_uninstall_flag_is_one_or_zero() {
-		$this->assertSame( 1, RSPMEAC_Settings::sanitize_delete_on_uninstall( 'on' ) );
-		$this->assertSame( 0, RSPMEAC_Settings::sanitize_delete_on_uninstall( '' ) );
+	public function test_keep_data_flag_is_one_or_zero() {
+		$this->assertSame( 1, RSPMEAC_Settings::sanitize_keep_data( 'on' ) );
+		$this->assertSame( 0, RSPMEAC_Settings::sanitize_keep_data( '' ) );
+	}
+
+	/**
+	 * Old uninstall settings and the keep-data value they become.
+	 *
+	 * @return array
+	 */
+	public function provide_migrations() {
+		return array(
+			'delete was off (default)' => array( '0', 1 ),
+			'delete was on'            => array( '1', 0 ),
+		);
+	}
+
+	/**
+	 * The old "delete data" option turns into the inverted "keep data" option.
+	 *
+	 * @dataProvider provide_migrations
+	 *
+	 * @param string $old  Old option value.
+	 * @param int    $keep Expected keep-data value.
+	 */
+	public function test_old_uninstall_setting_is_migrated( $old, $keep ) {
+		$this->set_options( array( 'rspmeac_delete_data_on_uninstall' => $old ) );
+		Functions\expect( 'add_option' )->once()->with( 'rspmeac_keep_data', $keep, '', false );
+		Functions\expect( 'delete_option' )->once()->with( 'rspmeac_delete_data_on_uninstall' );
+
+		RSPMEAC_Settings::migrate_keep_data();
+	}
+
+	public function test_migration_does_nothing_without_the_old_option() {
+		$this->set_options( array() );
+		Functions\expect( 'add_option' )->never();
+		Functions\expect( 'delete_option' )->never();
+
+		RSPMEAC_Settings::migrate_keep_data();
 	}
 
 	public function test_corrupted_stored_settings_fall_back_to_the_defaults() {
 		$this->set_options(
 			array(
-				'rspmeac_process_speed'            => 'broken',
-				'rspmeac_items_per_page'           => array( 'x' ),
-				'rspmeac_delete_data_on_uninstall' => '1',
+				'rspmeac_process_speed'  => 'broken',
+				'rspmeac_items_per_page' => array( 'x' ),
+				'rspmeac_keep_data'      => '0',
 			)
 		);
 
 		$this->assertSame(
 			array(
-				'process_speed'            => 50,
-				'items_per_page'           => 40,
-				'delete_data_on_uninstall' => true,
+				'process_speed'  => 50,
+				'items_per_page' => 40,
+				'keep_data'      => false,
 			),
 			RSPMEAC_Settings::get()
 		);
@@ -104,13 +140,13 @@ final class SettingsTest extends TestCase {
 		Functions\when( 'add_option' )->justReturn( true );
 		$this->set_options( array() );
 		Functions\expect( 'update_option' )->once()->with( 'rspmeac_process_speed', 50 );
-		Functions\expect( 'update_option' )->once()->with( 'rspmeac_delete_data_on_uninstall', 1 );
+		Functions\expect( 'update_option' )->once()->with( 'rspmeac_keep_data', 0 );
 
 		RSPMEAC_Settings::update(
 			array(
-				'process_speed'            => 999,
-				'delete_data_on_uninstall' => true,
-				'unknown'                  => 'x',
+				'process_speed' => 999,
+				'keep_data'     => false,
+				'unknown'       => 'x',
 			)
 		);
 	}

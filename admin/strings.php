@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 return array(
 	// Frame.
 	'pluginName'                      => __( 'Post Meta Editor and Cleaner', 'post-meta-eac-rotistudio' ),
-	'menuLabel'                       => __( 'Post Meta EAC pages', 'post-meta-eac-rotistudio' ),
+	'menuLabel'                       => __( 'Post Meta EAC sections', 'post-meta-eac-rotistudio' ),
 	'footerLink'                      => __( 'rotistudio.com', 'post-meta-eac-rotistudio' ),
 	'requestFailed'                   => __( 'The request failed. Reload the page and try again.', 'post-meta-eac-rotistudio' ),
 	'buttonCancel'                    => __( 'Cancel', 'post-meta-eac-rotistudio' ),
@@ -21,26 +21,27 @@ return array(
 	'settingsTitle'                   => __( 'Settings', 'post-meta-eac-rotistudio' ),
 	'sectionProcessing'               => __( 'Processing', 'post-meta-eac-rotistudio' ),
 	'labelProcessSpeed'               => __( 'Process speed', 'post-meta-eac-rotistudio' ),
-	'helpProcessSpeed'                => __( 'If you experience errors or timeouts, decrease this value and try again. Only set to high values if you know what you are doing.', 'post-meta-eac-rotistudio' ),
+	'helpProcessSpeed'                => __( 'If you experience errors or timeouts, decrease this value and try again. Set high values only if you know what you are doing.', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: number of posts. */
 	'optionPostsPerBatch'             => __( '%s posts per batch', 'post-meta-eac-rotistudio' ),
 	'labelItemsPerPage'               => __( 'Items per page', 'post-meta-eac-rotistudio' ),
-	'helpItemsPerPage'                => __( 'Specify how many meta keys to display per page. Not recommended to set too high, only on powerful servers.', 'post-meta-eac-rotistudio' ),
+	'helpItemsPerPage'                => __( 'Specify how many meta keys to display per page. Avoid very high values unless your server is powerful.', 'post-meta-eac-rotistudio' ),
 	/* translators: 1: minimum, 2: maximum. */
 	'errorItemsPerPage'               => __( 'Enter a whole number from %1$s to %2$s.', 'post-meta-eac-rotistudio' ),
 	'sectionUninstall'                => __( 'Uninstall', 'post-meta-eac-rotistudio' ),
 	'labelPluginData'                 => __( 'Plugin data', 'post-meta-eac-rotistudio' ),
-	'labelDeleteData'                 => __( 'Delete plugin data when this plugin is removed from the Plugins list.', 'post-meta-eac-rotistudio' ),
-	'noteDeleteData'                  => __( 'This only applies when you delete the plugin (not when you deactivate it). Checked: removes plugin settings from the options table, the cached post meta overview index (transients), and leftover operation lock records. It does not delete post meta rows from the database (wp_postmeta).', 'post-meta-eac-rotistudio' ),
+	'labelKeepData'                   => __( 'Keep settings and data when the plugin is deleted', 'post-meta-eac-rotistudio' ),
+	'helpKeepData'                    => __( 'Turn it off to remove everything the plugin stored when you delete it.', 'post-meta-eac-rotistudio' ),
+	'noteRemoveData'                  => __( 'Deleting the plugin (not deactivating it) will remove its settings, the cached post meta index and its capability. Post meta rows in the database (wp_postmeta) are never deleted.', 'post-meta-eac-rotistudio' ),
 	'buttonSaveSettings'              => __( 'Save settings', 'post-meta-eac-rotistudio' ),
 	'savingSettings'                  => __( 'Saving…', 'post-meta-eac-rotistudio' ),
 	'settingsSaved'                   => __( 'Settings saved.', 'post-meta-eac-rotistudio' ),
 	'sectionIndex'                    => __( 'Post meta table index', 'post-meta-eac-rotistudio' ),
-	'helpIndex'                       => __( 'Clears the cached overview so the Post Meta table tab returns to the first-launch state. You will need to click Read data again before the table and tools appear. On large sites that scan can take several minutes.', 'post-meta-eac-rotistudio' ),
+	'helpIndex'                       => __( 'Clears the cached overview so the Post meta table tab returns to the first-launch state. You will need to click Read data again before the table and tools appear. On large sites that scan can take several minutes.', 'post-meta-eac-rotistudio' ),
 	'buttonClearIndex'                => __( 'Clear index and require re-read', 'post-meta-eac-rotistudio' ),
 	'dialogClearIndexTitle'           => __( 'Clear the post meta table index?', 'post-meta-eac-rotistudio' ),
-	'dialogClearIndexText'            => __( 'The Post Meta table tab returns to the Read data screen. Reading the data again can take several minutes on large sites. No post meta is deleted.', 'post-meta-eac-rotistudio' ),
-	'indexCleared'                    => __( 'Index cleared. Read the data again on the Post Meta table tab.', 'post-meta-eac-rotistudio' ),
+	'dialogClearIndexText'            => __( 'The Post meta table tab returns to the Read data screen. Reading the data again can take several minutes on large sites. No post meta is deleted.', 'post-meta-eac-rotistudio' ),
+	'indexCleared'                    => __( 'Index cleared. Read the data again on the Post meta table tab.', 'post-meta-eac-rotistudio' ),
 
 	// Help.
 	'helpTitle'                       => __( 'Frequently asked questions', 'post-meta-eac-rotistudio' ),
@@ -71,7 +72,7 @@ return array(
 	'faqSkippedText'                  => __( 'For safety, some rows are skipped and left untouched: values containing PHP objects, serialized data that cannot be read, and rows where a key rename would overwrite another existing key. The status message shows how many rows were skipped.', 'post-meta-eac-rotistudio' ),
 	'faqAccessQ'                      => __( 'Who can use the plugin?', 'post-meta-eac-rotistudio' ),
 	'faqAccessA'                      => __( 'By default, users with the manage_post_meta_cleanup capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the rspmeac_capability filter.', 'post-meta-eac-rotistudio' ),
-	// Post Meta table: frame and empty state.
+	// Post meta table: frame and empty state.
 	'tableTitle'                      => __( 'Post meta', 'post-meta-eac-rotistudio' ),
 	'backupNotice'                    => __( 'Always make a backup before modifying or deleting data!', 'post-meta-eac-rotistudio' ),
 	'backupDismissLabel'              => __( 'Close the backup reminder', 'post-meta-eac-rotistudio' ),
@@ -86,7 +87,7 @@ return array(
 	'rebuildRunning'                  => __( 'Reading the data is already running, or a previous reading was interrupted. Reload the page in a few minutes, or try again in 15 minutes.', 'post-meta-eac-rotistudio' ),
 	'operationRunning'                => __( 'Wait until the running operation finishes.', 'post-meta-eac-rotistudio' ),
 
-	// Post Meta table: tools, search and columns.
+	// Post meta table: tools, search and columns.
 	'labelBulkActions'                => __( 'Bulk actions', 'post-meta-eac-rotistudio' ),
 	'bulkActions'                     => __( 'Bulk actions', 'post-meta-eac-rotistudio' ),
 	'bulkRefresh'                     => __( 'Refresh data', 'post-meta-eac-rotistudio' ),
@@ -97,10 +98,10 @@ return array(
 	'searchPanel'                     => __( 'Search', 'post-meta-eac-rotistudio' ),
 	'labelSearchIn'                   => __( 'What do you want to search in?', 'post-meta-eac-rotistudio' ),
 	'searchInAll'                     => __( 'All', 'post-meta-eac-rotistudio' ),
-	'searchInMetaKey'                 => __( 'Meta Key', 'post-meta-eac-rotistudio' ),
-	'searchInPostType'                => __( 'Post Type', 'post-meta-eac-rotistudio' ),
+	'searchInMetaKey'                 => __( 'Meta key', 'post-meta-eac-rotistudio' ),
+	'searchInPostType'                => __( 'Post type', 'post-meta-eac-rotistudio' ),
 	'searchInFieldContent'            => __( 'Field content', 'post-meta-eac-rotistudio' ),
-	'labelSearchKey'                  => __( 'Meta Key', 'post-meta-eac-rotistudio' ),
+	'labelSearchKey'                  => __( 'Meta key', 'post-meta-eac-rotistudio' ),
 	'helpSearchKey'                   => __( 'Start typing and pick a key from the list; leave empty to search all keys.', 'post-meta-eac-rotistudio' ),
 	'labelSearchSource'               => __( 'Source', 'post-meta-eac-rotistudio' ),
 	'labelSearchTerm'                 => __( 'Search term', 'post-meta-eac-rotistudio' ),
@@ -108,9 +109,9 @@ return array(
 	'buttonResetSearch'               => __( 'Reset search', 'post-meta-eac-rotistudio' ),
 	'optionAll'                       => __( 'All', 'post-meta-eac-rotistudio' ),
 	'optionNoValue'                   => __( 'No value', 'post-meta-eac-rotistudio' ),
-	'columnMetaKey'                   => __( 'Meta Key', 'post-meta-eac-rotistudio' ),
+	'columnMetaKey'                   => __( 'Meta key', 'post-meta-eac-rotistudio' ),
 	'columnSource'                    => __( 'Source', 'post-meta-eac-rotistudio' ),
-	'columnPostType'                  => __( 'Post Type', 'post-meta-eac-rotistudio' ),
+	'columnPostType'                  => __( 'Post type', 'post-meta-eac-rotistudio' ),
 	'columnCount'                     => __( 'Count', 'post-meta-eac-rotistudio' ),
 	'columnSize'                      => __( 'Size', 'post-meta-eac-rotistudio' ),
 	'columnSample'                    => __( 'Field content', 'post-meta-eac-rotistudio' ),
@@ -140,7 +141,7 @@ return array(
 	/* translators: %s: number of selected meta keys. */
 	'selectedCount'                   => __( 'Selected: %s', 'post-meta-eac-rotistudio' ),
 
-	// Post Meta table: row actions and inline edit.
+	// Post meta table: row actions and inline edit.
 	'actionOverwrite'                 => __( 'Overwrite', 'post-meta-eac-rotistudio' ),
 	'actionSearchReplace'             => __( 'Search and replace', 'post-meta-eac-rotistudio' ),
 	'actionDelete'                    => __( 'Delete (key + value)', 'post-meta-eac-rotistudio' ),
@@ -155,12 +156,12 @@ return array(
 	'errorSearchEmpty'                => __( 'Enter the text to search for.', 'post-meta-eac-rotistudio' ),
 	'buttonContinue'                  => __( 'Continue', 'post-meta-eac-rotistudio' ),
 
-	// Post Meta table: confirmation and preview.
+	// Post meta table: confirmation and preview.
 	'confirmDelete'                   => __( 'Are you sure you want to delete this meta key and all its values for all posts? Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
 	'confirmDeleteValue'              => __( 'Are you sure you want to clear the values of this meta key for all posts? The key itself will remain. Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
 	'confirmOverwrite'                => __( 'Are you sure you want to overwrite and replace the full post meta field content? Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
-	'confirmSearchReplaceValue'       => __( 'Are you sure you want to perform search & replace on all values (values only) for this meta key? Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
-	'confirmSearchReplaceValueAndKey' => __( 'Are you sure you want to perform search & replace on all values and keys (name and value) for this meta key? Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
+	'confirmSearchReplaceValue'       => __( 'Are you sure you want to perform search and replace on all values (values only) for this meta key? Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
+	'confirmSearchReplaceValueAndKey' => __( 'Are you sure you want to perform search and replace on all values and keys (name and value) for this meta key? Trashed and auto-draft posts are not affected.', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: number of selected meta keys. */
 	'confirmBulk'                     => __( 'Are you sure you want to perform this action on %s selected meta keys?', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: meta key. */
@@ -169,7 +170,7 @@ return array(
 	'previewChecking'                 => __( 'Checking what would change…', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: number of posts. */
 	'previewPosts'                    => __( 'Posts with this meta key: %s', 'post-meta-eac-rotistudio' ),
-	/* translators: 1: rows that would change, 2: rows checked so far are in this number of posts. */
+	/* translators: 1: number of rows that would change, 2: number of posts checked so far. */
 	'previewFirstBatch'               => __( 'In the first %2$s posts: %1$s rows would change.', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: number of rows. */
 	'previewAllChanged'               => __( 'Rows that would change: %s', 'post-meta-eac-rotistudio' ),
@@ -192,7 +193,7 @@ return array(
 	/* translators: %s: number of posts. */
 	'bulkPosts'                       => __( 'Posts affected: %s', 'post-meta-eac-rotistudio' ),
 
-	// Post Meta table: running operations.
+	// Post meta table: running operations.
 	'stopAfterBatch'                  => __( 'Stop after this batch', 'post-meta-eac-rotistudio' ),
 	'stopping'                        => __( 'Stopping…', 'post-meta-eac-rotistudio' ),
 	/* translators: 1: percentage, 2: completed items, 3: total items. */

@@ -28,13 +28,13 @@ final class UninstallTest extends TestCase {
 	private $deleted = array();
 
 	/**
-	 * Stubs the WordPress calls of uninstall.php.
+	 * Stubs the WordPress calls of uninstall.php and runs it.
 	 *
-	 * @param array $flags Uninstall flag per site id.
+	 * @param array $options   Options per site id: name => value.
 	 * @param bool  $multisite Whether the install is a multisite.
 	 * @return void
 	 */
-	private function run_uninstall( array $flags, $multisite ) {
+	private function run_uninstall( array $options, $multisite ) {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 			define( 'WP_UNINSTALL_PLUGIN', 'post-meta-eac-rotistudio/post-meta-eac-rotistudio.php' );
 		}
@@ -46,7 +46,7 @@ final class UninstallTest extends TestCase {
 		};
 
 		Functions\when( 'is_multisite' )->justReturn( $multisite );
-		Functions\when( 'get_sites' )->justReturn( array_keys( $flags ) );
+		Functions\when( 'get_sites' )->justReturn( array_keys( $options ) );
 		Functions\when( 'switch_to_blog' )->alias(
 			static function ( $id ) use ( &$site ) {
 				$site = $id;
@@ -54,8 +54,8 @@ final class UninstallTest extends TestCase {
 		);
 		Functions\when( 'restore_current_blog' )->justReturn( true );
 		Functions\when( 'get_option' )->alias(
-			static function ( $name, $fallback = false ) use ( &$site, $flags ) {
-				return 'rspmeac_delete_data_on_uninstall' === $name ? $flags[ $site ] : $fallback;
+			static function ( $name, $fallback = false ) use ( &$site, $options ) {
+				return array_key_exists( $name, $options[ $site ] ) ? $options[ $site ][ $name ] : $fallback;
 			}
 		);
 		Functions\when( 'delete_option' )->alias(
@@ -83,43 +83,69 @@ final class UninstallTest extends TestCase {
 		require RSPMEAC_TESTS_PLUGIN_DIR . 'uninstall.php';
 	}
 
-	public function test_nothing_is_deleted_when_the_flag_is_off() {
-		$this->run_uninstall( array( 1 => 0 ), false );
-
-		$this->assertSame( array(), $this->deleted );
+	/**
+	 * What is always removed.
+	 *
+	 * @param int $site Site id.
+	 * @return string[]
+	 */
+	private function temporary( $site ) {
+		return array(
+			$site . ':transient:rspmeac_meta_overview',
+			$site . ':transient:rspmeac_meta_overview_lock',
+			$site . ':rspmeac_op_abc',
+			$site . ':_transient_rspmeac_fcs_def',
+		);
 	}
 
-	public function test_everything_is_deleted_when_the_flag_is_on() {
-		$this->run_uninstall( array( 1 => 1 ), false );
+	public function test_keep_data_removes_only_temporary_data() {
+		$this->run_uninstall( array( 1 => array( 'rspmeac_keep_data' => '1' ) ), false );
+
+		$this->assertSame( $this->temporary( 1 ), $this->deleted );
+	}
+
+	public function test_keep_data_is_the_default() {
+		$this->run_uninstall( array( 1 => array() ), false );
+
+		$this->assertSame( $this->temporary( 1 ), $this->deleted );
+	}
+
+	public function test_everything_is_removed_when_keep_data_is_off() {
+		$this->run_uninstall( array( 1 => array( 'rspmeac_keep_data' => '0' ) ), false );
 
 		$this->assertSame(
-			array(
-				'1:rspmeac_process_speed',
-				'1:rspmeac_items_per_page',
-				'1:rspmeac_delete_data_on_uninstall',
-				'1:rspmeac_caps_version',
-				'1:transient:rspmeac_meta_overview',
-				'1:transient:rspmeac_meta_overview_lock',
-				'1:rspmeac_op_abc',
-				'1:_transient_rspmeac_fcs_def',
-				'1:user:wp_rspmeac_backup_notice_dismissed:all',
+			array_merge(
+				$this->temporary( 1 ),
+				array(
+					'1:rspmeac_process_speed',
+					'1:rspmeac_items_per_page',
+					'1:rspmeac_keep_data',
+					'1:rspmeac_delete_data_on_uninstall',
+					'1:rspmeac_caps_version',
+					'1:user:wp_rspmeac_backup_notice_dismissed:all',
+				)
 			),
 			$this->deleted
 		);
 	}
 
-	public function test_multisite_cleans_only_the_sites_with_the_flag() {
+	public function test_old_delete_setting_of_a_site_not_yet_updated_is_respected() {
+		$this->run_uninstall( array( 1 => array( 'rspmeac_delete_data_on_uninstall' => '1' ) ), false );
+
+		$this->assertContains( '1:rspmeac_process_speed', $this->deleted );
+	}
+
+	public function test_multisite_decides_per_site() {
 		$this->run_uninstall(
 			array(
-				1 => 0,
-				2 => 1,
+				1 => array( 'rspmeac_keep_data' => '1' ),
+				2 => array( 'rspmeac_keep_data' => '0' ),
 			),
 			true
 		);
 
-		$this->assertNotEmpty( $this->deleted );
-		foreach ( $this->deleted as $entry ) {
-			$this->assertStringStartsWith( '2:', $entry );
-		}
+		$this->assertNotContains( '1:rspmeac_process_speed', $this->deleted );
+		$this->assertContains( '2:rspmeac_process_speed', $this->deleted );
+		$this->assertContains( '1:rspmeac_op_abc', $this->deleted );
 	}
 }

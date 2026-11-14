@@ -80,13 +80,34 @@ final class RSPMEAC_Settings {
 	}
 
 	/**
-	 * Sanitize the uninstall checkbox option.
+	 * Sanitize the keep-data option.
 	 *
 	 * @param mixed $value Submitted value.
 	 * @return int 1 or 0.
 	 */
-	public static function sanitize_delete_on_uninstall( $value ) {
+	public static function sanitize_keep_data( $value ) {
 		return ! empty( $value ) ? 1 : 0;
+	}
+
+	/**
+	 * Move the uninstall setting of version 1.4.0 and older to the keep-data option.
+	 *
+	 * The old option asked to delete the data (off by default); the new one
+	 * asks to keep it (on by default), so the value is inverted.
+	 *
+	 * @return void
+	 */
+	public static function migrate_keep_data() {
+		$rspmeac_old = get_option( 'rspmeac_delete_data_on_uninstall', null );
+
+		if ( null === $rspmeac_old ) {
+			return;
+		}
+
+		if ( false === get_option( 'rspmeac_keep_data', false ) ) {
+			add_option( 'rspmeac_keep_data', empty( $rspmeac_old ) ? 1 : 0, '', false );
+		}
+		delete_option( 'rspmeac_delete_data_on_uninstall' );
 	}
 
 	/**
@@ -123,11 +144,11 @@ final class RSPMEAC_Settings {
 
 		register_setting(
 			self::GROUP,
-			'rspmeac_delete_data_on_uninstall',
+			'rspmeac_keep_data',
 			array(
 				'type'              => 'integer',
-				'sanitize_callback' => array( __CLASS__, 'sanitize_delete_on_uninstall' ),
-				'default'           => 0,
+				'sanitize_callback' => array( __CLASS__, 'sanitize_keep_data' ),
+				'default'           => 1,
 				'show_in_rest'      => false,
 			)
 		);
@@ -145,7 +166,7 @@ final class RSPMEAC_Settings {
 	public static function add_defaults() {
 		add_option( 'rspmeac_process_speed', self::DEFAULT_PROCESS_SPEED, '', false );
 		add_option( 'rspmeac_items_per_page', self::DEFAULT_ITEMS_PER_PAGE, '', false );
-		add_option( 'rspmeac_delete_data_on_uninstall', 0, '', false );
+		add_option( 'rspmeac_keep_data', 1, '', false );
 	}
 
 	/**
@@ -153,13 +174,13 @@ final class RSPMEAC_Settings {
 	 *
 	 * A stored value that is invalid falls back to the default.
 	 *
-	 * @return array{process_speed: int, items_per_page: int, delete_data_on_uninstall: bool}
+	 * @return array{process_speed: int, items_per_page: int, keep_data: bool}
 	 */
 	public static function get() {
 		return array(
-			'process_speed'            => self::sanitize_process_speed( get_option( 'rspmeac_process_speed', self::DEFAULT_PROCESS_SPEED ) ),
-			'items_per_page'           => self::sanitize_items_per_page( get_option( 'rspmeac_items_per_page', self::DEFAULT_ITEMS_PER_PAGE ) ),
-			'delete_data_on_uninstall' => (bool) self::sanitize_delete_on_uninstall( get_option( 'rspmeac_delete_data_on_uninstall', 0 ) ),
+			'process_speed'  => self::sanitize_process_speed( get_option( 'rspmeac_process_speed', self::DEFAULT_PROCESS_SPEED ) ),
+			'items_per_page' => self::sanitize_items_per_page( get_option( 'rspmeac_items_per_page', self::DEFAULT_ITEMS_PER_PAGE ) ),
+			'keep_data'      => (bool) self::sanitize_keep_data( get_option( 'rspmeac_keep_data', 1 ) ),
 		);
 	}
 
@@ -169,8 +190,8 @@ final class RSPMEAC_Settings {
 	 * The option rows are created first without autoload, so update_option()
 	 * keeps them off the autoload list; the registered sanitizers run on save.
 	 *
-	 * @param array $changes Settings to change: process_speed, items_per_page, delete_data_on_uninstall.
-	 * @return array{process_speed: int, items_per_page: int, delete_data_on_uninstall: bool} Settings after the update.
+	 * @param array $changes Settings to change: process_speed, items_per_page, keep_data.
+	 * @return array{process_speed: int, items_per_page: int, keep_data: bool} Settings after the update.
 	 */
 	public static function update( array $changes ) {
 		self::add_defaults();
@@ -183,8 +204,8 @@ final class RSPMEAC_Settings {
 			update_option( 'rspmeac_items_per_page', self::sanitize_items_per_page( $changes['items_per_page'] ) );
 		}
 
-		if ( array_key_exists( 'delete_data_on_uninstall', $changes ) ) {
-			update_option( 'rspmeac_delete_data_on_uninstall', self::sanitize_delete_on_uninstall( $changes['delete_data_on_uninstall'] ) );
+		if ( array_key_exists( 'keep_data', $changes ) ) {
+			update_option( 'rspmeac_keep_data', self::sanitize_keep_data( $changes['keep_data'] ) );
 		}
 
 		return self::get();
