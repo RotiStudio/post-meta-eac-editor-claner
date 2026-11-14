@@ -22,6 +22,11 @@ final class RSPMEAC_Lock {
 	const OVERVIEW = 'rspmeac_lock_overview';
 
 	/**
+	 * Option name of the short lock around writes of the cached overview.
+	 */
+	const OVERVIEW_WRITE = 'rspmeac_lock_overview_write';
+
+	/**
 	 * Seconds after which a batch lock counts as abandoned (the request that held it died).
 	 */
 	const TTL = 300;
@@ -34,6 +39,11 @@ final class RSPMEAC_Lock {
 	 * past 5 minutes of wall-clock time while it is still alive.
 	 */
 	const OVERVIEW_TTL = 900;
+
+	/**
+	 * Seconds after which the overview write lock counts as abandoned (it guards one option write).
+	 */
+	const OVERVIEW_WRITE_TTL = 30;
 
 	/**
 	 * Locks held by this request: name => token.
@@ -66,7 +76,11 @@ final class RSPMEAC_Lock {
 	 * @return int Seconds.
 	 */
 	public static function ttl( $name ) {
-		return ( self::OVERVIEW === $name ) ? self::OVERVIEW_TTL : self::TTL;
+		if ( self::OVERVIEW === $name ) {
+			return self::OVERVIEW_TTL;
+		}
+
+		return ( self::OVERVIEW_WRITE === $name ) ? self::OVERVIEW_WRITE_TTL : self::TTL;
 	}
 
 	/**
@@ -161,6 +175,78 @@ final class RSPMEAC_Lock {
 		}
 
 		return $rspmeac_token;
+	}
+
+	/**
+	 * Acquire a lock, waiting up to a few seconds while another request holds it.
+	 *
+	 * For short critical sections only (a read-modify-write of one option).
+	 *
+	 * @param string $name    Lock option name.
+	 * @param float  $timeout Seconds to wait at most.
+	 * @return string|false Lock token, or false when the lock stayed busy.
+	 */
+	public static function acquire_wait( $name, $timeout = 5.0 ) {
+		$rspmeac_deadline = microtime( true ) + $timeout;
+
+		do {
+			$rspmeac_token = self::acquire( $name );
+			if ( false !== $rspmeac_token ) {
+				return $rspmeac_token;
+			}
+			usleep( 100000 );
+		} while ( microtime( true ) < $rspmeac_deadline );
+
+		return false;
+	}
+
+	/**
+	 * Renew a held lock, so a long piece of work is not taken over as abandoned.
+	 *
+	 * @param string $name  Lock option name.
+	 * @param string $token Current token.
+	 * @return string|false New token, or false when the lock no longer carries $token.
+	 */
+	public static function renew( $name, $token ) {
+		global $wpdb;
+
+		$rspmeac_new = time() . ':' . wp_generate_password( 12, false );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock rows bypass the Options API; matches the own token only.
+		$rspmeac_updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $rspmeac_new, $name, $token ) );
+
+		if ( 1 !== (int) $rspmeac_updated ) {
+			return false;
+		}
+
+		self::$held[ $name ] = $rspmeac_new;
+
+		return $rspmeac_new;
+	}
+
+	/**
+	 * Make the next get_option() / get_transient() read an option from the database.
+	 *
+	 * Without a persistent object cache, a long-running process keeps its own
+	 * copy of options it has read (and remembers missing ones), so a value
+	 * written by another request would stay invisible. With a persistent
+	 * object cache, the cache is shared and already current.
+	 *
+	 * @param string $name Option name (for a transient: '_transient_' . name).
+	 * @return void
+	 */
+	public static function forget_cached_option( $name ) {
+		if ( wp_using_ext_object_cache() ) {
+			return;
+		}
+
+		wp_cache_delete( $name, 'options' );
+
+		$rspmeac_notoptions = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $rspmeac_notoptions ) && isset( $rspmeac_notoptions[ $name ] ) ) {
+			unset( $rspmeac_notoptions[ $name ] );
+			wp_cache_set( 'notoptions', $rspmeac_notoptions, 'options' );
+		}
 	}
 
 	/**

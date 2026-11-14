@@ -26,6 +26,8 @@ abstract class TestCase extends PHPUnitTestCase {
 		parent::setUp();
 		Monkey\setUp();
 		Monkey\Functions\stubTranslationFunctions();
+		Monkey\Functions\when( 'wp_generate_password' )->justReturn( 'abcdefghijkl' );
+		Monkey\Functions\when( 'wp_using_ext_object_cache' )->justReturn( true );
 		$this->reset_static( 'RSPMEAC_Lock', 'held', array() );
 		$this->reset_static( 'RSPMEAC_Lock', 'shutdown_registered', true );
 		$this->reset_static( 'RSPMEAC_Sources', 'map', null );

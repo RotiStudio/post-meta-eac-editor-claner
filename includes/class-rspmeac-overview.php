@@ -62,12 +62,14 @@ final class RSPMEAC_Overview {
 	 * search results, become invalid automatically.
 	 *
 	 * @param array $overview Overview payload.
-	 * @return void
+	 * @return string The new stamp.
 	 */
 	public static function save( $overview ) {
 		// Longer TTL: rebuild is explicit; use Refresh all data for a fresh scan.
 		$overview['stamp'] = uniqid( '', true );
 		set_transient( self::TRANSIENT, $overview, 12 * HOUR_IN_SECONDS );
+
+		return $overview['stamp'];
 	}
 
 	/**
@@ -151,8 +153,27 @@ final class RSPMEAC_Overview {
 
 		$rspmeac_overview['sources'] = RSPMEAC_Sources::resolve( $rspmeac_overview['meta_keys'] );
 
-		self::save( $rspmeac_overview );
-		RSPMEAC_Lock::release( RSPMEAC_Lock::OVERVIEW, $rspmeac_lock_token );
+		// A selective refresh that read the old overview must not save it back
+		// over this one: both write under the same short lock.
+		$rspmeac_write_token = RSPMEAC_Lock::acquire_wait( RSPMEAC_Lock::OVERVIEW_WRITE );
+		try {
+			$rspmeac_overview['stamp'] = self::save( $rspmeac_overview );
+		} finally {
+			if ( false !== $rspmeac_write_token ) {
+				RSPMEAC_Lock::release( RSPMEAC_Lock::OVERVIEW_WRITE, $rspmeac_write_token );
+			}
+			RSPMEAC_Lock::release( RSPMEAC_Lock::OVERVIEW, $rspmeac_lock_token );
+		}
+
+		/**
+		 * Fires after the overview index was rebuilt.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param string $stamp     Change stamp of the new overview.
+		 * @param int    $key_count Number of meta keys.
+		 */
+		do_action( 'rspmeac_overview_rebuilt', $rspmeac_overview['stamp'], count( $rspmeac_overview['meta_keys'] ) );
 
 		return $rspmeac_overview;
 	}
@@ -343,33 +364,45 @@ final class RSPMEAC_Overview {
 
 		$rspmeac_sources = RSPMEAC_Sources::resolve( array_keys( $rspmeac_found_types ) );
 
-		$rspmeac_overview = self::get();
+		// Read-modify-write of the whole overview: two keys finishing at the
+		// same time (two tabs, or the admin and an add-on) must not lose one
+		// of the updates. When the lock stays busy, the update is still written.
+		$rspmeac_write_token = RSPMEAC_Lock::acquire_wait( RSPMEAC_Lock::OVERVIEW_WRITE );
+		try {
+			RSPMEAC_Lock::forget_cached_option( '_transient_' . self::TRANSIENT );
+			RSPMEAC_Lock::forget_cached_option( '_transient_timeout_' . self::TRANSIENT );
+			$rspmeac_overview = self::get();
 
-		if ( false !== $rspmeac_overview ) {
-			// Drop the refreshed keys once, then re-add the ones that still exist.
-			$rspmeac_overview['meta_keys'] = array_values( array_diff( $rspmeac_overview['meta_keys'], $rspmeac_keys ) );
+			if ( false !== $rspmeac_overview ) {
+				// Drop the refreshed keys once, then re-add the ones that still exist.
+				$rspmeac_overview['meta_keys'] = array_values( array_diff( $rspmeac_overview['meta_keys'], $rspmeac_keys ) );
 
-			foreach ( $rspmeac_keys as $rspmeac_key ) {
-				unset(
-					$rspmeac_overview['post_types'][ $rspmeac_key ],
-					$rspmeac_overview['post_counts'][ $rspmeac_key ],
-					$rspmeac_overview['sizes'][ $rspmeac_key ],
-					$rspmeac_overview['sources'][ $rspmeac_key ]
-				);
+				foreach ( $rspmeac_keys as $rspmeac_key ) {
+					unset(
+						$rspmeac_overview['post_types'][ $rspmeac_key ],
+						$rspmeac_overview['post_counts'][ $rspmeac_key ],
+						$rspmeac_overview['sizes'][ $rspmeac_key ],
+						$rspmeac_overview['sources'][ $rspmeac_key ]
+					);
 
-				if ( ! isset( $rspmeac_found_types[ $rspmeac_key ] ) ) {
-					continue;
+					if ( ! isset( $rspmeac_found_types[ $rspmeac_key ] ) ) {
+						continue;
+					}
+
+					$rspmeac_overview['meta_keys'][]                 = $rspmeac_key;
+					$rspmeac_overview['post_types'][ $rspmeac_key ]  = $rspmeac_found_types[ $rspmeac_key ];
+					$rspmeac_overview['post_counts'][ $rspmeac_key ] = $rspmeac_found_counts[ $rspmeac_key ];
+					$rspmeac_overview['sizes'][ $rspmeac_key ]       = $rspmeac_found_sizes[ $rspmeac_key ];
+					$rspmeac_overview['sources'][ $rspmeac_key ]     = $rspmeac_sources[ $rspmeac_key ];
 				}
 
-				$rspmeac_overview['meta_keys'][]                 = $rspmeac_key;
-				$rspmeac_overview['post_types'][ $rspmeac_key ]  = $rspmeac_found_types[ $rspmeac_key ];
-				$rspmeac_overview['post_counts'][ $rspmeac_key ] = $rspmeac_found_counts[ $rspmeac_key ];
-				$rspmeac_overview['sizes'][ $rspmeac_key ]       = $rspmeac_found_sizes[ $rspmeac_key ];
-				$rspmeac_overview['sources'][ $rspmeac_key ]     = $rspmeac_sources[ $rspmeac_key ];
+				sort( $rspmeac_overview['meta_keys'], SORT_STRING );
+				self::save( $rspmeac_overview );
 			}
-
-			sort( $rspmeac_overview['meta_keys'], SORT_STRING );
-			self::save( $rspmeac_overview );
+		} finally {
+			if ( false !== $rspmeac_write_token ) {
+				RSPMEAC_Lock::release( RSPMEAC_Lock::OVERVIEW_WRITE, $rspmeac_write_token );
+			}
 		}
 
 		$rspmeac_rows = array();

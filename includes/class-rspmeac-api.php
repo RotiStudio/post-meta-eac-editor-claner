@@ -193,6 +193,65 @@ final class RSPMEAC_API {
 	}
 
 	/**
+	 * Run one batch of an operation (or a dry run of one batch) and say where to continue.
+	 *
+	 * Drive it in a loop: pass the returned cursor (and for a dry run the
+	 * returned completed) back while status is 'continue'. A real run is safe
+	 * to retry with the same op_id after a lost response: processed rows are
+	 * never replayed. A dry run writes nothing at all (no lock, no checkpoint,
+	 * no hooks), so it is read-only and repeatable.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array $operation See RSPMEAC_Operation::run_batch().
+	 * @param array $context   { actor: int } User id of the caller, 0 without a user; the current
+	 *                         user when missing. Only the same actor can continue an operation.
+	 * @return array|WP_Error {
+	 *     Batch result.
+	 *
+	 *     @type string     $status    'continue' (run the next batch), 'done', or 'failed'
+	 *                                 (some posts could not be updated; the operation stopped).
+	 *     @type bool       $dry_run   Whether nothing was written.
+	 *     @type string     $op_id     Operation id.
+	 *     @type string     $meta_key  Meta key.
+	 *     @type string     $action    Action type.
+	 *     @type int        $cursor    Pass back as the next cursor.
+	 *     @type bool       $has_more  True only with status 'continue'.
+	 *     @type int        $total     Posts in scope.
+	 *     @type int        $completed Posts walked so far; equals total when done.
+	 *     @type array      $batch     { walked: int (posts), processed: int (posts done), changed: int (meta rows
+	 *                                 changed, or that would change in a dry run), skipped: int (rows left
+	 *                                 untouched: objects, unreadable data, key conflicts), failed_ids: int[] }.
+	 *     @type array|null $row       Refreshed overview row (see query_meta_keys() items) when a
+	 *                                 real run is done or failed; null otherwise.
+	 *     @type array[]    $preview   Dry run: up to preview_limit examples
+	 *                                 { post_id, meta_id, before: string, after: string|null }, cut to 100 characters.
+	 * }
+	 * WP_Error codes: rspmeac_invalid_meta_key, rspmeac_invalid_action, rspmeac_invalid_op_id,
+	 * rspmeac_missing_search, rspmeac_invalid_value (bad input: stop); rspmeac_busy (data { retry_after }: wait and retry
+	 * the same call); rspmeac_operation_conflict (another operation or user holds the key: stop);
+	 * rspmeac_operation_mismatch (same op_id with other parameters: stop).
+	 */
+	public static function run_batch( array $operation, array $context = array() ) {
+		return RSPMEAC_Operation::run_batch( $operation, $context );
+	}
+
+	/**
+	 * Stop an operation after its current batch, so the meta key is free again at once.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $meta_key Meta key.
+	 * @param string $op_id    Operation id.
+	 * @param array  $context  { actor: int } Must be the actor that started the operation; the current user when missing.
+	 * @return true|WP_Error rspmeac_busy while a batch runs (retry), rspmeac_operation_conflict
+	 *                       when the key belongs to another operation or user.
+	 */
+	public static function cancel_operation( $meta_key, $op_id, array $context = array() ) {
+		return RSPMEAC_Operation::cancel( $meta_key, (string) $op_id, array_key_exists( 'actor', $context ) ? (int) $context['actor'] : get_current_user_id() );
+	}
+
+	/**
 	 * Plugin settings.
 	 *
 	 * @since 2.0.0

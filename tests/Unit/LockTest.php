@@ -134,4 +134,21 @@ final class LockTest extends TestCase {
 	public function test_batch_lock_name_hashes_the_meta_key() {
 		$this->assertSame( 'rspmeac_lock_op_' . md5( 'a key' ), RSPMEAC_Lock::batch_lock_name( 'a key' ) );
 	}
+
+	public function test_renew_replaces_only_the_own_token() {
+		$token = RSPMEAC_Lock::acquire( 'rspmeac_lock_op_x' );
+		Functions\when( 'wp_generate_password' )->justReturn( 'renewedtoken' );
+
+		$this->assertFalse( RSPMEAC_Lock::renew( 'rspmeac_lock_op_x', 'other:token' ) );
+		$new = RSPMEAC_Lock::renew( 'rspmeac_lock_op_x', $token );
+
+		$this->assertStringEndsWith( ':renewedtoken', $new );
+		$this->assertSame( $new, $this->db->option_rows['rspmeac_lock_op_x'] );
+	}
+
+	public function test_overview_write_lock_is_abandoned_after_30_seconds() {
+		$this->db->option_rows[ RSPMEAC_Lock::OVERVIEW_WRITE ] = ( time() - 31 ) . ':deadrequest0';
+
+		$this->assertIsString( RSPMEAC_Lock::acquire( RSPMEAC_Lock::OVERVIEW_WRITE ) );
+	}
 }

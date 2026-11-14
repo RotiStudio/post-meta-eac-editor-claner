@@ -122,6 +122,15 @@ class Fake_Wpdb {
 			return 0;
 		}
 
+		if ( preg_match( "/^UPDATE wp_options SET option_value = $quoted WHERE option_name = $quoted AND option_value = $quoted/s", $sql, $m ) ) {
+			$name = stripslashes( $m[2] );
+			if ( isset( $this->option_rows[ $name ] ) && stripslashes( $m[3] ) === $this->option_rows[ $name ] ) {
+				$this->option_rows[ $name ] = stripslashes( $m[1] );
+				return 1;
+			}
+			return 0;
+		}
+
 		return $this->handle( 'query', $sql );
 	}
 
