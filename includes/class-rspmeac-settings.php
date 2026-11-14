@@ -92,8 +92,9 @@ final class RSPMEAC_Settings {
 	/**
 	 * Register plugin settings via the WordPress Settings API.
 	 *
-	 * The options are created without autoload by add_defaults(), so
-	 * options.php only updates existing rows and keeps that flag.
+	 * The registered sanitizers run on every update_option() of these
+	 * options. The rows are created without autoload by add_defaults()
+	 * (update() calls it first), so updates keep that flag.
 	 *
 	 * @return void
 	 */

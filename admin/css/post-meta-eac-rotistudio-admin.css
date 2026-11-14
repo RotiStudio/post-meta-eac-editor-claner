@@ -1,0 +1,23 @@
+/**
+ * Post Meta EAC admin page: the plugin's own styles, loaded after RS Sitekit.
+ * Kit tokens and rspmeac- classes only.
+ */
+
+/* Snackbar messages at the bottom of the screen, above the content. */
+.rspmeac-snackbars {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	z-index: 100000;
+	transform: translateX(-50%);
+}
+
+.rspmeac-snackbars .components-snackbar-list {
+	position: static;
+	width: auto;
+}
+
+/* The content receives the focus after a tab change; the header shows where the user is. */
+.rsk-page:focus {
+	outline: none;
+}

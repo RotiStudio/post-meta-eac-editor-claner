@@ -1,6 +1,8 @@
 <?php
 /**
- * Admin menu registration, asset loading, AJAX handling and page rendering.
+ * The PHP Post Meta table: request readers, rendering helpers, its assets and AJAX handlers.
+ *
+ * Used by the Post Meta table tab of the admin app until that tab is rebuilt in React.
  *
  * @package PostMetaEAC_RotiStudio
  */
@@ -509,88 +511,14 @@ function rspmeac_render_table_column_header( $args ) {
 }
 
 /**
- * Register admin menu item under Tools menu, and hidden Help and Settings pages.
- *
- * @return void
- */
-function rspmeac_register_admin_menu() {
-	add_management_page(
-		__( 'Post Meta EAC', 'post-meta-eac-rotistudio' ),
-		__( 'Post Meta EAC', 'post-meta-eac-rotistudio' ),
-		rspmeac_get_capability(),
-		'rspmeac-main',
-		'rspmeac_render_dashboard_page'
-	);
-
-	add_submenu_page(
-		'',
-		__( 'Settings', 'post-meta-eac-rotistudio' ),
-		__( 'Settings', 'post-meta-eac-rotistudio' ),
-		rspmeac_get_capability(),
-		'rspmeac-settings',
-		'rspmeac_render_settings_page'
-	);
-
-	add_submenu_page(
-		'',
-		__( 'Help', 'post-meta-eac-rotistudio' ),
-		__( 'Help', 'post-meta-eac-rotistudio' ),
-		rspmeac_get_capability(),
-		'rspmeac-help',
-		'rspmeac_render_help_page'
-	);
-}
-add_action( 'admin_menu', 'rspmeac_register_admin_menu', 10 );
-
-// Saving the settings group through options.php requires the plugin
-// capability instead of the core default 'manage_options'.
-add_filter( 'option_page_capability_rspmeac_settings_group', 'rspmeac_get_capability', 10 );
-
-// Make sure the option rows exist (without autoload) before the settings
-// form can be saved, also on sites where the plugin was never activated
-// directly (for example network activation).
-add_action( 'load-admin_page_rspmeac-settings', 'rspmeac_add_default_options', 10 );
-
-/**
- * Set admin page title for hidden submenu pages (parent '') so core admin-header does not pass null to strip_tags().
- *
- * @return void
- */
-function rspmeac_set_hidden_admin_page_title() {
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Title only, page context.
-	$rspmeac_page   = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-	$rspmeac_titles = array(
-		'rspmeac-settings' => __( 'Settings', 'post-meta-eac-rotistudio' ),
-		'rspmeac-help'     => __( 'Help', 'post-meta-eac-rotistudio' ),
-	);
-	if ( isset( $rspmeac_titles[ $rspmeac_page ] ) ) {
-		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Core reads $title in admin-header.php; hidden pages (parent '') never set it.
-		$GLOBALS['title'] = $rspmeac_titles[ $rspmeac_page ];
-	}
-}
-add_action( 'load-admin_page_rspmeac-settings', 'rspmeac_set_hidden_admin_page_title', 10 );
-add_action( 'load-admin_page_rspmeac-help', 'rspmeac_set_hidden_admin_page_title', 10 );
-
-/**
- * Load admin CSS and JS only on plugin pages.
+ * Load the CSS and JS of the PHP Post Meta table (called by RSPMEAC_Admin on that tab only).
  *
  * Translated strings, nonces and settings are handed to the script as an
  * inline object printed right before it, so the script loads in the header.
  *
- * @param string $hook_suffix The current admin page hook suffix.
  * @return void
  */
-function rspmeac_enqueue_admin_assets( $hook_suffix ) {
-	$rspmeac_plugin_pages = array(
-		'tools_page_rspmeac-main',
-		'admin_page_rspmeac-settings',
-		'admin_page_rspmeac-help',
-	);
-
-	if ( ! in_array( $hook_suffix, $rspmeac_plugin_pages, true ) ) {
-		return;
-	}
-
+function rspmeac_enqueue_legacy_dashboard_assets() {
 	wp_enqueue_style(
 		'rspmeac-admin-style',
 		RSPMEAC_URL . 'admin/css/admin-style.css',
@@ -641,102 +569,6 @@ function rspmeac_enqueue_admin_assets( $hook_suffix ) {
 		'var rspmeacData = ' . wp_json_encode( $rspmeac_script_data ) . ';',
 		'before'
 	);
-}
-add_action( 'admin_enqueue_scripts', 'rspmeac_enqueue_admin_assets', 10 );
-
-/**
- * Define admin header navigation links.
- *
- * @return array Slug => label pairs.
- */
-function rspmeac_get_admin_nav_links() {
-	return array(
-		'rspmeac-main'     => __( 'Post Meta table', 'post-meta-eac-rotistudio' ),
-		'rspmeac-settings' => __( 'Settings', 'post-meta-eac-rotistudio' ),
-		'rspmeac-help'     => __( 'Help', 'post-meta-eac-rotistudio' ),
-	);
-}
-
-/**
- * Build the canonical admin URL for a plugin page.
- *
- * The main page is registered under Tools, so its canonical URL uses
- * tools.php (this also keeps the Tools menu highlighted). The hidden
- * Settings and Help pages are only reachable via admin.php.
- *
- * @param string $slug Page slug.
- * @return string Admin URL for the page.
- */
-function rspmeac_get_admin_page_url( $slug ) {
-	$parent = ( 'rspmeac-main' === $slug ) ? 'tools.php' : 'admin.php';
-
-	return admin_url( $parent . '?page=' . $slug );
-}
-
-/**
- * Determine the current admin page slug.
- *
- * @return string The current page slug.
- */
-function rspmeac_get_current_page_slug() {
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Page identification, no state change.
-	return isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-}
-
-/**
- * Render admin page wrapper with unified header.
- *
- * @param string $page_file The page file name to load (e.g. 'page-dashboard.php').
- * @return void
- */
-function rspmeac_render_admin_wrapper( $page_file ) {
-	$rspmeac_nav_links          = rspmeac_get_admin_nav_links();
-	$rspmeac_current_slug       = rspmeac_get_current_page_slug();
-	$rspmeac_admin_screen_title = get_admin_page_title();
-	?>
-	<h1 class="rspmeac-screen-title"><?php esc_html_e( 'Post Meta EAC', 'post-meta-eac-rotistudio' ); ?></h1>
-	<div class="wrap rspmeac-admin-wrap">
-		<h2 class="rspmeac-hidden-title"><?php echo esc_html( is_string( $rspmeac_admin_screen_title ) ? $rspmeac_admin_screen_title : '' ); ?></h2>
-
-		<div class="rspmeac-admin-header">
-			<h1 class="rspmeac-admin-title"><?php esc_html_e( 'Post Meta Editor and Cleaner by RotiStudio', 'post-meta-eac-rotistudio' ); ?></h1>
-
-			<nav class="rspmeac-admin-nav">
-				<?php
-				foreach ( $rspmeac_nav_links as $rspmeac_slug => $rspmeac_label ) {
-					$rspmeac_url          = rspmeac_get_admin_page_url( $rspmeac_slug );
-					$rspmeac_active_class = ( $rspmeac_current_slug === $rspmeac_slug ) ? ' rspmeac-admin-nav-active' : '';
-
-					printf(
-						'<a href="%s" class="rspmeac-admin-nav-link%s">%s</a>',
-						esc_url( $rspmeac_url ),
-						esc_attr( $rspmeac_active_class ),
-						esc_html( $rspmeac_label )
-					);
-				}
-				?>
-			</nav>
-		</div>
-
-		<div class="rspmeac-admin-content">
-			<?php
-			require RSPMEAC_PATH . 'admin/' . $page_file;
-			?>
-		</div>
-
-		<div class="rspmeac-admin-footer">
-			<?php
-			printf(
-				'%s - %s - by RotiStudio.com - <a href="%s" target="_blank" rel="noopener">%s</a>',
-				esc_html__( 'Post Meta Editor and Cleaner by RotiStudio', 'post-meta-eac-rotistudio' ),
-				esc_html( RSPMEAC_VERSION ),
-				esc_url( RSPMEAC_PLUGIN_URI ),
-				esc_html( RSPMEAC_PLUGIN_URI )
-			);
-			?>
-		</div>
-	</div>
-	<?php
 }
 
 /**
@@ -918,27 +750,6 @@ function rspmeac_render_overview_button( $action, $label, $icon, $classes = '' )
 }
 
 /**
- * Clear the cached post meta overview from Settings (first-launch state again).
- *
- * Does not run the expensive scan - the dashboard shows the Read data CTA.
- *
- * @return void
- */
-function rspmeac_handle_overview_reset() {
-	if ( ! current_user_can( rspmeac_get_capability() ) ) {
-		wp_die( esc_html__( 'Unauthorized', 'post-meta-eac-rotistudio' ) );
-	}
-
-	check_admin_referer( 'rspmeac_reset_overview' );
-
-	RSPMEAC_API::reset_overview();
-
-	wp_safe_redirect( rspmeac_get_admin_page_url( 'rspmeac-main' ) );
-	exit;
-}
-add_action( 'admin_post_rspmeac_reset_overview', 'rspmeac_handle_overview_reset', 10 );
-
-/**
  * Refresh meta keys and return the labelled rows the legacy script expects.
  *
  * @param array $meta_keys Meta keys.
@@ -1112,59 +923,3 @@ function rspmeac_ajax_count_meta_operations() {
 	);
 }
 add_action( 'wp_ajax_rspmeac_count_meta_operations', 'rspmeac_ajax_count_meta_operations', 10 );
-
-/**
- * Render dashboard (main) page.
- *
- * @return void
- */
-function rspmeac_render_dashboard_page() {
-	rspmeac_render_admin_wrapper( 'page-dashboard.php' );
-}
-
-/**
- * Render settings page.
- *
- * @return void
- */
-function rspmeac_render_settings_page() {
-	rspmeac_render_admin_wrapper( 'page-settings.php' );
-}
-
-/**
- * Render help page.
- *
- * @return void
- */
-function rspmeac_render_help_page() {
-	rspmeac_render_admin_wrapper( 'page-help.php' );
-}
-
-/**
- * Add a Settings link to the plugin's action links on the Plugins list page.
- *
- * @param array $links Existing action links.
- * @return array Modified action links.
- */
-function rspmeac_plugin_action_links( $links ) {
-	$rspmeac_custom_links = array(
-		sprintf(
-			'<a href="%s">%s</a>',
-			esc_url( rspmeac_get_admin_page_url( 'rspmeac-main' ) ),
-			esc_html__( 'Post Meta list', 'post-meta-eac-rotistudio' )
-		),
-		sprintf(
-			'<a href="%s">%s</a>',
-			esc_url( rspmeac_get_admin_page_url( 'rspmeac-settings' ) ),
-			esc_html__( 'Settings', 'post-meta-eac-rotistudio' )
-		),
-		sprintf(
-			'<a href="%s">%s</a>',
-			esc_url( rspmeac_get_admin_page_url( 'rspmeac-help' ) ),
-			esc_html__( 'Help', 'post-meta-eac-rotistudio' )
-		),
-	);
-
-	return array_merge( $rspmeac_custom_links, $links );
-}
-add_filter( 'plugin_action_links_' . plugin_basename( RSPMEAC_PATH . 'post-meta-eac-rotistudio.php' ), 'rspmeac_plugin_action_links', 10 );

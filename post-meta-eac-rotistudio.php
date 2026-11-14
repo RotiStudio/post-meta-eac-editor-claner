@@ -150,5 +150,8 @@ add_action( 'plugins_loaded', 'rspmeac_announce_loaded', 10 );
 
 if ( is_admin() ) {
 	rspmeac_load_services();
+	require_once RSPMEAC_PATH . 'kit/php/class-rspmeac-kit.php';
+	require_once RSPMEAC_PATH . 'admin/class-rspmeac-admin.php';
 	require_once RSPMEAC_PATH . 'admin/admin-core.php';
+	RSPMEAC_Admin::init();
 }
