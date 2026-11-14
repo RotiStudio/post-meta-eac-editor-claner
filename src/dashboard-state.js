@@ -1,22 +1,25 @@
 /**
- * Whether the server-rendered Post Meta table on the page is out of date (the index was cleared or the page size
- * changed on another tab). Such a table is loaded again instead of being shown.
+ * Tells the Post Meta table that its data changed on another tab (the index was cleared or the page size changed),
+ * so it loads the data again when it is shown.
  */
 
-let stale = false;
+const listeners = new Set();
 
 /**
- * Marks the server-rendered table as out of date.
+ * Announces that the table data changed.
  */
-export function markDashboardStale() {
-	stale = true;
+export function notifyDashboardChanged() {
+	listeners.forEach( ( listener ) => listener() );
 }
 
 /**
- * Whether the server-rendered table is out of date.
+ * Subscribes to the announcement.
  *
- * @return {boolean} True when it must be loaded again.
+ * @param {() => void} listener Called on every announcement.
+ * @return {() => void} Unsubscribe.
  */
-export function isDashboardStale() {
-	return stale;
+export function onDashboardChanged( listener ) {
+	listeners.add( listener );
+
+	return () => listeners.delete( listener );
 }

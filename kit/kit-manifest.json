@@ -6,7 +6,7 @@
 	"dir": "kit",
 	"source": "rs-sitekit",
 	"kit_version": "0.2.0",
-	"synced_at": "2026-11-14T19:56:01Z",
+	"synced_at": "2026-11-14T22:27:08Z",
 	"files": {
 		"css/index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce",
 		"css/rsk-badges.css": "7c5d28c759b0cda9b9c1d1cbd3d4ba3f011d607bc33f5917c77f32591d8e2560",
@@ -32,7 +32,7 @@
 		"css/rsk-tokens.css": "c44e4646ad3f6feeba2370f7cda0018a9e8b0331345e0c180e8300f7fc8c202f",
 		"css/rsk-tokens.min.css": "1bf6bf767c96bcbf881987bade9b522b765434b8cdc664530bc935d155db027a",
 		"index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce",
-		"js/components.js": "9a217782c5a004edccbb91182daa90007287765db5b8fe6f37cf1ea727e0541c",
+		"js/components.js": "99ba79bce9dd29a3a50efec8db04fe0fe8d191b4bb322d708bd4f1d17e4f97aa",
 		"js/index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce",
 		"php/class-rspmeac-kit.php": "2f28b4fead180d93b657333e5d68727ccbee2aaa1c433a4724a10fe677a1f3a1",
 		"php/index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce"

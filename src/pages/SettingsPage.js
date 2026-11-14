@@ -22,7 +22,7 @@ import {
 import { t, pageData, fill } from '../strings';
 import { request, errorMessage } from '../api';
 import { useSnackbar } from '../snackbar';
-import { markDashboardStale } from '../dashboard-state';
+import { notifyDashboardChanged } from '../dashboard-state';
 
 /**
  * Whether the rows-per-page value is a whole number in the allowed range.
@@ -94,7 +94,7 @@ export default function SettingsPage() {
 		} )
 			.then( ( saved ) => {
 				if ( saved.items_per_page !== initial.items_per_page ) {
-					markDashboardStale();
+					notifyDashboardChanged();
 				}
 				setProcessSpeed( String( saved.process_speed ) );
 				setItemsPerPage( String( saved.items_per_page ) );
@@ -113,7 +113,7 @@ export default function SettingsPage() {
 		setError( '' );
 		request( '/overview', { method: 'DELETE' } )
 			.then( () => {
-				markDashboardStale();
+				notifyDashboardChanged();
 				notify( t( 'indexCleared' ) );
 			} )
 			.catch( ( reason ) =>

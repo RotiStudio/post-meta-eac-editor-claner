@@ -21,3 +21,69 @@
 .rsk-page:focus {
 	outline: none;
 }
+
+/* Post Meta table: per post type counts under the total, sizes on one line. */
+.rspmeac-count-details {
+	display: block;
+	color: var(--rsk-muted);
+	font-size: 12px;
+	white-space: normal;
+}
+
+.rspmeac-nowrap {
+	white-space: nowrap;
+}
+
+/* Meta keys and stored values can be long strings without spaces. */
+.rspmeac-key,
+.rspmeac-sample {
+	overflow-wrap: anywhere;
+}
+
+/* Running operation: progress, its status line and the stop button. */
+.rspmeac-running {
+	display: grid;
+	gap: 8px;
+	justify-items: start;
+	margin-bottom: 16px;
+}
+
+.rspmeac-running .rsk-progress {
+	width: 100%;
+}
+
+/* Dry-run preview in the confirmation dialog. */
+.rspmeac-preview__heading {
+	font-weight: 600;
+}
+
+.rspmeac-preview__keys,
+.rspmeac-preview__list {
+	margin: 0 0 16px;
+	padding: 0;
+	list-style: none;
+}
+
+.rspmeac-preview__list li {
+	margin: 0 0 8px;
+	overflow-wrap: anywhere;
+}
+
+.rspmeac-preview__post {
+	display: block;
+	color: var(--rsk-muted);
+	font-size: 13px;
+}
+
+.rspmeac-preview__loading,
+.rspmeac-reading {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.rspmeac-search,
+.rspmeac-inline-edit {
+	display: grid;
+	gap: 16px;
+}

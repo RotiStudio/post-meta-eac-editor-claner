@@ -37,9 +37,35 @@ export function pageData( key ) {
 export function fill( text, ...values ) {
 	let next = 0;
 
-	return String( text ).replace( /%(?:(\d+)\$)?s/g, ( match, position ) => {
-		const index = position ? Number( position ) - 1 : next++;
+	return String( text ).replace(
+		/%%|%(?:(\d+)\$)?s/g,
+		( match, position ) => {
+			if ( '%%' === match ) {
+				return '%';
+			}
+			const index = position ? Number( position ) - 1 : next++;
 
-		return index < values.length ? String( values[ index ] ) : match;
-	} );
+			return index < values.length ? String( values[ index ] ) : match;
+		}
+	);
+}
+
+let numberFormat = null;
+
+/**
+ * Formats a whole number for the user's language (thousands separators).
+ *
+ * @param {number} value Number.
+ * @return {string} Formatted number.
+ */
+export function formatNumber( value ) {
+	if ( ! numberFormat ) {
+		try {
+			numberFormat = new Intl.NumberFormat( data.locale || undefined );
+		} catch {
+			numberFormat = new Intl.NumberFormat();
+		}
+	}
+
+	return numberFormat.format( value );
 }

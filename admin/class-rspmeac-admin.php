@@ -13,8 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The plugin's admin page (Tools > Post Meta EAC), a React app built from RS Sitekit.
  *
  * One page with tabs (?tab=dashboard|settings|help); the app switches tabs
- * without reloading. The Post Meta table tab still renders the PHP table
- * (admin/page-dashboard.php) until it is rebuilt in React.
+ * without reloading. Every tab talks to the plugin's REST routes.
  *
  * @internal
  */
@@ -129,11 +128,6 @@ final class RSPMEAC_Admin {
 
 		RSPMEAC_Kit::add_inline_object( self::HANDLE, 'rspmeacI18n', require RSPMEAC_PATH . 'admin/strings.php' );
 		RSPMEAC_Kit::add_inline_object( self::HANDLE, 'rspmeacApp', self::page_data() );
-
-		// The Post Meta table tab still uses the PHP table and its script.
-		if ( 'dashboard' === self::current_tab() ) {
-			rspmeac_enqueue_legacy_dashboard_assets();
-		}
 	}
 
 	/**
@@ -153,13 +147,6 @@ final class RSPMEAC_Admin {
 				__( 'The admin screen of Post Meta EAC is missing its built files. Reinstall the plugin.', 'post-meta-eac-rotistudio' ),
 				array( 'type' => 'error' )
 			);
-		}
-
-		// Visible without JavaScript; the app moves it under its header.
-		if ( 'dashboard' === self::current_tab() ) {
-			echo '<div id="rspmeac-legacy-dashboard" class="rspmeac-admin-wrap rspmeac-admin-content">';
-			require RSPMEAC_PATH . 'admin/page-dashboard.php';
-			echo '</div>';
 		}
 	}
 
@@ -228,16 +215,22 @@ final class RSPMEAC_Admin {
 	 */
 	private static function page_data() {
 		return array(
-			'tabs'          => self::TABS,
-			'menuItems'     => self::menu_items(),
+			'tabs'                  => self::TABS,
+			'menuItems'             => self::menu_items(),
 			/* translators: %s: version number. */
-			'versionLabel'  => sprintf( __( 'Version %s', 'post-meta-eac-rotistudio' ), RSPMEAC_VERSION ),
+			'versionLabel'          => sprintf( __( 'Version %s', 'post-meta-eac-rotistudio' ), RSPMEAC_VERSION ),
 			/* translators: %s: version number. */
-			'footerText'    => sprintf( __( 'Post Meta Editor and Cleaner %s by RotiStudio', 'post-meta-eac-rotistudio' ), RSPMEAC_VERSION ),
-			'pluginUri'     => RSPMEAC_PLUGIN_URI,
-			'settings'      => RSPMEAC_API::get_settings(),
-			'processSpeeds' => RSPMEAC_Settings::PROCESS_SPEEDS,
-			'itemsPerPage'  => array(
+			'footerText'            => sprintf( __( 'Post Meta Editor and Cleaner %s by RotiStudio', 'post-meta-eac-rotistudio' ), RSPMEAC_VERSION ),
+			'pluginUri'             => RSPMEAC_PLUGIN_URI,
+			'settings'              => RSPMEAC_API::get_settings(),
+			'processSpeeds'         => RSPMEAC_Settings::PROCESS_SPEEDS,
+			'overview'              => RSPMEAC_API::get_overview_status(),
+			'backupNoticeDismissed' => RSPMEAC_REST_Controller::is_backup_notice_dismissed(),
+			// BCP 47 tag of the user's language, for number formatting in the browser.
+			'locale'                => str_replace( '_', '-', get_user_locale() ),
+			'filterMinLength'       => RSPMEAC_Meta_Query::FILTER_MIN_LENGTH,
+			'searchMaxLength'       => RSPMEAC_Meta_Query::SEARCH_MAX_LENGTH,
+			'itemsPerPage'          => array(
 				'min' => RSPMEAC_Settings::MIN_ITEMS_PER_PAGE,
 				'max' => RSPMEAC_Settings::MAX_ITEMS_PER_PAGE,
 			),

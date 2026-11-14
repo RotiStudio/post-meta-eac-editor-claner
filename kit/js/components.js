@@ -1524,13 +1524,15 @@ export function ButtonWithReason( {
 	const reasonId = useUniqueId( 'rsk-reason' );
 	if ( ! disabledReason ) {
 		return (
-			<Button
-				{ ...buttonProps }
-				className={ className }
-				onClick={ onClick }
-			>
-				{ children }
-			</Button>
+			<span className="rsk-reason-button">
+				<Button
+					{ ...buttonProps }
+					className={ className }
+					onClick={ onClick }
+				>
+					{ children }
+				</Button>
+			</span>
 		);
 	}
 
