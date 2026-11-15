@@ -17,25 +17,25 @@
    8.36:1). */
 .rsk-app .components-button.is-secondary:not(.is-destructive):not(:disabled):not([aria-disabled="true"]),
 .rsk-portal .components-button.is-secondary:not(.is-destructive):not(:disabled):not([aria-disabled="true"]) {
-	background: var(--rsk-mint-soft);
+	background: var(--rsk-green-100);
 }
 
 .rsk-app .components-button.is-secondary:not(.is-destructive):not(:disabled):not([aria-disabled="true"]):hover,
 .rsk-portal .components-button.is-secondary:not(.is-destructive):not(:disabled):not([aria-disabled="true"]):hover {
-	background: var(--rsk-mint);
+	background: var(--rsk-green-200);
 }
 
 /* Tertiary buttons get a light border. */
 .rsk-app .components-button.is-tertiary:not(.is-destructive),
 .rsk-portal .components-button.is-tertiary:not(.is-destructive) {
-	box-shadow: inset 0 0 0 1px var(--rsk-line);
+	box-shadow: inset 0 0 0 1px var(--rsk-gray-400);
 }
 
 /* Buttons inside a notice are white, so they stand out from the notice
    background. */
 .rsk-app .components-notice .components-button.is-secondary:not(.is-destructive):not(:disabled),
 .rsk-app .components-notice .components-button.is-secondary:not(.is-destructive):not(:disabled):hover {
-	background: var(--rsk-surface);
+	background: var(--rsk-white);
 }
 
 .rsk-app .components-button.is-destructive.is-secondary,
@@ -56,7 +56,7 @@
 .rsk-app .components-button.is-destructive.is-primary,
 .rsk-portal .components-button.is-destructive.is-primary {
 	background: var(--rsk-error);
-	color: var(--rsk-on-dark);
+	color: var(--rsk-white);
 }
 
 .rsk-app .components-button.is-destructive.is-primary:hover:not(:disabled),

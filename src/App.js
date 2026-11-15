@@ -88,6 +88,7 @@ export default function App() {
 				name={ t( 'pluginName' ) }
 				mark="RS"
 				version={ pageData( 'versionLabel' ) }
+				homeUrl={ items.length ? items[ 0 ].href : undefined }
 				items={ items }
 				current={ tab }
 				menuLabel={ t( 'menuLabel' ) }

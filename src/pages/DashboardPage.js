@@ -17,6 +17,7 @@ import {
 	Disclosure,
 	DismissibleNotice,
 	EmptyState,
+	IconActions,
 	Pagination,
 	Progress,
 	Stack,
@@ -518,6 +519,66 @@ export default function DashboardPage() {
 				<span className="rspmeac-sample">{ row.sample }</span>
 			),
 		},
+		{
+			key: 'actions',
+			label: t( 'columnActions' ),
+			className: 'rsk-table__actions',
+			render: ( row ) => (
+				<IconActions
+					actions={ [
+						{
+							label: t( 'actionOverwrite' ),
+							icon: 'edit',
+							disabled: '' !== busyReason,
+							onClick: () =>
+								setEditing( {
+									key: row.id,
+									mode: 'overwrite',
+								} ),
+						},
+						{
+							label: t( 'actionSearchReplace' ),
+							icon: 'search',
+							disabled: '' !== busyReason,
+							onClick: () =>
+								setEditing( { key: row.id, mode: 'replace' } ),
+						},
+						{
+							label: t( 'actionRefresh' ),
+							icon: 'update',
+							disabled: '' !== busyReason,
+							onClick: () =>
+								start( {
+									action: 'refresh',
+									metaKeys: [ row.id ],
+								} ),
+						},
+						{
+							label: t( 'actionDeleteValue' ),
+							icon: 'editor-removeformatting',
+							isDestructive: true,
+							disabled: '' !== busyReason,
+							onClick: () =>
+								start( {
+									action: 'delete_value',
+									metaKeys: [ row.id ],
+								} ),
+						},
+						{
+							label: t( 'actionDelete' ),
+							icon: 'trash',
+							isDestructive: true,
+							disabled: '' !== busyReason,
+							onClick: () =>
+								start( {
+									action: 'delete',
+									metaKeys: [ row.id ],
+								} ),
+						},
+					] }
+				/>
+			),
+		},
 	];
 
 	const rows = result
@@ -681,52 +742,6 @@ export default function DashboardPage() {
 					rowLabel={ ( row ) =>
 						fill( t( 'selectRowLabel' ), row.meta_key )
 					}
-					rowActions={ ( row ) => [
-						{
-							label: t( 'actionOverwrite' ),
-							disabled: '' !== busyReason,
-							onClick: () =>
-								setEditing( {
-									key: row.id,
-									mode: 'overwrite',
-								} ),
-						},
-						{
-							label: t( 'actionSearchReplace' ),
-							disabled: '' !== busyReason,
-							onClick: () =>
-								setEditing( { key: row.id, mode: 'replace' } ),
-						},
-						{
-							label: t( 'actionDelete' ),
-							isDestructive: true,
-							disabled: '' !== busyReason,
-							onClick: () =>
-								start( {
-									action: 'delete',
-									metaKeys: [ row.id ],
-								} ),
-						},
-						{
-							label: t( 'actionDeleteValue' ),
-							isDestructive: true,
-							disabled: '' !== busyReason,
-							onClick: () =>
-								start( {
-									action: 'delete_value',
-									metaKeys: [ row.id ],
-								} ),
-						},
-						{
-							label: t( 'actionRefresh' ),
-							disabled: '' !== busyReason,
-							onClick: () =>
-								start( {
-									action: 'refresh',
-									metaKeys: [ row.id ],
-								} ),
-						},
-					] }
 					expandedRowId={ editing ? editing.key : undefined }
 					renderExpanded={ ( row ) => {
 						const form = editing || lastEditing;
@@ -750,6 +765,7 @@ export default function DashboardPage() {
 							/>
 						);
 					} }
+					isCompact
 					emptyText={ t( 'tableNoMatch' ) }
 					isLoading={ table.isLoading }
 					loadingLabel={ t( 'tableLoading' ) }

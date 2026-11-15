@@ -12,13 +12,13 @@
 	align-content: start;
 	justify-items: start;
 	padding: 16px;
-	border: 1px solid var(--rsk-line);
+	border: 1px solid var(--rsk-gray-400);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-surface);
+	background: var(--rsk-white);
 }
 
 .rsk-license.is-active {
-	border: 2px solid var(--rsk-950);
+	border: 2px solid var(--rsk-green-900);
 }
 
 .rsk-license__title {

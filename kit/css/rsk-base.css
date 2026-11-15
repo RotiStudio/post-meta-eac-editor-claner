@@ -4,7 +4,7 @@
  */
 .rsk-app {
 	max-width: 1240px;
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 14px;
 	line-height: 1.5;
 }
@@ -42,18 +42,26 @@
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.rsk-grid--4 {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rsk-grid--5 {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .rsk-grid--2-1 {
 	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 	align-items: start;
 }
 
 .rsk-muted {
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 }
 
 .rsk-help {
 	margin: 0;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 13px;
 }
 
@@ -74,9 +82,9 @@
 	align-content: start;
 	min-width: 0;
 	padding: 16px 20px 20px;
-	border: 1px solid var(--rsk-line);
+	border: 1px solid var(--rsk-gray-400);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-surface);
+	background: var(--rsk-white);
 }
 
 .rsk-card__head {
@@ -89,7 +97,7 @@
 .rsk-card__title {
 	margin: 0;
 	padding: 0;
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 18px;
 	font-weight: 400;
 	line-height: 1.35;
@@ -98,7 +106,7 @@
 .rsk-card__description {
 	max-width: 80ch;
 	margin: -12px 0 0;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 }
 
 /* Field labels: sentence case 15px instead of the components' 11px capitals;
@@ -109,7 +117,7 @@
 .rsk-app .components-form-token-field__label,
 .rsk-portal .components-base-control__label,
 .rsk-portal.rsk-portal .components-input-control__label.components-input-control__label {
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.4;
@@ -119,14 +127,14 @@
 .rsk-app .components-base-control__help,
 .rsk-app .components-form-token-field__help,
 .rsk-portal .components-base-control__help {
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 13px;
 }
 
 .rsk-app .components-checkbox-control__label,
 .rsk-app .components-toggle-control__label,
 .rsk-app .components-radio-control__label {
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 14px;
 }
 
@@ -139,7 +147,7 @@
 }
 
 .rsk-kv dt {
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 }
 
 .rsk-kv dd {
@@ -155,7 +163,7 @@
 	gap: 12px;
 	justify-items: center;
 	padding: 32px 24px;
-	border: 1px dashed var(--rsk-line-strong);
+	border: 1px dashed var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
 	text-align: center;
 }
@@ -194,26 +202,31 @@
 	overflow: hidden;
 	border: 0;
 	border-radius: 4px;
-	background: var(--rsk-line);
+	background: var(--rsk-gray-400);
 	appearance: none;
 }
 
 .rsk-progress__bar::-webkit-progress-bar {
-	background: var(--rsk-line);
+	background: var(--rsk-gray-400);
 }
 
 .rsk-progress__bar::-webkit-progress-value {
-	background: var(--rsk-900);
+	background: var(--rsk-green-800);
 }
 
 .rsk-progress__bar::-moz-progress-bar {
-	background: var(--rsk-900);
+	background: var(--rsk-green-800);
 }
 
 @media (max-width: 1100px) {
 
-	.rsk-grid--3 {
+	.rsk-grid--3,
+	.rsk-grid--4 {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.rsk-grid--5 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 
@@ -221,6 +234,8 @@
 
 	.rsk-grid--2,
 	.rsk-grid--3,
+	.rsk-grid--4,
+	.rsk-grid--5,
 	.rsk-grid--2-1 {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -246,7 +261,7 @@
 .rsk-settings__description {
 	margin: 0 0 8px;
 	max-width: 80ch;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 }
 
 .rsk-field-row {
@@ -254,7 +269,7 @@
 	grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
 	gap: 8px 24px;
 	padding: 16px 0;
-	border-top: 1px solid var(--rsk-line);
+	border-top: 1px solid var(--rsk-gray-400);
 }
 
 .rsk-field-row__label {
@@ -280,7 +295,7 @@
 	min-width: 24px;
 	height: 24px;
 	padding: 0;
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 }
 
 /* Content that expands and fades in, and collapses and fades out (Collapse:
@@ -329,7 +344,7 @@
 	gap: 16px;
 	margin: 4px 0 0 8px;
 	padding: 4px 0 4px 16px;
-	border-left: 3px solid var(--rsk-mint);
+	border-left: 3px solid var(--rsk-green-200);
 }
 
 /* Module cards (overview grid): the whole card is a link. */
@@ -341,34 +356,34 @@
 	align-content: start;
 	align-items: start;
 	padding: 16px;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-surface);
-	color: var(--rsk-text);
+	background: var(--rsk-white);
+	color: var(--rsk-gray-900);
 	text-decoration: none;
 }
 
 .rsk-module:hover {
-	border-color: var(--rsk-900);
-	background: var(--rsk-gray);
-	color: var(--rsk-text);
+	border-color: var(--rsk-green-800);
+	background: var(--rsk-gray-100);
+	color: var(--rsk-gray-900);
 }
 
 .rsk-module:focus,
 .rsk-module:active {
 	outline: none;
 	box-shadow: none;
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	text-decoration: none;
 }
 
 .rsk-module:focus-visible {
-	outline: 2px solid var(--rsk-900);
+	outline: 2px solid var(--rsk-green-800);
 	outline-offset: 2px;
 }
 
 .rsk-module__title {
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 	font-size: 15px;
 	font-weight: 600;
 }
@@ -379,40 +394,39 @@
 }
 
 .rsk-module__description {
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 }
 
 .rsk-module__counter {
 	padding-top: 8px;
-	border-top: 1px solid var(--rsk-line);
+	border-top: 1px solid var(--rsk-gray-400);
 	font-size: 13px;
 	font-variant-numeric: tabular-nums;
 }
 
 /* Questions and answers. */
 .rsk-faq {
-	border-top: 1px solid var(--rsk-line-strong);
+	border-top: 1px solid var(--rsk-gray-500);
 }
 
 .rsk-faq__item {
-	border-bottom: 1px solid var(--rsk-line-strong);
+	border-bottom: 1px solid var(--rsk-gray-500);
 }
 
 .rsk-faq__question {
 	padding: 12px 0;
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 	font-size: 15px;
 	font-weight: 600;
 	cursor: pointer;
 }
 
 .rsk-faq__question:focus-visible {
-	outline: 2px solid var(--rsk-900);
+	outline: 2px solid var(--rsk-green-800);
 	outline-offset: 2px;
 }
 
 .rsk-faq__answer-content {
-	max-width: 80ch;
 	padding-bottom: 12px;
 }
 
@@ -435,9 +449,9 @@
 	gap: 16px;
 	margin-top: 8px;
 	padding: 16px;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-gray);
+	background: var(--rsk-gray-100);
 }
 
 @media (max-width: 782px) {

@@ -25,7 +25,7 @@
 /* Post Meta table: per post type counts under the total, sizes on one line. */
 .rspmeac-count-details {
 	display: block;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 12px;
 	white-space: normal;
 }
@@ -71,7 +71,7 @@
 
 .rspmeac-preview__post {
 	display: block;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 13px;
 }
 

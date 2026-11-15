@@ -17,7 +17,7 @@
 .rsk-table-wrap {
 	position: relative;
 	overflow-x: auto;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
 }
 
@@ -30,9 +30,9 @@
 .rsk-table thead th,
 .rsk-table thead td {
 	padding: 10px 12px;
-	border-bottom: 1px solid var(--rsk-line-strong);
-	background: var(--rsk-page);
-	color: var(--rsk-text);
+	border-bottom: 1px solid var(--rsk-gray-500);
+	background: var(--rsk-gray-300);
+	color: var(--rsk-gray-900);
 	font-weight: 600;
 	text-align: left;
 	white-space: nowrap;
@@ -40,7 +40,7 @@
 
 .rsk-table tbody td {
 	padding: 12px;
-	border-bottom: 1px solid var(--rsk-line-strong);
+	border-bottom: 1px solid var(--rsk-gray-500);
 	vertical-align: top;
 }
 
@@ -49,19 +49,54 @@
 }
 
 .rsk-table tbody tr:nth-child(even) {
-	background: var(--rsk-gray);
+	background: var(--rsk-gray-100);
 }
 
 .rsk-table tbody tr:hover {
-	background: var(--rsk-mint-soft);
+	background: var(--rsk-green-100);
 }
 
 .rsk-table tbody tr.is-selected {
-	background: var(--rsk-mint-soft);
+	background: var(--rsk-green-100);
+}
+
+/* Actions column (rsk-table__actions class on the column): icon buttons
+   with a tooltip (IconActions). The smaller padding puts the 32px buttons
+   in line with the text of the other cells. */
+.rsk-table tbody td.rsk-table__actions {
+	padding: 6px;
+}
+
+.rsk-icon-actions {
+	display: inline-flex;
+	gap: 4px;
+}
+
+/* Buttons and links alike: a thin frame in the icon color on hover. */
+.rsk-app .rsk-icon-actions .components-button:hover:not(:disabled) {
+	border-radius: var(--rsk-radius-control);
+	box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+/* Compact view (isCompact): less padding, lower rows; the Actions column
+   has none, the buttons fill the row height. */
+.rsk-table--compact thead th,
+.rsk-table--compact thead td,
+.rsk-table--compact tbody td {
+	padding: 6px;
+}
+
+.rsk-table--compact tbody td.rsk-table__actions {
+	padding: 0;
+}
+
+.rsk-app .rsk-icon-actions .components-button.is-destructive {
+	color: var(--rsk-error);
 }
 
 .rsk-table__check {
-	width: 32px;
+	width: 16px;
+	padding: 10px !important;
 }
 
 .rsk-table input[type="checkbox"] {
@@ -95,11 +130,14 @@
 }
 
 .rsk-table__sort.is-sorted {
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 }
 
-/* The WordPress list table sort indicator (both arrows, Dashicons): the arrow of the current direction is solid,
-   the others are faint (35% opacity, like the core light gray). The core rules are repeated here, so the kit does not depend on list-tables.css. */
+/* The WordPress list table sort indicator (both arrows, Dashicons). The
+   sorted column's th has the core `sorted asc|desc` classes: the arrow of
+   the current direction is dark green, the others light. Hovering or
+   focusing the sort button (not the whole th, as in core) swaps them to show
+   what a click does. */
 .rsk-table__sort .sorting-indicators {
 	display: grid;
 }
@@ -118,11 +156,9 @@
 	left: -8px;
 	display: inline-block;
 	padding: 0;
-	color: var(--rsk-text);
 	font: normal 20px/1 dashicons;
 	line-height: 0.5;
 	vertical-align: top;
-	opacity: 0.35;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
@@ -135,12 +171,27 @@
 	content: "\f140";
 }
 
-.rsk-table__sort .sorting-indicator.is-active::before {
-	opacity: 1;
+.rsk-table th .rsk-table__sort .sorting-indicator::before,
+.rsk-table th.sorted.asc .rsk-table__sort .sorting-indicator.desc::before,
+.rsk-table th.sorted.desc .rsk-table__sort .sorting-indicator.asc::before,
+.rsk-table th.sorted.asc
+.rsk-table__sort:is(:hover, :focus-visible) .sorting-indicator.asc::before,
+.rsk-table th.sorted.desc
+.rsk-table__sort:is(:hover, :focus-visible) .sorting-indicator.desc::before {
+	color: var(--rsk-gray-500);
+}
+
+.rsk-table th.sorted.asc .rsk-table__sort .sorting-indicator.asc::before,
+.rsk-table th.sorted.desc .rsk-table__sort .sorting-indicator.desc::before,
+.rsk-table th.sorted.asc
+.rsk-table__sort:is(:hover, :focus-visible) .sorting-indicator.desc::before,
+.rsk-table th.sorted.desc
+.rsk-table__sort:is(:hover, :focus-visible) .sorting-indicator.asc::before {
+	color: var(--rsk-green-700);
 }
 
 .rsk-table__primary {
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none;
@@ -155,7 +206,7 @@
 	flex-wrap: wrap;
 	gap: 6px;
 	margin-top: 4px;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 12px;
 	visibility: hidden;
 }
@@ -167,7 +218,7 @@
 
 .rsk-row-actions a,
 .rsk-row-actions button {
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 }
 
 /* Actions without a link are buttons that look like the links. */
@@ -182,7 +233,7 @@
 
 .rsk-row-actions button:focus-visible {
 	border-radius: var(--rsk-radius-control);
-	outline: 2px solid var(--rsk-900);
+	outline: 2px solid var(--rsk-green-800);
 	outline-offset: 1px;
 }
 
@@ -192,7 +243,7 @@
 }
 
 .rsk-row-actions button:disabled {
-	color: var(--rsk-disabled-text);
+	color: var(--rsk-gray-700);
 	text-decoration: none;
 	cursor: default;
 }
@@ -209,7 +260,7 @@
 
 .rsk-pagination__gap {
 	min-width: 24px;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	text-align: center;
 }
 
@@ -240,9 +291,9 @@
 	align-items: center;
 	margin: 0;
 	padding: 8px 14px;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-surface);
+	background: var(--rsk-white);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 	transform: translateX(-50%);
 	font-size: 13px;
@@ -268,7 +319,7 @@
 .rsk-table tbody tr.rsk-table__empty-row td {
 	height: 96px;
 	padding: 24px 12px;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	text-align: center;
 }
 
@@ -302,9 +353,21 @@
 	position: relative;
 }
 
+/* Filter icon: small and light gray; green on hover and while filtered
+   (with a dot, so it does not rely on color alone). */
+.rsk-table__filter .dashicons-filter {
+	color: var(--rsk-gray-500);
+	font-size: 14px;
+}
+
+.rsk-table__filter
+.components-button:is(:hover, .is-filtered) .dashicons-filter {
+	color: var(--rsk-green-700);
+}
+
 /* Active filter: green icon plus a dot, so it does not rely on color alone. */
 .rsk-table__filter .components-button.is-filtered {
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 }
 
 .rsk-table__filter-dot {
@@ -313,9 +376,9 @@
 	right: 1px;
 	width: 8px;
 	height: 8px;
-	border: 1px solid var(--rsk-surface);
+	border: 1px solid var(--rsk-white);
 	border-radius: 50%;
-	background: var(--rsk-900);
+	background: var(--rsk-green-800);
 }
 
 .rsk-table__filter-content {
@@ -328,7 +391,7 @@
 /* Detail row under a row (inline edit panel). */
 .rsk-table tbody tr.rsk-table__expanded,
 .rsk-table tbody tr.rsk-table__expanded:hover {
-	background: var(--rsk-mint-soft);
+	background: var(--rsk-green-100);
 }
 
 .rsk-table tbody tr.rsk-table__expanded td {
@@ -346,7 +409,7 @@
 /* Checkbox matrix. */
 .rsk-matrix tbody th {
 	padding: 12px;
-	border-bottom: 1px solid var(--rsk-line-strong);
+	border-bottom: 1px solid var(--rsk-gray-500);
 	font-weight: 600;
 	text-align: left;
 }
@@ -357,7 +420,7 @@
 
 .rsk-matrix__extra {
 	display: block;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 13px;
 	font-weight: 400;
 }

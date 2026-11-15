@@ -37,8 +37,8 @@
 }
 
 .rsk-badge.is-neutral {
-	background: var(--rsk-page);
-	color: var(--rsk-text);
+	background: var(--rsk-gray-300);
+	color: var(--rsk-gray-900);
 }
 
 .rsk-pro-badge {
@@ -46,10 +46,10 @@
 	align-items: center;
 	height: 20px;
 	padding: 0 7px;
-	border: 1px solid var(--rsk-950);
+	border: 1px solid var(--rsk-green-900);
 	border-radius: var(--rsk-radius-control);
-	background: var(--rsk-mint);
-	color: var(--rsk-950);
+	background: var(--rsk-green-200);
+	color: var(--rsk-green-900);
 	font-size: 12px;
 	font-weight: 700;
 	line-height: 1;

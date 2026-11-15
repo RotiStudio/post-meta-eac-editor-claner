@@ -12,7 +12,7 @@
 	padding: 14px 20px;
 	border-radius: var(--rsk-radius-card);
 	background: var(--rsk-gradient);
-	color: var(--rsk-on-dark);
+	color: var(--rsk-white);
 }
 
 .rsk-header__brand {
@@ -29,7 +29,7 @@
 	height: 32px;
 	border-radius: var(--rsk-radius-card);
 	background: var(--rsk-lime);
-	color: var(--rsk-950);
+	color: var(--rsk-green-900);
 	font-size: 14px;
 	font-weight: 700;
 	letter-spacing: -0.5px;
@@ -41,8 +41,26 @@
 	line-height: 1.2;
 }
 
+/* The name as a link to the main page looks the same as plain text. */
+a.rsk-header__name,
+a.rsk-header__name:hover,
+a.rsk-header__name:active {
+	color: inherit;
+	text-decoration: none;
+}
+
+a.rsk-header__name:focus {
+	box-shadow: none;
+}
+
+a.rsk-header__name:focus-visible {
+	outline: 2px solid var(--rsk-lime);
+	outline-offset: 2px;
+	border-radius: 1px;
+}
+
 .rsk-header__version {
-	color: var(--rsk-olive);
+	color: var(--rsk-green-300);
 	font-size: 13px;
 }
 
@@ -57,7 +75,7 @@
 .rsk-header__link:visited {
 	padding: 8px 0 5px;
 	border-bottom: 3px solid transparent;
-	color: var(--rsk-on-dark);
+	color: var(--rsk-white);
 	font-size: 14px;
 	line-height: 1.3;
 	text-decoration: none;
@@ -65,7 +83,7 @@
 
 .rsk-header__link:hover {
 	border-bottom-color: rgba(235, 246, 211, 0.5);
-	color: var(--rsk-on-dark);
+	color: var(--rsk-white);
 }
 
 .rsk-header__link:focus {
@@ -79,7 +97,7 @@
 }
 
 .rsk-header__link.is-current {
-	border-bottom-color: var(--rsk-mint);
+	border-bottom-color: var(--rsk-green-200);
 	font-weight: 600;
 }
 
@@ -96,13 +114,13 @@
 	justify-content: space-between;
 	margin-top: 32px;
 	padding-top: 12px;
-	border-top: 1px solid var(--rsk-line);
-	color: var(--rsk-muted);
+	border-top: 1px solid var(--rsk-gray-400);
+	color: var(--rsk-gray-800);
 	font-size: 12px;
 }
 
 .rsk-footer a {
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 }
 
 @media (max-width: 782px) {

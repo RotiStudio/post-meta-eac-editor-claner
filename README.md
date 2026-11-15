@@ -121,7 +121,7 @@ By default, users with the `manage_post_meta_cleanup` capability (administrators
 
 ### 2.0.0
 
-* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.2.0). The old separate Settings and Help pages are removed.
+* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.0). The old separate Settings and Help pages are removed.
 * New: every destructive action is confirmed in a dialog with a dry-run preview: how many rows would change or be skipped, with before and after examples, and an optional check of all rows.
 * New: a running operation can be stopped after the current batch; the meta key is free again at once.
 * New: the table loads page by page without reloading the screen; sorting, column filters, searching and paging keep working for thousands of meta keys, and the meta key search field suggests keys while you type.
@@ -226,3 +226,8 @@ Important bug fixes: deleting meta stored on post revisions now works, endless l
 ### 1.0.0
 
 Initial release.
+
+## Support
+
+- RotiStudio.com/support - Official
+- WordPress.org Plugin Support forum

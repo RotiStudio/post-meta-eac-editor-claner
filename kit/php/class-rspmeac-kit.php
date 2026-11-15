@@ -22,7 +22,7 @@ class RSPMEAC_Kit {
 	 *
 	 * @var string
 	 */
-	const VERSION = '0.2.0';
+	const VERSION = '0.3.0';
 
 	/**
 	 * Kit stylesheets and their kit dependencies. Every part depends on `tokens`.

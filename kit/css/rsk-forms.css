@@ -15,7 +15,7 @@
 
 .rsk-app input[readonly],
 .rsk-app textarea[readonly] {
-	background: var(--rsk-surface-alt);
+	background: var(--rsk-gray-200);
 }
 
 .rsk-fieldset {
@@ -30,7 +30,7 @@
 .rsk-legend {
 	margin-bottom: 8px;
 	padding: 0;
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 15px;
 	font-weight: 600;
 }
@@ -38,9 +38,9 @@
 /* Disabled text fields look disabled (the components keep a white field). */
 .rsk-app input:disabled,
 .rsk-app textarea:disabled {
-	border-color: var(--rsk-line);
-	background: var(--rsk-surface-alt);
-	color: var(--rsk-disabled-text);
+	border-color: var(--rsk-gray-400);
+	background: var(--rsk-gray-200);
+	color: var(--rsk-gray-700);
 	cursor: not-allowed;
 }
 
@@ -64,9 +64,9 @@
 	z-index: 1000;
 	max-height: 240px;
 	margin: 0;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-control);
-	background: var(--rsk-surface);
+	background: var(--rsk-white);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
@@ -124,7 +124,7 @@
 }
 
 .rsk-editor__label {
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 15px;
 	font-weight: 600;
 }
@@ -164,9 +164,9 @@
 	align-items: end;
 	margin-bottom: 8px;
 	padding: 12px;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-gray);
+	background: var(--rsk-gray-100);
 }
 
 .rsk-repeater__fields {
@@ -201,7 +201,7 @@
 
 .rsk-color-field__swatch.components-button {
 	padding: 0 8px;
-	box-shadow: inset 0 0 0 1px var(--rsk-field);
+	box-shadow: inset 0 0 0 1px var(--rsk-gray-600);
 }
 
 /* Input with a fixed prefix. */
@@ -219,14 +219,14 @@
 	display: flex;
 	min-width: 0;
 	height: 40px;
-	border: 1px solid var(--rsk-field);
+	border: 1px solid var(--rsk-gray-600);
 	border-radius: var(--rsk-radius-control);
-	background: var(--rsk-surface);
+	background: var(--rsk-white);
 }
 
 .rsk-prefixed__box:focus-within {
-	border-color: var(--rsk-900);
-	box-shadow: 0 0 0 1px var(--rsk-900);
+	border-color: var(--rsk-green-800);
+	box-shadow: 0 0 0 1px var(--rsk-green-800);
 }
 
 .rsk-prefixed__prefix {
@@ -235,9 +235,9 @@
 	max-width: 60%;
 	padding: 0 8px 0 12px;
 	overflow: hidden;
-	border-right: 1px solid var(--rsk-line-strong);
-	background: var(--rsk-page);
-	color: var(--rsk-muted);
+	border-right: 1px solid var(--rsk-gray-500);
+	background: var(--rsk-gray-300);
+	color: var(--rsk-gray-800);
 	font-size: 13px;
 	white-space: nowrap;
 	text-overflow: ellipsis;
@@ -277,7 +277,7 @@
 }
 
 .rsk-field-note.is-locked {
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 }
 
 .rsk-field-note.is-info {
@@ -338,6 +338,37 @@
 	max-width: none;
 }
 
+/* Field beside its text (`rsk-field-inline` on a TextControl): the field
+   on the left, the label and the help text under it on the right. For a
+   short value (a number) inside a ConditionalSection. */
+.rsk-field-inline {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: 12px;
+	align-items: center;
+}
+
+.rsk-field-inline .components-base-control__field {
+	display: contents;
+}
+
+.rsk-field-inline input {
+	grid-row: 1 / span 2;
+	grid-column: 1;
+}
+
+.rsk-field-inline .components-base-control__label {
+	grid-row: 1;
+	grid-column: 2;
+	margin: 0;
+}
+
+.rsk-field-inline .components-base-control__help {
+	grid-row: 2;
+	grid-column: 2;
+	margin: 0;
+}
+
 /* File field, drop zone and media field. */
 .rsk-file,
 .rsk-dropzone,
@@ -354,7 +385,7 @@
 .rsk-file__label {
 	margin-bottom: 8px;
 	padding: 0;
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 	font-size: 15px;
 	font-weight: 600;
 }
@@ -377,7 +408,7 @@
 	display: inline-flex;
 	gap: 6px;
 	align-items: center;
-	color: var(--rsk-muted);
+	color: var(--rsk-gray-800);
 	font-size: 13px;
 }
 
@@ -404,16 +435,16 @@
 	gap: 10px;
 	justify-items: center;
 	padding: 24px 16px;
-	border: 2px dashed var(--rsk-line-strong);
+	border: 2px dashed var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-card);
-	background: var(--rsk-gray);
+	background: var(--rsk-gray-100);
 	text-align: center;
 }
 
 .rsk-dropzone__area > .dashicon {
 	width: 32px;
 	height: 32px;
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 	font-size: 32px;
 }
 
@@ -442,7 +473,7 @@
 	display: block;
 	width: 80px;
 	height: 80px;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: var(--rsk-radius-control);
 	object-fit: cover;
 }
@@ -453,9 +484,9 @@
 	position: relative;
 	height: 24px;
 	overflow: hidden;
-	border: 1px solid var(--rsk-line-strong);
+	border: 1px solid var(--rsk-gray-500);
 	border-radius: 12px;
-	background: var(--rsk-page);
+	background: var(--rsk-gray-300);
 	font-size: 13px;
 	font-variant-numeric: tabular-nums;
 	font-weight: 600;
@@ -470,12 +501,12 @@
 }
 
 .rsk-progressbar__text {
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 }
 
 .rsk-progressbar__fill {
-	background: var(--rsk-900);
-	color: var(--rsk-on-dark);
+	background: var(--rsk-green-800);
+	color: var(--rsk-white);
 	transition: clip-path 0.3s ease;
 }
 

@@ -114,6 +114,7 @@ return array(
 	'columnPostType'                  => __( 'Post type', 'post-meta-eac-rotistudio' ),
 	'columnCount'                     => __( 'Count', 'post-meta-eac-rotistudio' ),
 	'columnSize'                      => __( 'Size', 'post-meta-eac-rotistudio' ),
+	'columnActions'                   => __( 'Actions', 'post-meta-eac-rotistudio' ),
 	'columnSample'                    => __( 'Field content', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: column name. */
 	'filterColumn'                    => __( 'Filter %s', 'post-meta-eac-rotistudio' ),

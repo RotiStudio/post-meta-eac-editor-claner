@@ -6,7 +6,7 @@
 	margin: 0;
 	padding: 10px 12px;
 	border-left-width: 4px;
-	color: var(--rsk-text);
+	color: var(--rsk-gray-900);
 }
 
 .rsk-app .components-notice.is-success {
@@ -29,12 +29,8 @@
 	background: var(--rsk-error-soft);
 }
 
-.rsk-app .components-notice__content {
-	margin: 2px 24px 2px 0;
-}
-
 .rsk-app .components-notice .components-notice__action.components-button.is-link {
-	color: var(--rsk-900);
+	color: var(--rsk-green-800);
 }
 
 /* Notice dismissed through a confirmation modal (DismissibleNotice). */
@@ -43,14 +39,17 @@
 }
 
 .rsk-app .rsk-dismissible-notice .components-notice__content {
-	margin-right: 36px;
+	margin-right: 28px;
 }
 
+/* Where the core dismiss button sits: the notice padding plus its 1px
+   border; the content keeps the core gap (the 24px button and its 4px
+   margin). */
 .rsk-app .rsk-dismissible-notice__dismiss.components-button {
 	position: absolute;
-	top: 6px;
-	right: 6px;
-	color: var(--rsk-text);
+	top: 11px;
+	right: 13px;
+	color: var(--rsk-gray-900);
 }
 
 .rsk-snackbar-sample .components-snackbar {

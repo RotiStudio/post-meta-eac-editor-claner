@@ -173,6 +173,7 @@ export function Collapse( { isOpen, id, className, fade = true, children } ) {
  *
  * @param {Object}               props
  * @param {string}               props.name         Plugin name.
+ * @param {string}               [props.homeUrl]    URL of the plugin's main page: the name links to it.
  * @param {string}               props.mark         Short mark in the lime square (for example `RS`).
  * @param {string}               props.version      Version label.
  * @param {string}               [props.proLabel]   Pro badge text; omitted for the free version.
@@ -184,6 +185,7 @@ export function Collapse( { isOpen, id, className, fade = true, children } ) {
  */
 export function Header( {
 	name,
+	homeUrl,
 	mark,
 	version,
 	proLabel,
@@ -198,7 +200,13 @@ export function Header( {
 				<span className="rsk-header__mark" aria-hidden="true">
 					{ mark }
 				</span>
-				<span className="rsk-header__name">{ name }</span>
+				{ homeUrl ? (
+					<a className="rsk-header__name" href={ safeUrl( homeUrl ) }>
+						{ name }
+					</a>
+				) : (
+					<span className="rsk-header__name">{ name }</span>
+				) }
 				{ proLabel ? <ProBadge label={ proLabel } onDark /> : null }
 				<span className="rsk-header__version">{ version }</span>
 			</div>
@@ -309,7 +317,8 @@ export function Stack( { tight = false, children } ) {
 }
 
 /**
- * Responsive grid: `2`, `3` or `2-1` (two thirds and one third) columns; one column on phones.
+ * Responsive grid: `2`, `3`, `4`, `5` or `2-1` (two thirds and one third) columns; fewer columns on narrower
+ * screens, one column on phones.
  *
  * @param {Object}                    props
  * @param {string}                    [props.columns] Column layout.
@@ -1607,7 +1616,18 @@ export function DismissibleNotice( {
 				<Button
 					className="rsk-dismissible-notice__dismiss"
 					size="small"
-					icon={ <Dashicon icon="no-alt" /> }
+					icon={
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							width="24"
+							height="24"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d="M12 13.06l3.712 3.713 1.061-1.06L13.061 12l3.712-3.712-1.06-1.06L12 10.938 8.288 7.227l-1.061 1.06L10.939 12l-3.712 3.712 1.06 1.061L12 13.061z" />
+						</svg>
+					}
 					label={ dismissLabel }
 					onClick={ () => setIsModalOpen( true ) }
 				/>
@@ -2083,11 +2103,42 @@ function RowActions( { actions, row } ) {
 }
 
 /**
+ * Icon buttons for an Actions column of a DataTable (put them in the column's `render`, and give the column the
+ * `rsk-table__actions` class, so its cells have the padding that lines the buttons up). Each button's name is its
+ * `label`: the accessible name and the tooltip on hover and keyboard focus.
+ *
+ * @param {Object}        props
+ * @param {Array<Object>} props.actions Actions: `{ label, icon, onClick?, href?, isDestructive?, disabled? }` (`icon`: a
+ *                                      Dashicon name, for example `edit`; with `href` the action is a link that looks
+ *                                      like the buttons).
+ * @return {Element} Buttons.
+ */
+export function IconActions( { actions } ) {
+	return (
+		<span className="rsk-icon-actions">
+			{ actions.map( ( action ) => (
+				<Button
+					key={ action.label }
+					size="compact"
+					icon={ <Dashicon icon={ action.icon } /> }
+					label={ action.label }
+					showTooltip
+					isDestructive={ action.isDestructive }
+					disabled={ action.disabled }
+					href={ action.href ? safeUrl( action.href ) : undefined }
+					onClick={ action.onClick }
+				/>
+			) ) }
+		</span>
+	);
+}
+
+/**
  * Data table: optional row selection, sortable and filterable columns, row actions under the first column,
  * striped rows, and an optional detail row under one row (inline edit).
  *
  * @param {Object}                                     props
- * @param {Array}                                      props.columns          Columns: `{ key, label, isNumeric?, isSortable?, render?( row ),
+ * @param {Array}                                      props.columns          Columns: `{ key, label, isNumeric?, isSortable?, className?, render?( row ),
  *                                                                            filter?, filterLabel?, isFiltered?, filterActiveLabel? }` (`filter`:
  *                                                                            controls shown in a popover; `isFiltered` marks the active filter,
  *                                                                            `filterActiveLabel` is the button's accessible name then).
@@ -2106,6 +2157,7 @@ function RowActions( { actions, row } ) {
  * @param {boolean}                                    [props.isLoading]      Rows are being loaded: the table is busy, the current rows stay
  *                                                                            visible, dimmed, with a spinner and `loadingLabel`.
  * @param {string}                                     [props.loadingLabel]   Text of the loading indicator (also announced).
+ * @param {boolean}                                    [props.isCompact]      Compact view: less padding, lower rows (long lists to scan).
  * @return {Element} Table.
  */
 export function DataTable( {
@@ -2123,17 +2175,23 @@ export function DataTable( {
 	emptyText,
 	isLoading = false,
 	loadingLabel,
+	isCompact = false,
 } ) {
 	const selectable = Array.isArray( selected ) && onSelect;
 	const allSelected =
 		selectable && rows.length > 0 && selected.length === rows.length;
 	const columnCount = columns.length + ( selectable ? 1 : 0 );
-	const numeric = ( column ) =>
-		column.isNumeric ? 'rsk-table__num' : undefined;
-	const indicator = ( isSorted, direction ) =>
-		'sorting-indicator ' +
-		( 'ascending' === direction ? 'asc' : 'desc' ) +
-		( isSorted && sort.direction === direction ? ' is-active' : '' );
+	const cellClass = ( column, isSorted = false ) =>
+		[
+			column.isNumeric ? 'rsk-table__num' : '',
+			column.className || '',
+			isSorted
+				? 'sorted ' +
+					( 'ascending' === sort.direction ? 'asc' : 'desc' )
+				: '',
+		]
+			.filter( Boolean )
+			.join( ' ' ) || undefined;
 
 	return (
 		<div
@@ -2147,7 +2205,12 @@ export function DataTable( {
 					</>
 				) : null }
 			</p>
-			<table className="rsk-table" aria-busy={ isLoading || undefined }>
+			<table
+				className={
+					'rsk-table' + ( isCompact ? ' rsk-table--compact' : '' )
+				}
+				aria-busy={ isLoading || undefined }
+			>
 				<thead>
 					<tr>
 						{ selectable ? (
@@ -2180,7 +2243,7 @@ export function DataTable( {
 								<th
 									key={ column.key }
 									scope="col"
-									className={ numeric( column ) }
+									className={ cellClass( column, isSorted ) }
 									aria-sort={
 										isSorted ? sort.direction : undefined
 									}
@@ -2201,18 +2264,8 @@ export function DataTable( {
 												className="sorting-indicators"
 												aria-hidden="true"
 											>
-												<span
-													className={ indicator(
-														isSorted,
-														'ascending'
-													) }
-												/>
-												<span
-													className={ indicator(
-														isSorted,
-														'descending'
-													) }
-												/>
+												<span className="sorting-indicator asc" />
+												<span className="sorting-indicator desc" />
 											</span>
 										</button>
 									) : (
@@ -2287,7 +2340,7 @@ export function DataTable( {
 									{ columns.map( ( column, index ) => (
 										<td
 											key={ column.key }
-											className={ numeric( column ) }
+											className={ cellClass( column ) }
 										>
 											{ column.render
 												? column.render( row )
