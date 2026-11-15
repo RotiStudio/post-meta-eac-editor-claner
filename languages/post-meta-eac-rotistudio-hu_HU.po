@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T13:48:30+00:00\n"
+"POT-Creation-Date: 2026-11-15T15:21:15+00:00\n"
 "PO-Revision-Date: 2026-11-14 23:00+0100\n"
 "Language: hu_HU\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -19,14 +19,14 @@ msgstr ""
 msgid "Post Meta EAC"
 msgstr "Post Meta EAC"
 
-#: admin/class-rspmeac-admin.php:167
-#: admin/class-rspmeac-admin.php:249
+#: admin/class-rspmeac-admin.php:172
+#: admin/class-rspmeac-admin.php:254
 #: admin/strings.php:21
 msgid "Settings"
 msgstr "Beállítások"
 
-#: admin/class-rspmeac-admin.php:172
-#: admin/class-rspmeac-admin.php:250
+#: admin/class-rspmeac-admin.php:177
+#: admin/class-rspmeac-admin.php:255
 msgid "Help"
 msgstr "Súgó"
 
@@ -347,18 +347,18 @@ msgstr "Ezen a meta kulcson épp egy másik köteg fut. Várakozás…"
 msgid "Loading…"
 msgstr "Betöltés…"
 
-#: admin/class-rspmeac-admin.php:147
+#: admin/class-rspmeac-admin.php:152
 msgid "The admin screen of Post Meta EAC is missing its built files. Reinstall the plugin."
 msgstr "A Post Meta EAC adminfelületéről hiányoznak a lefordított fájlok. Telepítse újra a bővítményt."
 
 #. translators: %s: version number.
-#: admin/class-rspmeac-admin.php:221
+#: admin/class-rspmeac-admin.php:226
 #, php-format
 msgid "Version %s"
 msgstr "Verzió: %s"
 
 #. translators: %s: version number.
-#: admin/class-rspmeac-admin.php:223
+#: admin/class-rspmeac-admin.php:228
 #, php-format
 msgid "Post Meta Editor and Cleaner %s by RotiStudio"
 msgstr "Post Meta Editor and Cleaner %s, RotiStudio"
@@ -752,8 +752,8 @@ msgstr "A képnek legalább %1$s × %2$s képpont méretűnek kell lennie."
 msgid "The image must be at most %1$s × %2$s pixels."
 msgstr "A kép legfeljebb %1$s × %2$s képpont méretű lehet."
 
-#: admin/class-rspmeac-admin.php:162
-#: admin/class-rspmeac-admin.php:248
+#: admin/class-rspmeac-admin.php:167
+#: admin/class-rspmeac-admin.php:253
 msgid "Post meta table"
 msgstr "Post meta táblázat"
 
@@ -803,3 +803,7 @@ msgstr "Keresés és csere fut a meta kulcs összes értékén és kulcsán (né
 #: admin/strings.php:117
 msgid "Actions"
 msgstr "Műveletek"
+
+#: admin/class-rspmeac-admin.php:147
+msgid "Post Meta EAC needs JavaScript. Turn on JavaScript in your browser and reload the page."
+msgstr "A Post Meta EAC működéséhez JavaScript szükséges. Kapcsolja be a böngészőben a JavaScriptet, és töltse újra az oldalt."

@@ -76,9 +76,18 @@ final class UninstallTest extends TestCase {
 				return true;
 			}
 		);
-		$role = \Mockery::mock();
-		$role->shouldReceive( 'remove_cap' )->with( 'manage_post_meta_cleanup' );
-		Functions\when( 'get_role' )->justReturn( $role );
+		$roles = array();
+		foreach ( array( 'administrator' => true, 'editor' => true, 'subscriber' => false ) as $rspmeac_name => $rspmeac_has ) {
+			$role = \Mockery::mock();
+			$role->shouldReceive( 'has_cap' )->with( 'manage_post_meta_cleanup' )->andReturn( $rspmeac_has );
+			$role->shouldReceive( 'remove_cap' )->with( 'manage_post_meta_cleanup' )->andReturnUsing(
+				function () use ( &$site, $rspmeac_name ) {
+					$this->deleted[] = $site . ':cap:' . $rspmeac_name;
+				}
+			);
+			$roles[ $rspmeac_name ] = $role;
+		}
+		Functions\when( 'wp_roles' )->justReturn( (object) array( 'role_objects' => $roles ) );
 
 		require RSPMEAC_TESTS_PLUGIN_DIR . 'uninstall.php';
 	}
@@ -123,6 +132,8 @@ final class UninstallTest extends TestCase {
 					'1:rspmeac_delete_data_on_uninstall',
 					'1:rspmeac_caps_version',
 					'1:user:wp_rspmeac_backup_notice_dismissed:all',
+					'1:cap:administrator',
+					'1:cap:editor',
 				)
 			),
 			$this->deleted

@@ -164,6 +164,10 @@ final class RSPMEAC_Settings {
 	 * @return void
 	 */
 	public static function add_defaults() {
+		// The uninstall choice of 1.4.0 is carried over first, so the default
+		// below never replaces it (activation, upgrade and saves all come here).
+		self::migrate_keep_data();
+
 		add_option( 'rspmeac_process_speed', self::DEFAULT_PROCESS_SPEED, '', false );
 		add_option( 'rspmeac_items_per_page', self::DEFAULT_ITEMS_PER_PAGE, '', false );
 		add_option( 'rspmeac_keep_data', 1, '', false );

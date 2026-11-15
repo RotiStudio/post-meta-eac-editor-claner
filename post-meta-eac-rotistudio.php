@@ -85,7 +85,6 @@ function rspmeac_ensure_capability() {
 	}
 
 	rspmeac_add_capabilities();
-	RSPMEAC_Settings::migrate_keep_data();
 	rspmeac_add_default_options();
 	update_option( 'rspmeac_caps_version', RSPMEAC_VERSION, true );
 }

@@ -131,9 +131,40 @@ final class SettingsTest extends TestCase {
 	}
 
 	public function test_defaults_are_added_without_autoload() {
+		$this->set_options( array() );
 		Functions\expect( 'add_option' )->times( 3 )->with( \Mockery::type( 'string' ), \Mockery::any(), '', false );
 
 		RSPMEAC_Settings::add_defaults();
+	}
+
+	public function test_defaults_never_replace_the_old_delete_choice() {
+		// Activation of 2.0.0 or a save before the upgrade routine ran: the
+		// old "delete data" choice becomes keep_data 0 before the default 1.
+		$options = array( 'rspmeac_delete_data_on_uninstall' => '1' );
+		Functions\when( 'get_option' )->alias(
+			static function ( $name, $fallback = false ) use ( &$options ) {
+				return array_key_exists( $name, $options ) ? $options[ $name ] : $fallback;
+			}
+		);
+		Functions\when( 'add_option' )->alias(
+			static function ( $name, $value ) use ( &$options ) {
+				if ( ! array_key_exists( $name, $options ) ) {
+					$options[ $name ] = $value;
+				}
+				return true;
+			}
+		);
+		Functions\when( 'delete_option' )->alias(
+			static function ( $name ) use ( &$options ) {
+				unset( $options[ $name ] );
+				return true;
+			}
+		);
+
+		RSPMEAC_Settings::add_defaults();
+
+		$this->assertSame( 0, $options['rspmeac_keep_data'] );
+		$this->assertArrayNotHasKey( 'rspmeac_delete_data_on_uninstall', $options );
 	}
 
 	public function test_update_writes_only_known_keys_with_sanitized_values() {

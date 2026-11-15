@@ -75,10 +75,12 @@ function rspmeac_uninstall_site() {
 	// The per-user dismissal of the backup notice on this site.
 	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'rspmeac_backup_notice_dismissed', '', true );
 
-	// The capability granted on activation.
-	$rspmeac_role = get_role( 'administrator' );
-	if ( $rspmeac_role ) {
-		$rspmeac_role->remove_cap( 'manage_post_meta_cleanup' );
+	// The capability: granted to administrators on activation, and possibly
+	// to other roles by the site owner.
+	foreach ( wp_roles()->role_objects as $rspmeac_role ) {
+		if ( $rspmeac_role->has_cap( 'manage_post_meta_cleanup' ) ) {
+			$rspmeac_role->remove_cap( 'manage_post_meta_cleanup' );
+		}
 	}
 }
 

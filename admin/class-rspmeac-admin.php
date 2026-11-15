@@ -131,7 +131,7 @@ final class RSPMEAC_Admin {
 	}
 
 	/**
-	 * Render the app root, and the PHP table on the Post meta table tab.
+	 * Render the app root, with a message when JavaScript or the built files are missing.
 	 *
 	 * @return void
 	 */
@@ -140,6 +140,11 @@ final class RSPMEAC_Admin {
 			'rspmeac-root',
 			__( 'Post Meta EAC', 'post-meta-eac-rotistudio' ),
 			__( 'Loading…', 'post-meta-eac-rotistudio' )
+		);
+
+		printf(
+			'<noscript><div class="notice notice-error"><p>%s</p></div></noscript>',
+			esc_html__( 'Post Meta EAC needs JavaScript. Turn on JavaScript in your browser and reload the page.', 'post-meta-eac-rotistudio' )
 		);
 
 		if ( ! file_exists( RSPMEAC_PATH . 'build/index.asset.php' ) ) {
