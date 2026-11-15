@@ -87,3 +87,37 @@
 	padding: 0 24px;
 	font-size: 15px;
 }
+
+/* Disabled destructive primary button (for example until a confirmation
+   toggle is on): faded text like the disabled primary button. */
+.rsk-app .components-button.is-destructive.is-primary:disabled,
+.rsk-app .components-button.is-destructive.is-primary[aria-disabled="true"],
+.rsk-portal .components-button.is-destructive.is-primary:disabled,
+.rsk-portal .components-button.is-destructive.is-primary[aria-disabled="true"] {
+	color: rgba(255, 255, 255, 0.4);
+}
+
+/* Busy primary buttons keep their moving stripes on hover too (the hover
+   background would replace them): green for Saving..., red for the
+   destructive one (Deleting...). */
+.rsk-app .components-button.is-primary.is-busy:hover,
+.rsk-portal .components-button.is-primary.is-busy:hover {
+	/* stylelint-disable-next-line @stylistic/max-line-length */
+	background-image: linear-gradient(-45deg, var(--wp-components-color-accent) 33%, var(--wp-components-color-accent-darker-20) 33%, var(--wp-components-color-accent-darker-20) 70%, var(--wp-components-color-accent) 70%);
+	background-size: 100px 100%;
+}
+
+.rsk-app .components-button.is-destructive.is-primary.is-busy,
+.rsk-app .components-button.is-destructive.is-primary.is-busy:hover,
+.rsk-portal .components-button.is-destructive.is-primary.is-busy,
+.rsk-portal .components-button.is-destructive.is-primary.is-busy:hover {
+	/* stylelint-disable-next-line @stylistic/max-line-length */
+	background-image: linear-gradient(-45deg, var(--rsk-error) 33%, var(--rsk-error-hover) 33%, var(--rsk-error-hover) 70%, var(--rsk-error) 70%);
+	background-size: 100px 100%;
+}
+
+/* A busy button (isBusy: saving, deleting ...) shows the progress cursor. */
+.rsk-app .components-button.is-busy,
+.rsk-portal .components-button.is-busy {
+	cursor: progress;
+}

@@ -50,6 +50,22 @@ Over time, WordPress sites accumulate post meta data from plugins, themes, and p
 * Identify and remove unused or duplicate meta keys.
 * Reduce `wp_postmeta` table size for faster backups and queries.
 
+### WP-CLI
+
+The same operations are available from the command line with [WP-CLI](https://wp-cli.org/), using the same engine and locks as the admin screen:
+
+* `wp postmeta-eac status` - state of the post meta index.
+* `wp postmeta-eac read` - read the index (needed once before `list`).
+* `wp postmeta-eac reset` - clear the index (no post meta is deleted).
+* `wp postmeta-eac list` - meta keys with counts, sizes and sources; search, filters, sorting and the usual `--format` options.
+* `wp postmeta-eac delete <meta-key>... [--value-only]` - delete meta keys, or only their values.
+* `wp postmeta-eac overwrite <meta-key> --value=<value>` - overwrite the values of a meta key.
+* `wp postmeta-eac replace <meta-key> --search=<text> --replace=<text> [--keys]` - search and replace in values (serialized data included).
+* `wp postmeta-eac refresh <meta-key>...` - update meta keys in the index.
+* `wp postmeta-eac settings list`, `settings get <name>`, `settings set <name> <value>` - show and change the plugin settings (process_speed, items_per_page, fluid_width, keep_data).
+
+The destructive commands ask for confirmation (skip it with `--yes`), take `--dry-run` to see what would change without writing anything, and `--batch-size` (1 to 5000 posts). Run `wp help postmeta-eac <command>` for every option.
+
 ### Important
 
 Before making any changes, create a backup, as modifications and deletions can only be restored from a backup.
@@ -115,13 +131,13 @@ All post types are processed, including revisions. Trashed and auto-draft posts,
 
 ### Who can use the plugin?
 
-By default, users with the `manage_post_meta_cleanup` capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the `rspmeac_capability` filter.
+By default, users with the `manage_post_meta_cleanup` capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the `rspmeac_capability` filter. The WP-CLI commands are meant for people with shell access to the server and do not check a WordPress user or capability.
 
 ## Changelog
 
 ### 2.0.0
 
-* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.1). The old separate Settings and Help pages are removed.
+* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.2). The old separate Settings and Help pages are removed.
 * New: every destructive action is confirmed in a dialog with a dry-run preview: how many rows would change or be skipped, with before and after examples, and an optional check of all rows.
 * New: a running operation can be stopped after the current batch; the meta key is free again at once.
 * New: the table loads page by page without reloading the screen; sorting, column filters, searching and paging keep working for thousands of meta keys, and the meta key search field suggests keys while you type.
@@ -134,6 +150,7 @@ By default, users with the `manage_post_meta_cleanup` capability (administrators
 * Improvement: long batches renew their lock, operation checkpoints are always read fresh, and two operations finishing at the same time can no longer lose an update of the cached index.
 * Fix: unusable values (for example invalid UTF-8) are rejected instead of blanking the stored data.
 * Fix: a settings value sent as an array no longer sets the batch size to 1.
+* New: WP-CLI commands (`wp postmeta-eac`): status, read, reset, list, delete, overwrite, replace, refresh and settings, with confirmation, `--dry-run` and a progress bar.
 * Developer: public API `RSPMEAC_API` (version 1), the `rspmeac_loaded`, `rspmeac_overview_rebuilt` and `rspmeac_operation_batch_completed` actions, and the `rspmeac_meta_sources` and `rspmeac_admin_menu_items` filters.
 
 ### 1.4.0

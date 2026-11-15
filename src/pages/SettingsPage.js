@@ -112,6 +112,11 @@ export default function SettingsPage() {
 	};
 
 	const clearIndex = () => {
+		// The busy button stays enabled (RS Sitekit shows the red stripes only
+		// then), so a second click is ignored here.
+		if ( isClearing ) {
+			return;
+		}
 		setIsClearing( true );
 		setError( '' );
 		request( '/overview', { method: 'DELETE' } )
@@ -266,11 +271,12 @@ export default function SettingsPage() {
 							variant="primary"
 							isDestructive
 							isBusy={ isClearing }
-							disabled={ isClearing }
 							onClick={ clearIndex }
 							__next40pxDefaultSize
 						>
-							{ t( 'buttonClearIndex' ) }
+							{ isClearing
+								? t( 'buttonClearingIndex' )
+								: t( 'buttonClearIndex' ) }
 						</Button>
 					</ButtonRow>
 				</Modal>

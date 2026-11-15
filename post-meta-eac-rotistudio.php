@@ -154,3 +154,11 @@ if ( is_admin() ) {
 	require_once RSPMEAC_PATH . 'admin/class-rspmeac-admin.php';
 	RSPMEAC_Admin::init();
 }
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	rspmeac_load_services();
+	require_once RSPMEAC_PATH . 'includes/cli/class-rspmeac-cli-command.php';
+	require_once RSPMEAC_PATH . 'includes/cli/class-rspmeac-cli-settings-command.php';
+	WP_CLI::add_command( 'postmeta-eac', 'RSPMEAC_CLI_Command' );
+	WP_CLI::add_command( 'postmeta-eac settings', 'RSPMEAC_CLI_Settings_Command' );
+}

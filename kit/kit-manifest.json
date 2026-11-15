@@ -5,16 +5,16 @@
 	"text_domain": "post-meta-eac-rotistudio",
 	"dir": "kit",
 	"source": "rs-sitekit",
-	"kit_version": "0.3.1",
-	"synced_at": "2026-11-15T17:20:51Z",
+	"kit_version": "0.3.2",
+	"synced_at": "2026-11-15T19:26:38Z",
 	"files": {
 		"css/index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce",
 		"css/rsk-badges.css": "2db39b317c425eb47fedb5d78bd5b4ab367cfa8e17d7acc93c77ddeced8eef29",
 		"css/rsk-badges.min.css": "9480465b8dfb88adfc49d9243294f5a0be77fffdcc4c7b41453687302d3d85f2",
 		"css/rsk-base.css": "f14acad930c5c4ed5ddf19e68108af6e7302c23ee4ed0df9688a6643ff598921",
 		"css/rsk-base.min.css": "c3a1f901a9b64deeacd5aa94038f0b4d8aa3755a8762a18ec2c51066a558a7b4",
-		"css/rsk-buttons.css": "316b547a280e4864556c5e2ba24f761d8aea6fcc3de6e9b7fcd08da2aacd2cea",
-		"css/rsk-buttons.min.css": "4b43403637f9b87ae4cd6d6f1604e65598e5d1c43bc9756467f625f0ff20b134",
+		"css/rsk-buttons.css": "bf542ec93d55aced7454da160df7004bfdabd13e8544baf97f78c043fcbc9dcb",
+		"css/rsk-buttons.min.css": "fd1508a857a846b4667a5360cf64d9a522c36d309fd4a5bb2894d22e7f5516b1",
 		"css/rsk-forms.css": "ae597a955c20893a0b0fb15c50933beb0263620370f8d31aaff992fa839b9253",
 		"css/rsk-forms.min.css": "6fb381154386084ce7f4ac182cc053303065bf69bca9fa2591af292f4cea5159",
 		"css/rsk-layout.css": "7879a2f806505cbfcff8c36c087837336cdc8716001cebdc9bb47a502e8c2c88",
@@ -34,7 +34,7 @@
 		"index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce",
 		"js/components.js": "14b687da4a7f263d1527e199fcfabc27ac86515c51d870d50e48fb32ca106483",
 		"js/index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce",
-		"php/class-rspmeac-kit.php": "198600884d83e40a01805395ea98e514feb320722becc7c67a26263ee03fb162",
+		"php/class-rspmeac-kit.php": "ed9756e58c562f0e102fde11a6ec98cc31bc3fac4a07fe94f14d1c0f4d4b76d7",
 		"php/index.php": "4db5b210577cc30382908c0c295e811a76643561e293f28f8d8a8599ffb374ce"
 	}
 }

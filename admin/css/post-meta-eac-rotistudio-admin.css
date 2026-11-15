@@ -87,3 +87,63 @@
 	display: grid;
 	gap: 16px;
 }
+
+/* WP-CLI guide on the Help tab. */
+/* The footer is a grid item of the card: without
+   min-width 0 the long example lines would widen the card on phones. */
+.rsk-faq-layout__footer {
+	min-width: 0;
+}
+
+.rspmeac-cli {
+	margin-bottom: 16px;
+	padding-top: 16px;
+}
+
+.rspmeac-cli__title {
+	margin: 0 0 8px;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rspmeac-cli__subtitle {
+	margin: 16px 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.rspmeac-cli__commands {
+	display: grid;
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.rspmeac-cli__commands dt code {
+	overflow-wrap: anywhere;
+}
+
+.rspmeac-cli__flag,
+.rspmeac-cli__word {
+	white-space: nowrap;
+}
+
+.rspmeac-cli__commands dd {
+	margin: 4px 0 0;
+	color: var(--rsk-gray-800);
+}
+
+.rspmeac-cli__code {
+	margin: 0;
+	padding: 12px 16px;
+	overflow-x: auto;
+	border: 1px solid var(--rsk-gray-500);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-gray-100);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.rspmeac-cli__code code {
+	padding: 0;
+	background: none;
+}

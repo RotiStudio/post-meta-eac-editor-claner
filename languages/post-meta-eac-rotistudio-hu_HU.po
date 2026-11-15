@@ -30,27 +30,27 @@ msgstr "Beállítások"
 msgid "Help"
 msgstr "Súgó"
 
-#: admin/strings.php:213
+#: admin/strings.php:233
 msgid "Done!"
 msgstr "Kész!"
 
-#: admin/strings.php:217
+#: admin/strings.php:237
 msgid "Connection problem, retrying…"
 msgstr "Kapcsolati hiba, újrapróbálás…"
 
-#: admin/strings.php:170
+#: admin/strings.php:190
 msgid "Are you sure you want to delete this meta key and all its values for all posts? Trashed and auto-draft posts are not affected."
 msgstr "A meta kulcs és minden értéke törlődik minden bejegyzésből. A kukában lévő és automatikus piszkozat bejegyzések nem érintettek. Folytatás?"
 
-#: admin/strings.php:171
+#: admin/strings.php:191
 msgid "Are you sure you want to clear the values of this meta key for all posts? The key itself will remain. Trashed and auto-draft posts are not affected."
 msgstr "A meta kulcs értékei törlődnek minden bejegyzésből, de maga a kulcs megmarad. A kukában lévő és automatikus piszkozat bejegyzések nem érintettek. Folytatás?"
 
-#: admin/strings.php:172
+#: admin/strings.php:192
 msgid "Are you sure you want to overwrite and replace the full post meta field content? Trashed and auto-draft posts are not affected."
 msgstr "A post meta mező teljes tartalma felülíródik az új értékkel. A kukában lévő és automatikus piszkozat bejegyzések nem érintettek. Folytatás?"
 
-#: admin/strings.php:105
+#: admin/strings.php:125
 msgid "Apply"
 msgstr "Alkalmazás"
 
@@ -58,35 +58,35 @@ msgstr "Alkalmazás"
 msgid "Cancel"
 msgstr "Mégse"
 
-#: admin/strings.php:120
+#: admin/strings.php:140
 msgid "No value"
 msgstr "Érték nélküli"
 
-#: admin/strings.php:108
+#: admin/strings.php:128
 msgid "What do you want to search in?"
 msgstr "Mely mezőkben keres?"
 
-#: admin/strings.php:116
+#: admin/strings.php:136
 msgid "Search term"
 msgstr "Keresőszó"
 
 #. translators: %s: column name.
-#: admin/strings.php:129
+#: admin/strings.php:149
 #, php-format
 msgid "Filter %s"
 msgstr "%s szűrése"
 
-#: admin/strings.php:107
-#: admin/strings.php:117
+#: admin/strings.php:127
+#: admin/strings.php:137
 msgid "Search"
 msgstr "Keresés"
 
-#: admin/strings.php:109
-#: admin/strings.php:119
+#: admin/strings.php:129
+#: admin/strings.php:139
 msgid "All"
 msgstr "Összes"
 
-#: admin/strings.php:125
+#: admin/strings.php:145
 msgid "Size"
 msgstr "Méret"
 
@@ -97,7 +97,7 @@ msgstr "Post Meta Editor and Cleaner by RotiStudio"
 
 #. translators: %s: number of meta keys (one).
 #. translators: %s: number of items.
-#: admin/strings.php:148
+#: admin/strings.php:168
 #: includes/rest/class-rspmeac-rest-controller.php:565
 #, php-format
 msgid "%s item"
@@ -106,53 +106,53 @@ msgstr[0] "%s elem"
 msgstr[1] "%s elem"
 
 #: includes/class-rspmeac-api.php:189
-#: includes/class-rspmeac-operation.php:225
-#: includes/class-rspmeac-operation.php:229
-#: includes/class-rspmeac-operation.php:233
-#: includes/class-rspmeac-operation.php:237
-#: includes/class-rspmeac-operation.php:241
-#: includes/class-rspmeac-operation.php:303
-#: includes/class-rspmeac-operation.php:943
+#: includes/class-rspmeac-operation.php:231
+#: includes/class-rspmeac-operation.php:235
+#: includes/class-rspmeac-operation.php:239
+#: includes/class-rspmeac-operation.php:243
+#: includes/class-rspmeac-operation.php:247
+#: includes/class-rspmeac-operation.php:309
+#: includes/class-rspmeac-operation.php:949
 #: includes/rest/class-rspmeac-rest-controller.php:641
 msgid "Invalid parameters"
 msgstr "Érvénytelen paraméterek"
 
-#: includes/class-rspmeac-operation.php:298
-#: includes/class-rspmeac-operation.php:968
+#: includes/class-rspmeac-operation.php:304
+#: includes/class-rspmeac-operation.php:974
 msgid "Another operation is already running on this meta key. Please wait until it finishes, then refresh the page."
 msgstr "Ezen a meta kulcson már fut egy másik művelet. A befejeződése után az oldal frissítése szükséges."
 
 #. translators: %s: comma-separated list of post IDs.
-#: admin/strings.php:221
+#: admin/strings.php:241
 #, php-format
 msgid "Some items could not be updated (post IDs: %s). The operation has been stopped, no further batches will run."
 msgstr "Néhány elem frissítése nem sikerült (bejegyzés ID-k: %s). A művelet leállt, további kötegek nem futnak."
 
-#: admin/strings.php:86
+#: admin/strings.php:106
 msgid "Always make a backup before modifying or deleting data!"
 msgstr "Módosítás vagy törlés előtt mindig szükséges biztonsági mentés készítése!"
 
-#: admin/strings.php:100
-#: admin/strings.php:101
+#: admin/strings.php:120
+#: admin/strings.php:121
 msgid "Bulk actions"
 msgstr "Csoportos műveletek"
 
-#: admin/strings.php:103
-#: admin/strings.php:157
+#: admin/strings.php:123
+#: admin/strings.php:177
 msgid "Delete (key + value)"
 msgstr "Törlés (kulcs + érték)"
 
-#: admin/strings.php:104
-#: admin/strings.php:158
+#: admin/strings.php:124
+#: admin/strings.php:178
 msgid "Delete (value only)"
 msgstr "Törlés (csak érték)"
 
-#: admin/strings.php:102
-#: admin/strings.php:159
+#: admin/strings.php:122
+#: admin/strings.php:179
 msgid "Refresh data"
 msgstr "Adatok frissítése"
 
-#: admin/strings.php:94
+#: admin/strings.php:114
 msgid "Refresh all data"
 msgstr "Összes adat frissítése"
 
@@ -160,126 +160,126 @@ msgstr "Összes adat frissítése"
 msgid "Post meta data is not loaded yet."
 msgstr "A post meta adatok még nincsenek betöltve."
 
-#: admin/strings.php:93
+#: admin/strings.php:113
 msgid "Read data"
 msgstr "Adatok kiolvasása"
 
-#: admin/strings.php:95
+#: admin/strings.php:115
 msgid "Reading data… Please wait, this may take several minutes on large sites."
 msgstr "Adatok kiolvasása… Kérjük, várjon, nagy webhelyeken ez akár több percig is eltarthat."
 
-#: admin/strings.php:115
-#: admin/strings.php:122
+#: admin/strings.php:135
+#: admin/strings.php:142
 msgid "Source"
 msgstr "Forrás"
 
-#: admin/strings.php:124
+#: admin/strings.php:144
 msgid "Count"
 msgstr "Darabszám"
 
-#: admin/strings.php:112
-#: admin/strings.php:127
+#: admin/strings.php:132
+#: admin/strings.php:147
 msgid "Field content"
 msgstr "Mező tartalma"
 
-#: admin/strings.php:75
-#: admin/strings.php:155
+#: admin/strings.php:76
+#: admin/strings.php:175
 msgid "Overwrite"
 msgstr "Felülírás"
 
-#: admin/strings.php:77
+#: admin/strings.php:78
 msgid "Search and replace (only value)"
 msgstr "Keresés és csere (csak érték)"
 
-#: admin/strings.php:79
+#: admin/strings.php:80
 msgid "Search and replace (name and value)"
 msgstr "Keresés és csere (név és érték)"
 
-#: admin/strings.php:57
+#: admin/strings.php:58
 msgid "Do I need to create a backup before using this plugin?"
 msgstr "Biztonsági mentés szükséges a bővítmény használata előtt?"
 
-#: admin/strings.php:58
+#: admin/strings.php:59
 msgid "Yes - always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup."
 msgstr "Igen - törlés előtt mindig szükséges teljes adatbázis-mentés készítése. A törlés végleges, visszavonás csak mentésből lehetséges."
 
-#: admin/strings.php:59
+#: admin/strings.php:60
 msgid "You can create a backup using a backup plugin (e.g. UpdraftPlus, All-in-One WP Migration) or directly from phpMyAdmin by exporting your database."
 msgstr "A biztonsági mentés készíthető backup bővítménnyel (pl. UpdraftPlus, All-in-One WP Migration) vagy közvetlenül phpMyAdmin-ben az adatbázis exportálásával."
 
-#: admin/strings.php:60
+#: admin/strings.php:61
 msgid "Can a deletion be undone?"
 msgstr "A törlés visszavonható?"
 
-#: admin/strings.php:61
+#: admin/strings.php:62
 msgid "No. Deletions are irreversible and can only be restored from a database backup."
 msgstr "Nem. A törlés visszavonhatatlan, helyreállítás csak adatbázis-mentésből lehetséges."
 
-#: admin/strings.php:62
+#: admin/strings.php:63
 msgid "The operation is very slow or seems to be stuck - what should I do?"
 msgstr "A művelet lassú vagy megakadt - mi a teendő?"
 
-#: admin/strings.php:65
+#: admin/strings.php:66
 msgid "What is the difference between \"Delete (key + value)\" and \"Delete (value only)\"?"
 msgstr "Mi a különbség a „Törlés (kulcs + érték)” és a „Törlés (csak érték)” között?"
 
-#: admin/strings.php:66
+#: admin/strings.php:67
 msgid "Delete (key + value):"
 msgstr "Törlés (kulcs + érték):"
 
-#: admin/strings.php:67
+#: admin/strings.php:68
 msgid "Permanently removes the meta key and all its values from every post. The key will no longer appear in the table."
 msgstr "A meta kulcs és minden értéke véglegesen törlődik minden bejegyzésből. A kulcs többé nem jelenik meg a táblázatban."
 
-#: admin/strings.php:68
+#: admin/strings.php:69
 msgid "Delete (value only):"
 msgstr "Törlés (csak érték):"
 
-#: admin/strings.php:69
+#: admin/strings.php:70
 msgid "Clears the stored value but keeps the meta key in the database. Each existing meta row is cleared individually, so posts storing multiple values under the same key keep their row count. The key remains visible in the table with a count of 0."
 msgstr "A tárolt érték törlődik, a meta kulcs megmarad. Minden meglévő meta sor külön ürítésre kerül, így az ugyanahhoz a kulcshoz több értéket tároló bejegyzéseknél a sorok száma megmarad. A kulcs a táblázatban 0 darabszámmal továbbra is látható."
 
-#: admin/strings.php:82
+#: admin/strings.php:83
 msgid "Who can use the plugin?"
 msgstr "Ki használhatja a bővítményt?"
 
-#: admin/strings.php:83
+#: admin/strings.php:84
 msgid "By default, users with the manage_post_meta_cleanup capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the rspmeac_capability filter."
 msgstr "Alapértelmezés szerint a manage_post_meta_cleanup jogosultsággal rendelkező felhasználók (a bővítmény aktiválásakor az adminisztrátorok megkapják). Mivel a bővítmény minden bejegyzéstípus meta adatához hozzáfér és szerkesztheti azokat, egyedi szerepkörök esetén szigorítható a rspmeac_capability filterrel."
 
-#: admin/strings.php:70
+#: admin/strings.php:71
 msgid "What does the \"Count\" column show?"
 msgstr "Mit mutat a „Darabszám” oszlop?"
 
-#: admin/strings.php:71
+#: admin/strings.php:72
 msgid "The Count column shows the number of posts that have a non-empty value stored for the given meta key. Posts that have the key but an empty value are not counted."
 msgstr "A Darabszám oszlop a nem üres értékkel rendelkező bejegyzések számát mutatja az adott meta kulcshoz. Az üres értékű bejegyzések nem számítanak bele."
 
-#: admin/strings.php:72
+#: admin/strings.php:73
 msgid "Which posts are affected by the operations?"
 msgstr "Mely bejegyzéseket érintik a műveletek?"
 
-#: admin/strings.php:73
+#: admin/strings.php:74
 msgid "All post types are processed, including revisions. Trashed and auto-draft posts, and orphaned meta rows without an existing post, are excluded from both the table and the operations."
 msgstr "Minden bejegyzéstípus feldolgozásra kerül, a revíziókkal együtt. A kukában lévő és automatikus piszkozat bejegyzések, valamint a létező bejegyzés nélküli árva meta sorok sem a táblázatban, sem a műveletekben nem szerepelnek."
 
-#: admin/strings.php:74
+#: admin/strings.php:75
 msgid "What are the Edit actions (Overwrite, Search and replace)?"
 msgstr "Mik a szerkesztési műveletek (Felülírás, Keresés és csere)?"
 
-#: admin/strings.php:76
+#: admin/strings.php:77
 msgid "Replaces the full post meta field content for all posts with the new value you enter. Use this when you want to set the same value everywhere."
 msgstr "A post meta mező teljes tartalma lecserélődik az új értékre minden bejegyzésben. Ugyanazon érték beállításához mindenhol használható."
 
-#: admin/strings.php:78
+#: admin/strings.php:79
 msgid "Finds and replaces text only in the stored values. Array keys (names) in serialized data remain unchanged. Works on both plain text and serialized arrays."
 msgstr "Keresés és csere csak a tárolt értékekben. A szerializált adatok kulcsai változatlanok maradnak. Egyszerű szövegen és szerializált tömbökön egyaránt működik."
 
-#: admin/strings.php:80
+#: admin/strings.php:81
 msgid "Finds and replaces text in both values and array keys within serialized data. Use this when you need to rename keys (e.g. pa_color to pa_color2) in addition to values."
 msgstr "Keresés és csere az értékekben és a kulcsokban egyaránt. Kulcsok átnevezéséhez (pl. pa_color → pa_color2) és értékek cseréjéhez."
 
-#: admin/strings.php:81
+#: admin/strings.php:82
 msgid "For safety, some rows are skipped and left untouched: values containing PHP objects, serialized data that cannot be read, and rows where a key rename would overwrite another existing key. The status message shows how many rows were skipped."
 msgstr "Biztonsági okokból egyes sorok kihagyásra kerülnek és érintetlenül maradnak: a PHP objektumot tartalmazó értékek, az olvashatatlan szerializált adatok, valamint azok a sorok, ahol a kulcs átnevezése egy másik létező kulcsot írna felül. Az állapotüzenet mutatja a kihagyott sorok számát."
 
@@ -323,27 +323,27 @@ msgstr ""
 msgid "https://rotistudio.com"
 msgstr ""
 
-#: admin/strings.php:114
+#: admin/strings.php:134
 msgid "Start typing and pick a key from the list; leave empty to search all keys."
 msgstr "Gépeléskor megjelenik a kulcsok listája, ebből lehet választani; üresen hagyva minden kulcsban keres."
 
-#: admin/strings.php:219
+#: admin/strings.php:239
 msgid "Another batch is still running on this meta key. Please wait a few minutes, refresh the page and try again."
 msgstr "Ezen a meta kulcson még fut egy másik köteg. Néhány perc várakozás után érdemes újratölteni az oldalt, és újra próbálkozni."
 
-#: admin/strings.php:96
+#: admin/strings.php:116
 #: includes/class-rspmeac-api.php:65
 msgid "Reading the data is already running, or a previous reading was interrupted. Reload the page in a few minutes, or try again in 15 minutes."
 msgstr "Az adatok kiolvasása már folyamatban van, vagy egy korábbi kiolvasás megszakadt. Néhány perc múlva érdemes újratölteni az oldalt, vagy 15 perc múlva újra próbálkozni."
 
-#: admin/strings.php:218
-#: includes/class-rspmeac-operation.php:716
-#: includes/class-rspmeac-operation.php:952
+#: admin/strings.php:238
+#: includes/class-rspmeac-operation.php:722
+#: includes/class-rspmeac-operation.php:958
 msgid "This meta key is busy with another batch. Waiting…"
 msgstr "Ezen a meta kulcson épp egy másik köteg fut. Várakozás…"
 
 #: admin/class-rspmeac-admin.php:144
-#: admin/strings.php:139
+#: admin/strings.php:159
 msgid "Loading…"
 msgstr "Betöltés…"
 
@@ -419,299 +419,299 @@ msgstr "Mentés…"
 msgid "Settings saved."
 msgstr "Beállítások elmentve."
 
-#: admin/strings.php:49
+#: admin/strings.php:50
 msgid "Clear the post meta table index?"
 msgstr "Törli a post meta táblázat indexét?"
 
-#: admin/strings.php:54
+#: admin/strings.php:55
 msgid "Frequently asked questions"
 msgstr "Gyakori kérdések"
 
-#: admin/strings.php:63
+#: admin/strings.php:64
 msgid "The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size on the Settings tab."
 msgstr "A bővítmény kötegekben dolgozza fel a bejegyzéseket. Ha a művelet lassú vagy elakadni látszik, csökkentse a kötegméretet a Beállítások fülön."
 
-#: admin/strings.php:64
+#: admin/strings.php:65
 msgid "Lower the \"Process speed\" value (e.g. from 50 to 10–20). This reduces the number of posts processed per request, which lowers the load on your server."
 msgstr "Csökkentse a „Feldolgozási sebesség” értékét (például 50-ről 10–20-ra). Így kérésenként kevesebb bejegyzés kerül feldolgozásra, ami csökkenti a szerver terhelését."
 
-#: admin/strings.php:85
+#: admin/strings.php:105
 msgid "Post meta"
 msgstr "Post meta"
 
-#: admin/strings.php:87
+#: admin/strings.php:107
 msgid "Close the backup reminder"
 msgstr "A biztonsági mentés emlékeztető bezárása"
 
-#: admin/strings.php:88
+#: admin/strings.php:108
 msgid "Make a backup first"
 msgstr "Előbb készítsen biztonsági mentést"
 
-#: admin/strings.php:89
+#: admin/strings.php:109
 msgid "Changes made with this plugin cannot be undone. Before every delete, overwrite or search and replace, make a full database backup, so you can restore the data if something goes wrong."
 msgstr "A bővítménnyel végzett módosítások nem vonhatók vissza. Minden törlés, felülírás vagy keresés és csere előtt készítsen teljes adatbázis-mentést, hogy hiba esetén vissza tudja állítani az adatokat."
 
-#: admin/strings.php:90
+#: admin/strings.php:110
 msgid "I will make a backup"
 msgstr "Készítek biztonsági mentést"
 
-#: admin/strings.php:91
+#: admin/strings.php:111
 msgid "Close"
 msgstr "Bezárás"
 
-#: admin/strings.php:92
+#: admin/strings.php:112
 msgid "Post meta data is not loaded yet. On large sites (for example WooCommerce catalogs with many products) reading the index can take several minutes; the table and tools appear after the scan finishes."
 msgstr "A post meta adatok még nincsenek betöltve. Nagy oldalakon (például sok termékes WooCommerce katalógusoknál) az index kiolvasása több percig is tarthat; a táblázat és az eszközök a kiolvasás után jelennek meg."
 
-#: admin/strings.php:97
+#: admin/strings.php:117
 msgid "Wait until the running operation finishes."
 msgstr "Várja meg, amíg a futó művelet befejeződik."
 
-#: admin/strings.php:106
+#: admin/strings.php:126
 msgid "Choose a bulk action first."
 msgstr "Előbb válasszon csoportos műveletet."
 
-#: admin/strings.php:118
+#: admin/strings.php:138
 msgid "Reset search"
 msgstr "Keresés visszaállítása"
 
 #. translators: %s: column name.
-#: admin/strings.php:131
+#: admin/strings.php:151
 #, php-format
 msgid "Filter %s (active)"
 msgstr "%s szűrése (aktív)"
 
-#: admin/strings.php:132
+#: admin/strings.php:152
 msgid "Meta key contains"
 msgstr "A meta kulcs tartalmazza"
 
-#: admin/strings.php:133
+#: admin/strings.php:153
 msgid "Post type contains"
 msgstr "A bejegyzéstípus tartalmazza"
 
-#: admin/strings.php:134
+#: admin/strings.php:154
 msgid "Type at least 2 characters."
 msgstr "Írjon be legalább 2 karaktert."
 
-#: admin/strings.php:135
+#: admin/strings.php:155
 msgid "Select all meta keys on this page"
 msgstr "Az oldal összes meta kulcsának kijelölése"
 
 #. translators: %s: meta key.
-#: admin/strings.php:137
+#: admin/strings.php:157
 #, php-format
 msgid "Select %s"
 msgstr "%s kijelölése"
 
-#: admin/strings.php:138
+#: admin/strings.php:158
 msgid "No meta key matches the search and filters. Change or reset them."
 msgstr "Egyetlen meta kulcs sem felel meg a keresésnek és a szűrőknek. Módosítsa vagy törölje őket."
 
-#: admin/strings.php:140
+#: admin/strings.php:160
 msgid "Pages of the post meta table"
 msgstr "A post meta táblázat oldalai"
 
-#: admin/strings.php:141
+#: admin/strings.php:161
 msgid "Previous"
 msgstr "Előző"
 
-#: admin/strings.php:142
+#: admin/strings.php:162
 msgid "Next"
 msgstr "Következő"
 
 #. translators: %s: page number.
-#: admin/strings.php:144
+#: admin/strings.php:164
 #, php-format
 msgid "Page %s"
 msgstr "%s. oldal"
 
-#: admin/strings.php:145
+#: admin/strings.php:165
 msgid "Go to page"
 msgstr "Ugrás oldalra"
 
-#: admin/strings.php:146
+#: admin/strings.php:166
 msgid "Go"
 msgstr "Ugrás"
 
 #. translators: %s: number of meta keys (more than one, or none).
-#: admin/strings.php:150
+#: admin/strings.php:170
 #, php-format
 msgid "%s items"
 msgstr "%s elem"
 
 #. translators: %s: number of selected meta keys.
-#: admin/strings.php:152
+#: admin/strings.php:172
 #, php-format
 msgid "Selected: %s"
 msgstr "Kijelölve: %s"
 
-#: admin/strings.php:156
+#: admin/strings.php:176
 msgid "Search and replace"
 msgstr "Keresés és csere"
 
 #. translators: %s: meta key.
-#: admin/strings.php:161
+#: admin/strings.php:181
 #, php-format
 msgid "New value of %s"
 msgstr "%s új értéke"
 
-#: admin/strings.php:162
+#: admin/strings.php:182
 msgid "Search for"
 msgstr "Keresett szöveg"
 
-#: admin/strings.php:163
+#: admin/strings.php:183
 msgid "Replace with"
 msgstr "Csere erre"
 
-#: admin/strings.php:164
+#: admin/strings.php:184
 msgid "Also replace in names (array keys)"
 msgstr "Csere a nevekben (tömbkulcsokban) is"
 
-#: admin/strings.php:165
+#: admin/strings.php:185
 msgid "Renames array keys in serialized data too, for example pa_color to pa_color2."
 msgstr "A szerializált adatok tömbkulcsait is átnevezi, például pa_color helyett pa_color2."
 
-#: admin/strings.php:166
+#: admin/strings.php:186
 msgid "Enter the text to search for."
 msgstr "Adja meg a keresett szöveget."
 
-#: admin/strings.php:167
+#: admin/strings.php:187
 msgid "Continue"
 msgstr "Folytatás"
 
 #. translators: %s: number of selected meta keys.
-#: admin/strings.php:176
+#: admin/strings.php:196
 #, php-format
 msgid "Are you sure you want to perform this action on %s selected meta keys?"
 msgstr "Biztosan végrehajtja ezt a műveletet a kijelölt %s meta kulcson?"
 
 #. translators: %s: meta key.
-#: admin/strings.php:178
+#: admin/strings.php:198
 #, php-format
 msgid "Meta key: %s"
 msgstr "Meta kulcs: %s"
 
-#: admin/strings.php:179
+#: admin/strings.php:199
 msgid "Bulk action"
 msgstr "Csoportos művelet"
 
-#: admin/strings.php:180
+#: admin/strings.php:200
 msgid "Checking what would change…"
 msgstr "Annak ellenőrzése, mi változna…"
 
 #. translators: %s: number of posts.
-#: admin/strings.php:182
+#: admin/strings.php:202
 #, php-format
 msgid "Posts with this meta key: %s"
 msgstr "Bejegyzések ezzel a meta kulccsal: %s"
 
 #. translators: 1: number of rows that would change, 2: number of posts checked so far.
-#: admin/strings.php:184
+#: admin/strings.php:204
 #, php-format
 msgid "In the first %2$s posts: %1$s rows would change."
 msgstr "Az első %2$s bejegyzésben %1$s sor változna."
 
 #. translators: %s: number of rows.
-#: admin/strings.php:186
+#: admin/strings.php:206
 #, php-format
 msgid "Rows that would change: %s"
 msgstr "Változó sorok: %s"
 
 #. translators: %s: number of rows.
-#: admin/strings.php:188
+#: admin/strings.php:208
 #, php-format
 msgid "Rows that would be left untouched (objects, unreadable data, key conflicts): %s"
 msgstr "Érintetlenül maradó sorok (objektumok, olvashatatlan adatok, kulcsütközések): %s"
 
-#: admin/strings.php:189
+#: admin/strings.php:209
 msgid "Examples (before and after)"
 msgstr "Példák (előtte és utána)"
 
 #. translators: %s: post ID.
-#: admin/strings.php:191
+#: admin/strings.php:211
 #, php-format
 msgid "Post %s"
 msgstr "%s. bejegyzés"
 
-#: admin/strings.php:192
+#: admin/strings.php:212
 msgid "(deleted)"
 msgstr "(törölve)"
 
-#: admin/strings.php:193
+#: admin/strings.php:213
 msgid "(empty)"
 msgstr "(üres)"
 
-#: admin/strings.php:194
+#: admin/strings.php:214
 msgid "Check all rows"
 msgstr "Összes sor ellenőrzése"
 
-#: admin/strings.php:195
+#: admin/strings.php:215
 msgid "All rows checked."
 msgstr "Minden sor ellenőrizve."
 
-#: admin/strings.php:196
+#: admin/strings.php:216
 msgid "Nothing would change."
 msgstr "Semmi sem változna."
 
 #. translators: %s: number of further meta keys.
-#: admin/strings.php:198
+#: admin/strings.php:218
 #, php-format
 msgid "And %s more."
 msgstr "És még %s."
 
 #. translators: 1: number of selected meta keys, 2: number of items, for example "Selected: 3 · 49 items".
-#: admin/strings.php:200
+#: admin/strings.php:220
 #, php-format
 msgid "Selected: %1$s · %2$s"
 msgstr "Kijelölve: %1$s · %2$s"
 
 #. translators: 1: action name, 2: meta key.
-#: admin/strings.php:202
+#: admin/strings.php:222
 #, php-format
 msgid "Started: %1$s, %2$s"
 msgstr "Elindítva: %1$s, %2$s"
 
 #. translators: %s: number of posts.
-#: admin/strings.php:204
+#: admin/strings.php:224
 #, php-format
 msgid "Posts affected: %s"
 msgstr "Érintett bejegyzések: %s"
 
-#: admin/strings.php:207
+#: admin/strings.php:227
 msgid "Stop after this batch"
 msgstr "Leállítás a köteg után"
 
-#: admin/strings.php:208
+#: admin/strings.php:228
 msgid "Stopping…"
 msgstr "Leállítás…"
 
 #. translators: 1: percentage, 2: completed items, 3: total items.
-#: admin/strings.php:210
+#: admin/strings.php:230
 #, php-format
 msgid "%1$s%% (%2$s / %3$s)"
 msgstr "%1$s%% (%2$s / %3$s)"
 
 #. translators: 1: action name, 2: meta key.
-#: admin/strings.php:212
+#: admin/strings.php:232
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
 #. translators: %s: number of skipped rows.
-#: admin/strings.php:215
+#: admin/strings.php:235
 #, php-format
 msgid "Done! Skipped rows: %s (objects, unreadable serialized data and key conflicts are left untouched)."
 msgstr "Kész! Kihagyott sorok: %s (az objektumok, az olvashatatlan szerializált adatok és a kulcsütközések érintetlenek maradnak)."
 
-#: admin/strings.php:216
+#: admin/strings.php:236
 msgid "Stopped. The rows processed so far keep their changes."
 msgstr "Leállítva. Az eddig feldolgozott sorok megtartják a módosításokat."
 
-#: admin/strings.php:222
+#: admin/strings.php:242
 msgid "An operation is running. Leaving the page stops it after the current batch."
 msgstr "Egy művelet fut. Az oldal elhagyása az aktuális köteg után leállítja."
 
-#: admin/strings.php:223
+#: admin/strings.php:243
 msgid "Data refreshed."
 msgstr "Adatok frissítve."
 
@@ -773,34 +773,34 @@ msgstr "Oldalanként megjelenítendő meta kulcsok száma. Nagyon magas érték 
 msgid "Clears the cached overview so the Post meta table tab returns to the first-launch state. You will need to click Read data again before the table and tools appear. On large sites that scan can take several minutes."
 msgstr "Törli a gyorsítótárazott áttekintést, így a Post meta táblázat fül visszaáll az első indítás állapotába. A táblázat és az eszközök csak az Adatok kiolvasása gombra kattintás után jelennek meg újra. Nagy oldalakon a kiolvasás több percig is tarthat."
 
-#: admin/strings.php:50
+#: admin/strings.php:51
 msgid "The Post meta table tab returns to the Read data screen. Reading the data again can take several minutes on large sites. No post meta is deleted."
 msgstr "A Post meta táblázat fül visszaáll az Adatok kiolvasása képernyőre. Nagy oldalakon az újbóli kiolvasás több percig is tarthat. Post meta adat nem törlődik."
 
-#: admin/strings.php:51
+#: admin/strings.php:52
 msgid "Index cleared. Read the data again on the Post meta table tab."
 msgstr "Az index törölve. Olvassa ki újra az adatokat a Post meta táblázat fülön."
 
-#: admin/strings.php:110
-#: admin/strings.php:113
-#: admin/strings.php:121
+#: admin/strings.php:130
+#: admin/strings.php:133
+#: admin/strings.php:141
 msgid "Meta key"
 msgstr "Meta kulcs"
 
-#: admin/strings.php:111
-#: admin/strings.php:123
+#: admin/strings.php:131
+#: admin/strings.php:143
 msgid "Post type"
 msgstr "Bejegyzéstípus"
 
-#: admin/strings.php:173
+#: admin/strings.php:193
 msgid "Are you sure you want to perform search and replace on all values (values only) for this meta key? Trashed and auto-draft posts are not affected."
 msgstr "Keresés és csere fut a meta kulcs összes értékén (csak az értékekben). A kukában lévő és automatikus piszkozat bejegyzések nem érintettek. Folytatás?"
 
-#: admin/strings.php:174
+#: admin/strings.php:194
 msgid "Are you sure you want to perform search and replace on all values and keys (name and value) for this meta key? Trashed and auto-draft posts are not affected."
 msgstr "Keresés és csere fut a meta kulcs összes értékén és kulcsán (név és érték). A kukában lévő és automatikus piszkozat bejegyzések nem érintettek. Folytatás?"
 
-#: admin/strings.php:126
+#: admin/strings.php:146
 msgid "Actions"
 msgstr "Műveletek"
 
@@ -836,10 +836,82 @@ msgstr "Kikapcsolva a bővítmény törlése a beállításait, a gyorsítótár
 msgid "Yes, delete the data"
 msgstr "Igen, törölni szeretném"
 
-#: admin/strings.php:55
+#: admin/strings.php:56
 msgid "Official support"
 msgstr "Hivatalos támogatás"
 
-#: admin/strings.php:56
+#: admin/strings.php:57
 msgid "More plugins"
 msgstr "További bővítmények"
+
+#: admin/strings.php:87
+msgid "WP-CLI commands"
+msgstr "WP-CLI parancsok"
+
+#: admin/strings.php:88
+msgid "The same operations are available from the command line with WP-CLI. The commands use the same engine and locks as this screen, so a command and the browser never change one meta key at the same time."
+msgstr "Ugyanezek a műveletek parancssorból is elérhetők a WP-CLI-vel. A parancsok ugyanazt a motort és ugyanazokat a zárakat használják, mint ez a képernyő, így egy parancs és a böngésző soha nem módosítja egyszerre ugyanazt a meta kulcsot."
+
+#: admin/strings.php:89
+msgid "The commands do not check a WordPress user or capability: anyone with shell access to the server can run them."
+msgstr "A parancsok nem ellenőriznek WordPress-felhasználót vagy jogosultságot: bárki futtathatja őket, aki parancssori hozzáféréssel rendelkezik a szerverhez."
+
+#: admin/strings.php:90
+msgid "Shows whether the index exists and how many meta keys it has."
+msgstr "Megmutatja, hogy létezik-e az index, és hány meta kulcs van benne."
+
+#: admin/strings.php:91
+msgid "Reads the index, like the Read data button. Needed once before list."
+msgstr "Beolvassa az indexet, mint az Adatok kiolvasása gomb. A list előtt egyszer szükséges."
+
+#: admin/strings.php:93
+msgid "Lists meta keys with counts, sizes and sources. Options: --search, --search-in, --source, --post-type, --orderby, --order, --per-page, --page, --fields, --format."
+msgstr "Kilistázza a meta kulcsokat a darabszámmal, mérettel és forrással. Kapcsolók: --search, --search-in, --source, --post-type, --orderby, --order, --per-page, --page, --fields, --format."
+
+#: admin/strings.php:94
+msgid "Deletes one or more meta keys; with --value-only it clears only the values."
+msgstr "Egy vagy több meta kulcsot töröl; a --value-only kapcsolóval csak az értékeket üríti."
+
+#: admin/strings.php:95
+msgid "Overwrites the value of a meta key on every post that has it."
+msgstr "Felülírja egy meta kulcs értékét minden bejegyzésnél, amelyben megtalálható."
+
+#: admin/strings.php:96
+msgid "Searches and replaces text in the values (serialized data included); with --keys it also renames array keys."
+msgstr "Szöveget keres és cserél az értékekben (a szerializált adatokban is); a --keys kapcsolóval a tömbkulcsokat is átnevezi."
+
+#: admin/strings.php:97
+msgid "Reads the given meta keys again and updates them in the index."
+msgstr "Újra beolvassa a megadott meta kulcsokat, és frissíti őket az indexben."
+
+#: admin/strings.php:101
+msgid "delete, overwrite and replace ask for confirmation (skip it with --yes) and cannot be undone. Run them with --dry-run first: it shows how many rows would change, with examples, and writes nothing. --batch-size sets the posts per batch (1 to 5000; default: the Process speed setting)."
+msgstr "A delete, az overwrite és a replace megerősítést kér (a --yes kapcsolóval kihagyható), és nem vonható vissza. Először futtasd őket --dry-run kapcsolóval: megmutatja, hány sor változna, példákkal, és semmit nem ír. A --batch-size a kötegenkénti bejegyzések számát adja meg (1-től 5000-ig; alapértelmezés: a Feldolgozási sebesség beállítás)."
+
+#: admin/strings.php:102
+msgid "Examples"
+msgstr "Példák"
+
+#: admin/strings.php:103
+msgid "Run wp help postmeta-eac followed by a command name to see all its options. On a multisite network, choose the site with --url."
+msgstr "Egy parancs összes kapcsolójához futtasd a wp help postmeta-eac parancsot a parancs nevével. Multisite hálózaton a webhelyet a --url kapcsolóval válaszd ki."
+
+#: admin/strings.php:98
+msgid "Lists the settings with their values and allowed values."
+msgstr "Kilistázza a beállításokat az értékükkel és a megengedett értékekkel."
+
+#: admin/strings.php:99
+msgid "Prints the value of one setting: process_speed, items_per_page, fluid_width or keep_data."
+msgstr "Kiírja egy beállítás értékét: process_speed, items_per_page, fluid_width vagy keep_data."
+
+#: admin/strings.php:100
+msgid "Changes one setting. A value that is not allowed stops the command and nothing is saved."
+msgstr "Módosít egy beállítást. Nem megengedett értéknél a parancs leáll, és semmi nem mentődik."
+
+#: admin/strings.php:92
+msgid "Clears the index, like the Clear index and require re-read button on the Settings tab. No post meta is deleted; list needs a new read afterwards."
+msgstr "Törli az indexet, mint a Beállítások fül Index törlése és adatok újbóli kiolvasása gombja. Post meta nem törlődik; utána a list előtt újra read szükséges."
+
+#: admin/strings.php:49
+msgid "Clearing…"
+msgstr "Törlés…"

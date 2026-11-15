@@ -27,6 +27,12 @@ final class RSPMEAC_Operation {
 	const RETRY_AFTER = 5;
 
 	/**
+	 * Largest batch a caller may ask for (WP-CLI, which has no request time limit).
+	 * The admin screen always uses the process speed setting (at most 500).
+	 */
+	const MAX_BATCH_SIZE = 5000;
+
+	/**
 	 * Default and maximum number of before / after examples of a dry run.
 	 */
 	const PREVIEW_DEFAULT = 5;
@@ -241,7 +247,7 @@ final class RSPMEAC_Operation {
 			return new WP_Error( 'rspmeac_missing_search', __( 'Invalid parameters', 'post-meta-eac-rotistudio' ) );
 		}
 
-		$rspmeac_op['batch_size']    = 0 === $rspmeac_op['batch_size'] ? RSPMEAC_Settings::get_batch_size() : min( 500, $rspmeac_op['batch_size'] );
+		$rspmeac_op['batch_size']    = 0 === $rspmeac_op['batch_size'] ? RSPMEAC_Settings::get_batch_size() : min( self::MAX_BATCH_SIZE, $rspmeac_op['batch_size'] );
 		$rspmeac_op['preview_limit'] = min( self::PREVIEW_MAX, $rspmeac_op['preview_limit'] );
 
 		return $rspmeac_op;
@@ -559,7 +565,7 @@ final class RSPMEAC_Operation {
 	 *     @type string $search        Text to find (search & replace), unslashed, not empty.
 	 *     @type string $replace       Replacement text, unslashed.
 	 *     @type bool   $dry_run       Report what would change and write nothing. Default false.
-	 *     @type int    $batch_size    Posts per batch, 1-500. Default the setting.
+	 *     @type int    $batch_size    Posts per batch, 1-5000 (MAX_BATCH_SIZE). Default the setting.
 	 *     @type int    $preview_limit Dry run: number of examples, at most 20. Default 5.
 	 *     @type int    $completed     Dry run: posts walked by the previous batches. Default 0.
 	 * }
