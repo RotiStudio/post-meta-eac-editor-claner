@@ -1,8 +1,9 @@
 /**
- * Help tab: frequently asked questions.
+ * Help tab: frequently asked questions and the support links.
  */
 
-import { Card, FaqList } from '../../kit/js/components';
+import { Button } from '@wordpress/components';
+import { ButtonRow, FaqLayout } from '../../kit/js/components';
 import { t } from '../strings';
 
 /**
@@ -88,8 +89,31 @@ export default function HelpPage() {
 	];
 
 	return (
-		<Card title={ t( 'helpTitle' ) }>
-			<FaqList items={ items } />
-		</Card>
+		<FaqLayout
+			title={ t( 'helpTitle' ) }
+			items={ items }
+			footer={
+				// The kit's SupportLinks with a fixed "More plugins" link instead of the
+				// plugin forum (to be replaced when RS Sitekit supports it).
+				<ButtonRow>
+					<Button
+						variant="primary"
+						href="https://app.rotistudio.com/"
+						target="_blank"
+						__next40pxDefaultSize
+					>
+						{ t( 'supportOfficial' ) }
+					</Button>
+					<Button
+						variant="tertiary"
+						href="https://wordpress.org/plugins/search/rotistudio/"
+						target="_blank"
+						__next40pxDefaultSize
+					>
+						{ t( 'morePlugins' ) }
+					</Button>
+				</ButtonRow>
+			}
+		/>
 	);
 }

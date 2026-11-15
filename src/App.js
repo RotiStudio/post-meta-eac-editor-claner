@@ -38,7 +38,7 @@ export default function App() {
 	// After a tab change, move the focus to the new content (keyboard and screen reader users).
 	useEffect( () => {
 		if ( moved.current && main.current ) {
-			main.current.focus();
+			main.current.focus( { preventScroll: true } );
 		}
 		moved.current = true;
 	}, [ tab ] );

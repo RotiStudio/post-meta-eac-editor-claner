@@ -69,6 +69,7 @@ function rspmeac_uninstall_site() {
 	delete_option( 'rspmeac_process_speed' );
 	delete_option( 'rspmeac_items_per_page' );
 	delete_option( 'rspmeac_keep_data' );
+	delete_option( 'rspmeac_fluid_width' );
 	delete_option( 'rspmeac_delete_data_on_uninstall' );
 	delete_option( 'rspmeac_caps_version' );
 

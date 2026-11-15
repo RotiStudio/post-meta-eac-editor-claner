@@ -242,6 +242,7 @@ final class RSPMEAC_REST_Controller {
 							'maximum' => RSPMEAC_Settings::MAX_ITEMS_PER_PAGE,
 						),
 						'keep_data'      => array( 'type' => 'boolean' ),
+						'fluid_width'    => array( 'type' => 'boolean' ),
 					),
 				),
 			)
@@ -741,7 +742,7 @@ final class RSPMEAC_REST_Controller {
 	public static function update_settings( $request ) {
 		$rspmeac_changes = array();
 
-		foreach ( array( 'process_speed', 'items_per_page', 'keep_data' ) as $rspmeac_name ) {
+		foreach ( array( 'process_speed', 'items_per_page', 'keep_data', 'fluid_width' ) as $rspmeac_name ) {
 			if ( isset( $request[ $rspmeac_name ] ) ) {
 				$rspmeac_changes[ $rspmeac_name ] = $request[ $rspmeac_name ];
 			}

@@ -279,7 +279,7 @@ export default function DashboardPage() {
 			main &&
 			( ! active || main.ownerDocument.body === active )
 		) {
-			main.focus();
+			main.focus( { preventScroll: true } );
 		}
 		wasRunning.current = running;
 	}, [ runner.state.status ] );
@@ -362,7 +362,9 @@ export default function DashboardPage() {
 				request( '/notices/backup', { method: 'DELETE' } ).catch(
 					() => {}
 				);
-				document.querySelector( '.rsk-page' )?.focus();
+				document
+					.querySelector( '.rsk-page' )
+					?.focus( { preventScroll: true } );
 			} }
 		>
 			{ t( 'backupNotice' ) }

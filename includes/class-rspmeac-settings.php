@@ -80,6 +80,16 @@ final class RSPMEAC_Settings {
 	}
 
 	/**
+	 * Sanitize the full-width option.
+	 *
+	 * @param mixed $value Submitted value.
+	 * @return int 1 or 0.
+	 */
+	public static function sanitize_fluid_width( $value ) {
+		return ! empty( $value ) ? 1 : 0;
+	}
+
+	/**
 	 * Sanitize the keep-data option.
 	 *
 	 * @param mixed $value Submitted value.
@@ -144,6 +154,17 @@ final class RSPMEAC_Settings {
 
 		register_setting(
 			self::GROUP,
+			'rspmeac_fluid_width',
+			array(
+				'type'              => 'integer',
+				'sanitize_callback' => array( __CLASS__, 'sanitize_fluid_width' ),
+				'default'           => 0,
+				'show_in_rest'      => false,
+			)
+		);
+
+		register_setting(
+			self::GROUP,
 			'rspmeac_keep_data',
 			array(
 				'type'              => 'integer',
@@ -171,6 +192,7 @@ final class RSPMEAC_Settings {
 		add_option( 'rspmeac_process_speed', self::DEFAULT_PROCESS_SPEED, '', false );
 		add_option( 'rspmeac_items_per_page', self::DEFAULT_ITEMS_PER_PAGE, '', false );
 		add_option( 'rspmeac_keep_data', 1, '', false );
+		add_option( 'rspmeac_fluid_width', 0, '', false );
 	}
 
 	/**
@@ -178,38 +200,44 @@ final class RSPMEAC_Settings {
 	 *
 	 * A stored value that is invalid falls back to the default.
 	 *
-	 * @return array{process_speed: int, items_per_page: int, keep_data: bool}
+	 * @return array{process_speed: int, items_per_page: int, keep_data: bool, fluid_width: bool}
 	 */
 	public static function get() {
 		return array(
 			'process_speed'  => self::sanitize_process_speed( get_option( 'rspmeac_process_speed', self::DEFAULT_PROCESS_SPEED ) ),
 			'items_per_page' => self::sanitize_items_per_page( get_option( 'rspmeac_items_per_page', self::DEFAULT_ITEMS_PER_PAGE ) ),
 			'keep_data'      => (bool) self::sanitize_keep_data( get_option( 'rspmeac_keep_data', 1 ) ),
+			'fluid_width'    => (bool) self::sanitize_fluid_width( get_option( 'rspmeac_fluid_width', 0 ) ),
 		);
 	}
 
 	/**
 	 * Update the given settings. Unknown keys are ignored.
 	 *
-	 * The option rows are created first without autoload, so update_option()
-	 * keeps them off the autoload list; the registered sanitizers run on save.
+	 * The option rows are created first without autoload, and every write
+	 * passes autoload false explicitly: without it, update_option() turns the
+	 * row to "auto". The registered sanitizers run on save.
 	 *
-	 * @param array $changes Settings to change: process_speed, items_per_page, keep_data.
-	 * @return array{process_speed: int, items_per_page: int, keep_data: bool} Settings after the update.
+	 * @param array $changes Settings to change: process_speed, items_per_page, keep_data, fluid_width.
+	 * @return array{process_speed: int, items_per_page: int, keep_data: bool, fluid_width: bool} Settings after the update.
 	 */
 	public static function update( array $changes ) {
 		self::add_defaults();
 
 		if ( array_key_exists( 'process_speed', $changes ) ) {
-			update_option( 'rspmeac_process_speed', self::sanitize_process_speed( $changes['process_speed'] ) );
+			update_option( 'rspmeac_process_speed', self::sanitize_process_speed( $changes['process_speed'] ), false );
 		}
 
 		if ( array_key_exists( 'items_per_page', $changes ) ) {
-			update_option( 'rspmeac_items_per_page', self::sanitize_items_per_page( $changes['items_per_page'] ) );
+			update_option( 'rspmeac_items_per_page', self::sanitize_items_per_page( $changes['items_per_page'] ), false );
 		}
 
 		if ( array_key_exists( 'keep_data', $changes ) ) {
-			update_option( 'rspmeac_keep_data', self::sanitize_keep_data( $changes['keep_data'] ) );
+			update_option( 'rspmeac_keep_data', self::sanitize_keep_data( $changes['keep_data'] ), false );
+		}
+
+		if ( array_key_exists( 'fluid_width', $changes ) ) {
+			update_option( 'rspmeac_fluid_width', self::sanitize_fluid_width( $changes['fluid_width'] ), false );
 		}
 
 		return self::get();

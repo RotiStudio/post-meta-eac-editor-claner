@@ -28,6 +28,7 @@ import {
 	Notice,
 	Spinner,
 	TextControl,
+	ToggleControl,
 	Tooltip,
 	VisuallyHidden,
 } from '@wordpress/components';
@@ -626,13 +627,14 @@ export function ProPanel( {
  * Dismissible Pro offer card (free version, own plugin pages only).
  *
  * @param {Object}     props
- * @param {string}     props.title        Card title.
- * @param {string}     props.proLabel     Pro badge text.
- * @param {string[]}   props.features     Feature list.
- * @param {string}     props.buttonLabel  Button text.
- * @param {string}     props.buttonUrl    Link to the Pro version.
- * @param {string}     props.dismissLabel Accessible name of the close button.
- * @param {() => void} [props.onDismiss]  Called after the card is closed (store the choice).
+ * @param {string}     props.title          Card title.
+ * @param {string}     props.proLabel       Pro badge text.
+ * @param {string[]}   props.features       Feature list.
+ * @param {string}     props.buttonLabel    Button text.
+ * @param {string}     props.buttonUrl      Link to the Pro version.
+ * @param {string}     [props.dismissLabel] Accessible name of the close button; without it the card has none (for
+ *                                          example next to the questions on the Help page).
+ * @param {() => void} [props.onDismiss]    Called after the card is closed (store the choice).
  * @return {Element|null} Card, or nothing once dismissed.
  */
 export function UpsellCard( {
@@ -652,17 +654,19 @@ export function UpsellCard( {
 
 	return (
 		<aside className="rsk-upsell">
-			<Button
-				className="rsk-upsell__dismiss"
-				icon={ <Dashicon icon="no-alt" /> }
-				label={ dismissLabel }
-				onClick={ () => {
-					setIsVisible( false );
-					if ( onDismiss ) {
-						onDismiss();
-					}
-				} }
-			/>
+			{ dismissLabel ? (
+				<Button
+					className="rsk-upsell__dismiss"
+					icon={ <Dashicon icon="no-alt" /> }
+					label={ dismissLabel }
+					onClick={ () => {
+						setIsVisible( false );
+						if ( onDismiss ) {
+							onDismiss();
+						}
+					} }
+				/>
+			) : null }
 			<ProBadge label={ proLabel } />
 			<h2 className="rsk-upsell__title">{ title }</h2>
 			<ul className="rsk-upsell__list">
@@ -1655,6 +1659,204 @@ export function DismissibleNotice( {
 				</Modal>
 			) : null }
 		</>
+	);
+}
+
+/* Required parts of every kit plugin -------------------------------------------------------------------- */
+
+/**
+ * The keep-data setting (Uninstall: plugin data). On by default: the settings and data stay when the plugin is
+ * deleted. Turning it off asks first: a dialog explains what is deleted, and only its confirm button turns it off.
+ *
+ * @param {Object}                     props
+ * @param {boolean}                    props.checked      Keep the data.
+ * @param {(checked: boolean) => void} props.onChange     Called with the new value.
+ * @param {string}                     props.label        Toggle label.
+ * @param {string}                     [props.help]       Help text under the toggle while it is on.
+ * @param {string}                     props.offWarning   Warning under the toggle while it is off.
+ * @param {string}                     props.dialogTitle  Dialog title.
+ * @param {string}                     props.dialogText   What happens when it is off and when it is on.
+ * @param {string}                     props.confirmLabel Button that turns the setting off.
+ * @param {string}                     props.cancelLabel  Button that keeps it on.
+ * @return {Element} Toggle.
+ */
+export function KeepDataToggle( {
+	checked,
+	onChange,
+	label,
+	help,
+	offWarning,
+	dialogTitle,
+	dialogText,
+	confirmLabel,
+	cancelLabel,
+} ) {
+	const [ isDialogOpen, setIsDialogOpen ] = useState( false );
+
+	return (
+		<>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ label }
+				help={ checked ? help : undefined }
+				checked={ checked }
+				onChange={ ( next ) =>
+					next ? onChange( true ) : setIsDialogOpen( true )
+				}
+			/>
+			{ checked ? null : <FieldNote>{ offWarning }</FieldNote> }
+			{ isDialogOpen ? (
+				<Modal
+					title={ dialogTitle }
+					size="small"
+					overlayClassName="rsk-portal"
+					onRequestClose={ () => setIsDialogOpen( false ) }
+				>
+					<Stack>
+						<p>{ dialogText }</p>
+						<ButtonRow alignEnd>
+							<Button
+								variant="tertiary"
+								onClick={ () => setIsDialogOpen( false ) }
+								__next40pxDefaultSize
+							>
+								{ cancelLabel }
+							</Button>
+							<Button
+								variant="primary"
+								isDestructive
+								onClick={ () => {
+									setIsDialogOpen( false );
+									onChange( false );
+								} }
+								__next40pxDefaultSize
+							>
+								{ confirmLabel }
+							</Button>
+						</ButtonRow>
+					</Stack>
+				</Modal>
+			) : null }
+		</>
+	);
+}
+
+/**
+ * The full-width setting: off by default (the plugin page is at most 1240px wide), on: the page fills the screen.
+ * It sets the `rsk-app--fluid` class on the page root right away, easing the width change.
+ *
+ * Every plugin that uses the kit: save the value as a plugin option (`<prefix>_fluid_width`, so it is the same for
+ * every user) and pass it to `RSPMEAC_Kit::render_root()` on **every** page of the plugin, so each page loads
+ * in the right width.
+ *
+ * @param {Object}                     props
+ * @param {boolean}                    props.checked  Full width.
+ * @param {(checked: boolean) => void} props.onChange Called with the new value.
+ * @param {string}                     props.label    Toggle label.
+ * @param {string}                     [props.help]   Help text under the toggle.
+ * @return {Element} Toggle.
+ */
+export function FluidWidthToggle( { checked, onChange, label, help } ) {
+	const ref = useRef( null );
+
+	useEffect( () => {
+		const root = ref.current && ref.current.closest( '.rsk-app' );
+		if ( root ) {
+			root.classList.toggle( 'rsk-app--fluid', checked );
+		}
+	}, [ checked ] );
+
+	const change = ( next ) => {
+		const root = ref.current && ref.current.closest( '.rsk-app' );
+		if ( root ) {
+			root.classList.add( 'is-width-animated' );
+		}
+		onChange( next );
+	};
+
+	return (
+		<div ref={ ref }>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ label }
+				help={ help }
+				checked={ checked }
+				onChange={ change }
+			/>
+		</div>
+	);
+}
+
+/**
+ * Help page layout: the questions in a card on the left (two thirds), the Pro card (or other content) on the right
+ * (one third), which stays in view while the page scrolls. On phones one column, the right column first.
+ *
+ * @param {Object}                    props
+ * @param {string}                    props.title         Title of the questions card.
+ * @param {string}                    [props.description] Description under the title.
+ * @param {Array}                     props.items         Questions: `{ question, answer }` (see FaqList).
+ * @param {import('react').ReactNode} [props.footer]      Under the questions, in the same card (for example SupportLinks).
+ * @param {import('react').ReactNode} [props.aside]       Right column, for example an UpsellCard.
+ * @return {Element} Layout.
+ */
+export function FaqLayout( { title, description, items, footer, aside } ) {
+	return (
+		<div className="rsk-grid rsk-grid--2-1">
+			<Card title={ title } description={ description }>
+				<FaqList items={ items } />
+				{ footer ? (
+					<div className="rsk-faq-layout__footer">{ footer }</div>
+				) : null }
+			</Card>
+			{ aside ? (
+				<div className="rsk-faq-layout__aside">{ aside }</div>
+			) : null }
+		</div>
+	);
+}
+
+/**
+ * Support links under the Help page questions: the official support (primary) and, for plugins on wordpress.org,
+ * the plugin's support forum (tertiary). Both open in a new tab.
+ *
+ * @param {Object} props
+ * @param {string} props.officialLabel Text of the official support button.
+ * @param {string} props.officialUrl   Official support URL.
+ * @param {string} [props.forumLabel]  Text of the forum button.
+ * @param {string} [props.forumSlug]   The plugin's wordpress.org slug; without it (Pro plugins) there is no forum button.
+ * @return {Element} Buttons.
+ */
+export function SupportLinks( {
+	officialLabel,
+	officialUrl,
+	forumLabel,
+	forumSlug,
+} ) {
+	return (
+		<ButtonRow>
+			<Button
+				variant="primary"
+				href={ safeUrl( officialUrl ) }
+				target="_blank"
+				__next40pxDefaultSize
+			>
+				{ officialLabel }
+			</Button>
+			{ forumSlug ? (
+				<Button
+					variant="tertiary"
+					href={
+						'https://wordpress.org/support/plugin/' +
+						encodeURIComponent( forumSlug ) +
+						'/'
+					}
+					target="_blank"
+					__next40pxDefaultSize
+				>
+					{ forumLabel }
+				</Button>
+			) : null }
+		</ButtonRow>
 	);
 }
 

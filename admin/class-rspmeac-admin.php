@@ -136,10 +136,13 @@ final class RSPMEAC_Admin {
 	 * @return void
 	 */
 	public static function render() {
+		$rspmeac_settings = RSPMEAC_Settings::get();
+
 		RSPMEAC_Kit::render_root(
 			'rspmeac-root',
 			__( 'Post Meta EAC', 'post-meta-eac-rotistudio' ),
-			__( 'Loading…', 'post-meta-eac-rotistudio' )
+			__( 'Loading…', 'post-meta-eac-rotistudio' ),
+			$rspmeac_settings['fluid_width']
 		);
 
 		printf(

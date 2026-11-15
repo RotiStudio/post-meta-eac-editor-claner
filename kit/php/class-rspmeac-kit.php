@@ -22,7 +22,7 @@ class RSPMEAC_Kit {
 	 *
 	 * @var string
 	 */
-	const VERSION = '0.3.0';
+	const VERSION = '0.3.1';
 
 	/**
 	 * Kit stylesheets and their kit dependencies. Every part depends on `tokens`.
@@ -242,16 +242,21 @@ class RSPMEAC_Kit {
 	/**
 	 * Renders the admin page root the React app mounts into.
 	 *
+	 * Full width: every plugin that uses the kit saves the full-width setting (FluidWidthToggle) as a plugin option
+	 * (`<prefix>_fluid_width`, the same for every user) and passes it as `$is_fluid` on EVERY page of the plugin.
+	 *
 	 * @param string $root_id      Element ID of the root.
 	 * @param string $page_title   Page title for screen readers (and as the WordPress notice anchor).
 	 * @param string $loading_text Text shown until the app has loaded.
+	 * @param bool   $is_fluid     The saved full-width setting: the page fills the screen (`rsk-app--fluid`).
 	 * @return void
 	 */
-	public static function render_root( $root_id, $page_title, $loading_text ) {
+	public static function render_root( $root_id, $page_title, $loading_text, $is_fluid = false ) {
 		printf(
-			'<div class="wrap rsk-wrap"><h1 class="screen-reader-text">%1$s</h1><div id="%2$s" class="rsk-app">%3$s</div></div>',
+			'<div class="wrap rsk-wrap"><h1 class="screen-reader-text">%1$s</h1><div id="%2$s" class="%3$s">%4$s</div></div>',
 			esc_html( $page_title ),
 			esc_attr( $root_id ),
+			$is_fluid ? 'rsk-app rsk-app--fluid' : 'rsk-app',
 			esc_html( $loading_text )
 		);
 	}

@@ -9,6 +9,31 @@
 	line-height: 1.5;
 }
 
+/* Full width (FluidWidthToggle): the page fills the screen. Switching it
+   eases the width instead of jumping (not on page load, and not with reduced
+   motion). */
+.rsk-app.rsk-app--fluid {
+	max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.rsk-app.is-width-animated {
+		transition: max-width 0.3s ease;
+	}
+}
+
+/* Help page (FaqLayout): the Pro column stays in view while the questions
+   scroll; on phones it comes first. */
+.rsk-faq-layout__aside {
+	position: sticky;
+	top: calc(var(--wp-admin--admin-bar--height, 32px) + 16px);
+}
+
+.rsk-faq-layout__footer {
+	margin-top: 16px;
+}
+
 .rsk-page {
 	display: block;
 	min-width: 0;
@@ -238,6 +263,11 @@
 	.rsk-grid--5,
 	.rsk-grid--2-1 {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.rsk-faq-layout__aside {
+		position: static;
+		order: -1;
 	}
 
 	.rsk-card {

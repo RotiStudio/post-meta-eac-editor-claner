@@ -1,5 +1,5 @@
 /**
- * Settings tab: batch size, rows per page, uninstall behaviour, and clearing the overview index.
+ * Settings tab: batch size, rows per page, page width, uninstall behaviour, and clearing the overview index.
  */
 
 import { useState } from '@wordpress/element';
@@ -9,13 +9,13 @@ import {
 	Notice,
 	SelectControl,
 	TextControl,
-	ToggleControl,
 } from '@wordpress/components';
 import {
 	ButtonRow,
 	Card,
-	FieldNote,
 	FieldRow,
+	FluidWidthToggle,
+	KeepDataToggle,
 	SettingsSection,
 	Stack,
 } from '../../kit/js/components';
@@ -60,6 +60,9 @@ export default function SettingsPage() {
 		String( initial.items_per_page )
 	);
 	const [ keepData, setKeepData ] = useState( false !== initial.keep_data );
+	const [ fluidWidth, setFluidWidth ] = useState(
+		Boolean( initial.fluid_width )
+	);
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ showErrors, setShowErrors ] = useState( false );
@@ -88,6 +91,7 @@ export default function SettingsPage() {
 				process_speed: Number( processSpeed ),
 				items_per_page: Number( itemsPerPage ),
 				keep_data: keepData,
+				fluid_width: fluidWidth,
 			},
 		} )
 			.then( ( saved ) => {
@@ -97,6 +101,7 @@ export default function SettingsPage() {
 				setProcessSpeed( String( saved.process_speed ) );
 				setItemsPerPage( String( saved.items_per_page ) );
 				setKeepData( Boolean( saved.keep_data ) );
+				setFluidWidth( Boolean( saved.fluid_width ) );
 				setShowErrors( false );
 				notify( t( 'settingsSaved' ) );
 			} )
@@ -183,20 +188,30 @@ export default function SettingsPage() {
 						</FieldRow>
 					</SettingsSection>
 
+					<SettingsSection title={ t( 'sectionDisplay' ) }>
+						<FieldRow label={ t( 'labelFullWidth' ) }>
+							<FluidWidthToggle
+								label={ t( 'toggleFullWidth' ) }
+								help={ t( 'helpFullWidth' ) }
+								checked={ fluidWidth }
+								onChange={ setFluidWidth }
+							/>
+						</FieldRow>
+					</SettingsSection>
+
 					<SettingsSection title={ t( 'sectionUninstall' ) }>
 						<FieldRow label={ t( 'labelPluginData' ) }>
-							<ToggleControl
-								__nextHasNoMarginBottom
+							<KeepDataToggle
 								label={ t( 'labelKeepData' ) }
 								help={ t( 'helpKeepData' ) }
+								offWarning={ t( 'noteRemoveData' ) }
 								checked={ keepData }
 								onChange={ setKeepData }
+								dialogTitle={ t( 'keepDataDialogTitle' ) }
+								dialogText={ t( 'keepDataDialogText' ) }
+								confirmLabel={ t( 'keepDataConfirm' ) }
+								cancelLabel={ t( 'buttonCancel' ) }
 							/>
-							{ keepData ? null : (
-								<FieldNote status="warning">
-									{ t( 'noteRemoveData' ) }
-								</FieldNote>
-							) }
 						</FieldRow>
 					</SettingsSection>
 

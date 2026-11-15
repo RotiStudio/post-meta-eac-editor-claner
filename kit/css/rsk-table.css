@@ -197,7 +197,7 @@
 	text-decoration: none;
 }
 
-.rsk-table__primary:hover {
+a.rsk-table__primary:hover {
 	text-decoration: underline;
 }
 

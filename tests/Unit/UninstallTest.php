@@ -129,6 +129,7 @@ final class UninstallTest extends TestCase {
 					'1:rspmeac_process_speed',
 					'1:rspmeac_items_per_page',
 					'1:rspmeac_keep_data',
+					'1:rspmeac_fluid_width',
 					'1:rspmeac_delete_data_on_uninstall',
 					'1:rspmeac_caps_version',
 					'1:user:wp_rspmeac_backup_notice_dismissed:all',

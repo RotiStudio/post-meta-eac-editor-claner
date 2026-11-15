@@ -117,6 +117,7 @@ final class SettingsTest extends TestCase {
 				'rspmeac_process_speed'  => 'broken',
 				'rspmeac_items_per_page' => array( 'x' ),
 				'rspmeac_keep_data'      => '0',
+				'rspmeac_fluid_width'    => array( 'x' ),
 			)
 		);
 
@@ -125,6 +126,7 @@ final class SettingsTest extends TestCase {
 				'process_speed'  => 50,
 				'items_per_page' => 40,
 				'keep_data'      => false,
+				'fluid_width'    => true,
 			),
 			RSPMEAC_Settings::get()
 		);
@@ -132,7 +134,7 @@ final class SettingsTest extends TestCase {
 
 	public function test_defaults_are_added_without_autoload() {
 		$this->set_options( array() );
-		Functions\expect( 'add_option' )->times( 3 )->with( \Mockery::type( 'string' ), \Mockery::any(), '', false );
+		Functions\expect( 'add_option' )->times( 4 )->with( \Mockery::type( 'string' ), \Mockery::any(), '', false );
 
 		RSPMEAC_Settings::add_defaults();
 	}
@@ -167,11 +169,15 @@ final class SettingsTest extends TestCase {
 		$this->assertArrayNotHasKey( 'rspmeac_delete_data_on_uninstall', $options );
 	}
 
+	/**
+	 * Known keys only, sanitized, and always with autoload false: without it
+	 * update_option() switches the row to "auto" (regression).
+	 */
 	public function test_update_writes_only_known_keys_with_sanitized_values() {
 		Functions\when( 'add_option' )->justReturn( true );
 		$this->set_options( array() );
-		Functions\expect( 'update_option' )->once()->with( 'rspmeac_process_speed', 50 );
-		Functions\expect( 'update_option' )->once()->with( 'rspmeac_keep_data', 0 );
+		Functions\expect( 'update_option' )->once()->with( 'rspmeac_process_speed', 50, false );
+		Functions\expect( 'update_option' )->once()->with( 'rspmeac_keep_data', 0, false );
 
 		RSPMEAC_Settings::update(
 			array(
@@ -189,7 +195,7 @@ final class SettingsTest extends TestCase {
 	}
 
 	public function test_settings_are_registered_with_their_sanitizers() {
-		Functions\expect( 'register_setting' )->times( 3 )->with(
+		Functions\expect( 'register_setting' )->times( 4 )->with(
 			RSPMEAC_Settings::GROUP,
 			\Mockery::type( 'string' ),
 			\Mockery::on(

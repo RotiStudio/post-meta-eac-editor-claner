@@ -29,6 +29,13 @@ return array(
 	/* translators: 1: minimum, 2: maximum. */
 	'errorItemsPerPage'               => __( 'Enter a whole number from %1$s to %2$s.', 'post-meta-eac-rotistudio' ),
 	'sectionUninstall'                => __( 'Uninstall', 'post-meta-eac-rotistudio' ),
+	'sectionDisplay'                  => __( 'Display', 'post-meta-eac-rotistudio' ),
+	'labelFullWidth'                  => __( 'Full width', 'post-meta-eac-rotistudio' ),
+	'toggleFullWidth'                 => __( 'Use the full width of the screen', 'post-meta-eac-rotistudio' ),
+	'helpFullWidth'                   => __( 'When this is off, the plugin page is at most 1240 pixels wide.', 'post-meta-eac-rotistudio' ),
+	'keepDataDialogTitle'             => __( 'Delete the data with the plugin?', 'post-meta-eac-rotistudio' ),
+	'keepDataDialogText'              => __( 'When this is off, deleting the plugin also deletes its settings, the cached post meta index and its capability. When it is on, they are kept, and they are back when the plugin is installed again. Post meta rows in the database are never deleted.', 'post-meta-eac-rotistudio' ),
+	'keepDataConfirm'                 => __( 'Yes, delete the data', 'post-meta-eac-rotistudio' ),
 	'labelPluginData'                 => __( 'Plugin data', 'post-meta-eac-rotistudio' ),
 	'labelKeepData'                   => __( 'Keep settings and data when the plugin is deleted', 'post-meta-eac-rotistudio' ),
 	'helpKeepData'                    => __( 'Turn it off to remove everything the plugin stored when you delete it.', 'post-meta-eac-rotistudio' ),
@@ -45,6 +52,8 @@ return array(
 
 	// Help.
 	'helpTitle'                       => __( 'Frequently asked questions', 'post-meta-eac-rotistudio' ),
+	'supportOfficial'                 => __( 'Official support', 'post-meta-eac-rotistudio' ),
+	'morePlugins'                     => __( 'More plugins', 'post-meta-eac-rotistudio' ),
 	'faqBackupQ'                      => __( 'Do I need to create a backup before using this plugin?', 'post-meta-eac-rotistudio' ),
 	'faqBackupA1'                     => __( 'Yes - always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup.', 'post-meta-eac-rotistudio' ),
 	'faqBackupA2'                     => __( 'You can create a backup using a backup plugin (e.g. UpdraftPlus, All-in-One WP Migration) or directly from phpMyAdmin by exporting your database.', 'post-meta-eac-rotistudio' ),
