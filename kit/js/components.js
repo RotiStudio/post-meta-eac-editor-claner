@@ -67,11 +67,12 @@ export function setKitIcons( icons ) {
  * An icon by its Dashicon name: the WordPress 7.2+ admin icon when the plugin set one, otherwise the Dashicon.
  *
  * @param {Object} props
- * @param {string} props.icon        Dashicon name (without `dashicons-`).
- * @param {string} [props.className] Extra class names.
+ * @param {string} props.icon           Dashicon name (without `dashicons-`), or a key the plugin set an SVG for.
+ * @param {string} [props.fallbackIcon] Dashicon drawn when there is no SVG (before WordPress 7.2); default: `icon`.
+ * @param {string} [props.className]    Extra class names.
  * @return {Element} Icon.
  */
-export function KitIcon( { icon, className } ) {
+export function KitIcon( { icon, fallbackIcon, className } ) {
 	const svg = kitIcons[ icon ];
 
 	if ( 'string' === typeof svg && svg.startsWith( '<svg' ) ) {
@@ -90,7 +91,7 @@ export function KitIcon( { icon, className } ) {
 		);
 	}
 
-	return <Dashicon className={ className } icon={ icon } />;
+	return <Dashicon className={ className } icon={ fallbackIcon || icon } />;
 }
 
 /**
@@ -315,6 +316,7 @@ export function Footer( { text, linkLabel, linkUrl } ) {
  * @param {string}                    [props.title]       Card title.
  * @param {import('react').ReactNode} [props.badge]       Element next to the title (for example a ProBadge).
  * @param {string}                    [props.description] Short description under the title.
+ * @param {import('react').ReactNode} [props.aside]       Content at the right end of the title row (for example a count).
  * @param {string}                    [props.className]   Extra class names.
  * @param {import('react').ReactNode} props.children      Card content.
  * @return {Element} Card.
@@ -323,6 +325,7 @@ export function Card( {
 	title,
 	badge,
 	description,
+	aside,
 	className = '',
 	children,
 } ) {
@@ -332,10 +335,13 @@ export function Card( {
 
 	return (
 		<section className={ ( 'rsk-card ' + className ).trim() }>
-			{ badge ? (
+			{ badge || aside ? (
 				<div className="rsk-card__head">
 					{ heading }
 					{ badge }
+					{ aside ? (
+						<div className="rsk-card__aside">{ aside }</div>
+					) : null }
 				</div>
 			) : (
 				heading
@@ -929,30 +935,78 @@ export function Disclosure( { label, initialOpen = false, children } ) {
 
 	return (
 		<>
-			<Button
-				className="rsk-disclosure__toggle"
-				variant="tertiary"
-				icon={
-					<KitIcon
-						icon={ isOpen ? 'arrow-up-alt2' : 'arrow-down-alt2' }
-					/>
-				}
-				iconPosition="right"
-				aria-expanded={ isOpen }
-				aria-controls={ id }
-				onClick={ () => setIsOpen( ! isOpen ) }
-				__next40pxDefaultSize
-			>
-				{ label }
-			</Button>
-			<Collapse
+			<DisclosureToggle
+				label={ label }
 				isOpen={ isOpen }
-				id={ id }
-				className="rsk-disclosure__panel"
-			>
+				controls={ id }
+				onToggle={ () => setIsOpen( ! isOpen ) }
+			/>
+			<DisclosurePanel id={ id } isOpen={ isOpen }>
 				{ children }
-			</Collapse>
+			</DisclosurePanel>
 		</>
+	);
+}
+
+/**
+ * The button of a Disclosure, for layouts where the button and the panel are apart (for example the button in a
+ * toolbar, the panel under it). The parent keeps the open state.
+ *
+ * @param {Object}     props
+ * @param {string}     props.label       Button text.
+ * @param {boolean}    props.isOpen      Whether the panel is open.
+ * @param {string}     props.controls    ID of the panel.
+ * @param {() => void} props.onToggle    Called on a click.
+ * @param {string}     [props.startIcon] Icon (Dashicon name) before the text, for example `search`.
+ * @return {Element} Button.
+ */
+export function DisclosureToggle( {
+	label,
+	isOpen,
+	controls,
+	onToggle,
+	startIcon,
+} ) {
+	return (
+		<Button
+			className="rsk-disclosure__toggle"
+			variant="tertiary"
+			icon={
+				<KitIcon
+					icon={ isOpen ? 'arrow-up-alt2' : 'arrow-down-alt2' }
+				/>
+			}
+			iconPosition="right"
+			aria-expanded={ isOpen }
+			aria-controls={ controls }
+			onClick={ onToggle }
+			__next40pxDefaultSize
+		>
+			{ startIcon ? (
+				<KitIcon
+					icon={ startIcon }
+					className="rsk-disclosure__start-icon"
+				/>
+			) : null }
+			{ label }
+		</Button>
+	);
+}
+
+/**
+ * The panel of a Disclosure (see DisclosureToggle).
+ *
+ * @param {Object}                    props
+ * @param {string}                    props.id       Panel ID (the toggle's `controls`).
+ * @param {boolean}                   props.isOpen   Whether the panel is open.
+ * @param {import('react').ReactNode} props.children Panel content.
+ * @return {Element} Panel.
+ */
+export function DisclosurePanel( { id, isOpen, children } ) {
+	return (
+		<Collapse isOpen={ isOpen } id={ id } className="rsk-disclosure__panel">
+			{ children }
+		</Collapse>
 	);
 }
 
@@ -2357,9 +2411,10 @@ function RowActions( { actions, row } ) {
  * `label`: the accessible name and the tooltip on hover and keyboard focus.
  *
  * @param {Object}        props
- * @param {Array<Object>} props.actions Actions: `{ label, icon, onClick?, href?, isDestructive?, disabled? }` (`icon`: a
- *                                      Dashicon name, for example `edit`; with `href` the action is a link that looks
- *                                      like the buttons).
+ * @param {Array<Object>} props.actions Actions: `{ label, icon, fallbackIcon?, onClick?, href?, isDestructive?,
+ *                                      disabled? }` (`icon`: a Dashicon name, for example `edit`, or a key the plugin
+ *                                      set an SVG for with `fallbackIcon` as the Dashicon before WordPress 7.2; with
+ *                                      `href` the action is a link that looks like the buttons).
  * @return {Element} Buttons.
  */
 export function IconActions( { actions } ) {
@@ -2369,7 +2424,12 @@ export function IconActions( { actions } ) {
 				<Button
 					key={ action.label }
 					size="compact"
-					icon={ <KitIcon icon={ action.icon } /> }
+					icon={
+						<KitIcon
+							icon={ action.icon }
+							fallbackIcon={ action.fallbackIcon }
+						/>
+					}
 					label={ action.label }
 					showTooltip
 					isDestructive={ action.isDestructive }
@@ -2407,6 +2467,8 @@ export function IconActions( { actions } ) {
  *                                                                            visible, dimmed, with a spinner and `loadingLabel`.
  * @param {string}                                     [props.loadingLabel]   Text of the loading indicator (also announced).
  * @param {boolean}                                    [props.isCompact]      Compact view: less padding, lower rows (long lists to scan).
+ * @param {boolean}                                    [props.isMiddle]       Cell content vertically centred (tables without row actions under the
+ *                                                                            first column, where rows do not grow on hover).
  * @return {Element} Table.
  */
 export function DataTable( {
@@ -2425,6 +2487,7 @@ export function DataTable( {
 	isLoading = false,
 	loadingLabel,
 	isCompact = false,
+	isMiddle = false,
 } ) {
 	const selectable = Array.isArray( selected ) && onSelect;
 	const allSelected =
@@ -2456,7 +2519,9 @@ export function DataTable( {
 			</p>
 			<table
 				className={
-					'rsk-table' + ( isCompact ? ' rsk-table--compact' : '' )
+					'rsk-table' +
+					( isCompact ? ' rsk-table--compact' : '' ) +
+					( isMiddle ? ' rsk-table--middle' : '' )
 				}
 				aria-busy={ isLoading || undefined }
 			>

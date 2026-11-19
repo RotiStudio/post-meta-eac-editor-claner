@@ -34,8 +34,8 @@
 	white-space: nowrap;
 }
 
-/* Count column: left aligned, with even figures. */
-.rspmeac-count {
+/* Count and Size columns: left aligned, with even figures. */
+.rspmeac-number {
 	font-variant-numeric: tabular-nums;
 }
 

@@ -14,7 +14,8 @@ import {
 	ButtonWithReason,
 	Card,
 	DataTable,
-	Disclosure,
+	DisclosurePanel,
+	DisclosureToggle,
 	DismissibleNotice,
 	EmptyState,
 	IconActions,
@@ -174,6 +175,7 @@ export default function DashboardPage() {
 	);
 	const [ selected, setSelected ] = useState( [] );
 	const [ bulkAction, setBulkAction ] = useState( '' );
+	const [ isSearchOpen, setIsSearchOpen ] = useState( null );
 	const [ editing, setEditing ] = useState( null );
 	// The detail row keeps its form while it collapses after closing.
 	const [ lastEditing, setLastEditing ] = useState( null );
@@ -412,6 +414,13 @@ export default function DashboardPage() {
 	const { query, result } = table;
 	const facets = result ? result.facets : null;
 	const sortDirection = 'desc' === query.order ? 'descending' : 'ascending';
+	// The search panel is open at first while a search is active.
+	const searchOpen =
+		null === isSearchOpen
+			? '' !== query.search ||
+				'' !== query.search_key ||
+				'' !== query.search_source
+			: isSearchOpen;
 	const total = result ? result.total : 0;
 	// The count follows the rows removed by an operation without loading the page again.
 	const totalLabel = fill(
@@ -490,7 +499,7 @@ export default function DashboardPage() {
 		{
 			key: 'count',
 			label: t( 'columnCount' ),
-			className: 'rspmeac-count',
+			className: 'rspmeac-number',
 			isSortable: true,
 			render: ( row ) => (
 				<>
@@ -506,7 +515,7 @@ export default function DashboardPage() {
 		{
 			key: 'size',
 			label: t( 'columnSize' ),
-			isNumeric: true,
+			className: 'rspmeac-number',
 			isSortable: true,
 			render: ( row ) => (
 				<span className="rspmeac-nowrap">{ row.size_label }</span>
@@ -538,7 +547,7 @@ export default function DashboardPage() {
 						},
 						{
 							label: t( 'actionSearchReplace' ),
-							icon: 'search',
+							icon: 'controls-repeat',
 							disabled: '' !== busyReason,
 							onClick: () =>
 								setEditing( { key: row.id, mode: 'replace' } ),
@@ -555,7 +564,8 @@ export default function DashboardPage() {
 						},
 						{
 							label: t( 'actionDeleteValue' ),
-							icon: 'editor-removeformatting',
+							icon: 'brush',
+							fallbackIcon: 'trash',
 							isDestructive: true,
 							disabled: '' !== busyReason,
 							onClick: () =>
@@ -606,7 +616,20 @@ export default function DashboardPage() {
 			) : null }
 			<OperationNotice state={ runner.state } onClose={ runner.clear } />
 
-			<Card title={ t( 'tableTitle' ) }>
+			<Card
+				title={ t( 'tableTitle' ) }
+				aside={
+					<span className="rsk-muted rsk-table-tools__count">
+						{ selected.length > 0
+							? fill(
+									t( 'selectedAndTotal' ),
+									formatNumber( selected.length ),
+									totalLabel
+								)
+							: totalLabel }
+					</span>
+				}
+			>
 				{ isRunning && 'refresh' !== progress.action ? (
 					<div className="rspmeac-running" aria-busy="true">
 						<p className="screen-reader-text" role="status">
@@ -685,42 +708,39 @@ export default function DashboardPage() {
 					>
 						{ t( 'buttonApply' ) }
 					</ButtonWithReason>
-					<ButtonWithReason
-						variant="secondary"
-						disabledReason={ busyReason }
-						isBusy={ isReading }
-						onClick={ readData }
-						__next40pxDefaultSize
-					>
-						{ t( 'buttonRefreshAll' ) }
-					</ButtonWithReason>
-					<span className="rsk-muted rsk-table-tools__count">
-						{ selected.length > 0
-							? fill(
-									t( 'selectedAndTotal' ),
-									formatNumber( selected.length ),
-									totalLabel
-								)
-							: totalLabel }
-					</span>
+					<div className="rsk-table-tools__end">
+						<DisclosureToggle
+							label={ t( 'searchPanel' ) }
+							startIcon="search"
+							isOpen={ searchOpen }
+							controls="rspmeac-search-panel"
+							onToggle={ () => setIsSearchOpen( ! searchOpen ) }
+						/>
+						<ButtonWithReason
+							variant="secondary"
+							disabledReason={ busyReason }
+							isBusy={ isReading }
+							onClick={ readData }
+							__next40pxDefaultSize
+						>
+							{ t( 'buttonRefreshAll' ) }
+						</ButtonWithReason>
+					</div>
 				</div>
 
-				<Disclosure
-					label={ t( 'searchPanel' ) }
-					initialOpen={
-						'' !== query.search ||
-						'' !== query.search_key ||
-						'' !== query.search_source
-					}
+				<DisclosurePanel
+					id="rspmeac-search-panel"
+					isOpen={ searchOpen }
 				>
 					<AdvancedSearch
 						query={ query }
 						facets={ facets }
 						onSearch={ update }
 					/>
-				</Disclosure>
+				</DisclosurePanel>
 
 				<DataTable
+					isMiddle
 					columns={ columns }
 					rows={ rows }
 					sort={ { key: query.orderby, direction: sortDirection } }

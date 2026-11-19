@@ -52,6 +52,7 @@ export default function InlineEdit( { metaKey, mode, onSubmit, onCancel } ) {
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
 					label={ fill( t( 'labelNewValue' ), metaKey ) }
+					help={ t( 'helpNewValue' ) }
 					value={ newValue }
 					onChange={ setNewValue }
 				/>

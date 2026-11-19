@@ -102,7 +102,7 @@ return array(
 	'cliExamples'                     => __( 'Examples', 'post-meta-eac-rotistudio' ),
 	'cliMore'                         => __( 'Run wp help postmeta-eac followed by a command name to see all its options. On a multisite network, choose the site with --url.', 'post-meta-eac-rotistudio' ),
 	// Post meta table: frame and empty state.
-	'tableTitle'                      => __( 'Post meta', 'post-meta-eac-rotistudio' ),
+	'tableTitle'                      => __( 'Post meta table', 'post-meta-eac-rotistudio' ),
 	'backupNotice'                    => __( 'Always make a backup before modifying or deleting data!', 'post-meta-eac-rotistudio' ),
 	'backupDismissLabel'              => __( 'Close the backup reminder', 'post-meta-eac-rotistudio' ),
 	'backupModalTitle'                => __( 'Make a backup first', 'post-meta-eac-rotistudio' ),
@@ -135,7 +135,6 @@ return array(
 	'labelSearchSource'               => __( 'Source', 'post-meta-eac-rotistudio' ),
 	'labelSearchTerm'                 => __( 'Search term', 'post-meta-eac-rotistudio' ),
 	'buttonSearch'                    => __( 'Search', 'post-meta-eac-rotistudio' ),
-	'buttonResetSearch'               => __( 'Reset search', 'post-meta-eac-rotistudio' ),
 	'optionAll'                       => __( 'All', 'post-meta-eac-rotistudio' ),
 	'optionNoValue'                   => __( 'No value', 'post-meta-eac-rotistudio' ),
 	'columnMetaKey'                   => __( 'Meta key', 'post-meta-eac-rotistudio' ),
@@ -179,6 +178,7 @@ return array(
 	'actionRefresh'                   => __( 'Refresh data', 'post-meta-eac-rotistudio' ),
 	/* translators: %s: meta key. */
 	'labelNewValue'                   => __( 'New value of %s', 'post-meta-eac-rotistudio' ),
+	'helpNewValue'                    => __( 'Continue shows a preview first: every value of this meta key in every post is replaced with this text (trashed and auto-draft posts are left out). Nothing changes until you confirm it.', 'post-meta-eac-rotistudio' ),
 	'labelSearchFor'                  => __( 'Search for', 'post-meta-eac-rotistudio' ),
 	'labelReplaceWith'                => __( 'Replace with', 'post-meta-eac-rotistudio' ),
 	'labelReplaceKeys'                => __( 'Also replace in names (array keys)', 'post-meta-eac-rotistudio' ),

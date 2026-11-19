@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T19:26:54+00:00\n"
+"POT-Creation-Date: 2026-11-19T10:18:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-meta-eac-rotistudio\n"
@@ -39,49 +39,50 @@ msgstr ""
 msgid "https://rotistudio.com"
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:84
-#: admin/class-rspmeac-admin.php:85
-#: admin/class-rspmeac-admin.php:143
+#: admin/class-rspmeac-admin.php:90
+#: admin/class-rspmeac-admin.php:91
+#: admin/class-rspmeac-admin.php:149
 msgid "Post Meta EAC"
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:144
-#: admin/strings.php:159
+#: admin/class-rspmeac-admin.php:150
+#: admin/strings.php:158
 msgid "Loading…"
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:150
+#: admin/class-rspmeac-admin.php:156
 msgid "Post Meta EAC needs JavaScript. Turn on JavaScript in your browser and reload the page."
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:155
+#: admin/class-rspmeac-admin.php:161
 msgid "The admin screen of Post Meta EAC is missing its built files. Reinstall the plugin."
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:170
-#: admin/class-rspmeac-admin.php:256
+#: admin/class-rspmeac-admin.php:176
+#: admin/class-rspmeac-admin.php:271
+#: admin/strings.php:105
 msgid "Post meta table"
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:175
-#: admin/class-rspmeac-admin.php:257
+#: admin/class-rspmeac-admin.php:181
+#: admin/class-rspmeac-admin.php:272
 #: admin/strings.php:21
 msgid "Settings"
 msgstr ""
 
-#: admin/class-rspmeac-admin.php:180
-#: admin/class-rspmeac-admin.php:258
+#: admin/class-rspmeac-admin.php:186
+#: admin/class-rspmeac-admin.php:273
 msgid "Help"
 msgstr ""
 
 #. translators: %s: version number.
-#: admin/class-rspmeac-admin.php:229
+#: admin/class-rspmeac-admin.php:235
 #, php-format
 msgid "Version %s"
 msgstr ""
 
 #. translators: %s: version number.
-#: admin/class-rspmeac-admin.php:231
+#: admin/class-rspmeac-admin.php:237
 #, php-format
 msgid "Post Meta Editor and Cleaner %s by RotiStudio"
 msgstr ""
@@ -311,7 +312,7 @@ msgid "What are the Edit actions (Overwrite, Search and replace)?"
 msgstr ""
 
 #: admin/strings.php:76
-#: admin/strings.php:175
+#: admin/strings.php:174
 msgid "Overwrite"
 msgstr ""
 
@@ -415,10 +416,6 @@ msgstr ""
 msgid "Run wp help postmeta-eac followed by a command name to see all its options. On a multisite network, choose the site with --url."
 msgstr ""
 
-#: admin/strings.php:105
-msgid "Post meta"
-msgstr ""
-
 #: admin/strings.php:106
 msgid "Always make a backup before modifying or deleting data!"
 msgstr ""
@@ -474,17 +471,17 @@ msgid "Bulk actions"
 msgstr ""
 
 #: admin/strings.php:122
-#: admin/strings.php:179
+#: admin/strings.php:178
 msgid "Refresh data"
 msgstr ""
 
 #: admin/strings.php:123
-#: admin/strings.php:177
+#: admin/strings.php:176
 msgid "Delete (key + value)"
 msgstr ""
 
 #: admin/strings.php:124
-#: admin/strings.php:178
+#: admin/strings.php:177
 msgid "Delete (value only)"
 msgstr ""
 
@@ -506,23 +503,23 @@ msgid "What do you want to search in?"
 msgstr ""
 
 #: admin/strings.php:129
-#: admin/strings.php:139
+#: admin/strings.php:138
 msgid "All"
 msgstr ""
 
 #: admin/strings.php:130
 #: admin/strings.php:133
-#: admin/strings.php:141
+#: admin/strings.php:140
 msgid "Meta key"
 msgstr ""
 
 #: admin/strings.php:131
-#: admin/strings.php:143
+#: admin/strings.php:142
 msgid "Post type"
 msgstr ""
 
 #: admin/strings.php:132
-#: admin/strings.php:147
+#: admin/strings.php:146
 msgid "Field content"
 msgstr ""
 
@@ -531,7 +528,7 @@ msgid "Start typing and pick a key from the list; leave empty to search all keys
 msgstr ""
 
 #: admin/strings.php:135
-#: admin/strings.php:142
+#: admin/strings.php:141
 msgid "Source"
 msgstr ""
 
@@ -539,93 +536,89 @@ msgstr ""
 msgid "Search term"
 msgstr ""
 
-#: admin/strings.php:138
-msgid "Reset search"
-msgstr ""
-
-#: admin/strings.php:140
+#: admin/strings.php:139
 msgid "No value"
 msgstr ""
 
-#: admin/strings.php:144
+#: admin/strings.php:143
 msgid "Count"
 msgstr ""
 
-#: admin/strings.php:145
+#: admin/strings.php:144
 msgid "Size"
 msgstr ""
 
-#: admin/strings.php:146
+#: admin/strings.php:145
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: column name.
-#: admin/strings.php:149
+#: admin/strings.php:148
 #, php-format
 msgid "Filter %s"
 msgstr ""
 
 #. translators: %s: column name.
-#: admin/strings.php:151
+#: admin/strings.php:150
 #, php-format
 msgid "Filter %s (active)"
 msgstr ""
 
-#: admin/strings.php:152
+#: admin/strings.php:151
 msgid "Meta key contains"
 msgstr ""
 
-#: admin/strings.php:153
+#: admin/strings.php:152
 msgid "Post type contains"
 msgstr ""
 
-#: admin/strings.php:154
+#: admin/strings.php:153
 msgid "Type at least 2 characters."
 msgstr ""
 
-#: admin/strings.php:155
+#: admin/strings.php:154
 msgid "Select all meta keys on this page"
 msgstr ""
 
 #. translators: %s: meta key.
-#: admin/strings.php:157
+#: admin/strings.php:156
 #, php-format
 msgid "Select %s"
 msgstr ""
 
-#: admin/strings.php:158
+#: admin/strings.php:157
 msgid "No meta key matches the search and filters. Change or reset them."
 msgstr ""
 
-#: admin/strings.php:160
+#: admin/strings.php:159
 msgid "Pages of the post meta table"
 msgstr ""
 
-#: admin/strings.php:161
+#: admin/strings.php:160
 msgid "Previous"
 msgstr ""
 
-#: admin/strings.php:162
+#: admin/strings.php:161
 msgid "Next"
 msgstr ""
 
 #. translators: %s: page number.
-#: admin/strings.php:164
+#: admin/strings.php:163
 #, php-format
 msgid "Page %s"
 msgstr ""
 
-#: admin/strings.php:165
+#: admin/strings.php:164
 msgid "Go to page"
 msgstr ""
 
-#: admin/strings.php:166
+#: admin/strings.php:165
 msgid "Go"
 msgstr ""
 
 #. translators: %s: number of meta keys (one).
 #. translators: %s: number of items.
-#: admin/strings.php:168
+#: admin/strings.php:167
 #: includes/rest/class-rspmeac-rest-controller.php:565
 #, php-format
 msgid "%s item"
@@ -634,25 +627,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of meta keys (more than one, or none).
-#: admin/strings.php:170
+#: admin/strings.php:169
 #, php-format
 msgid "%s items"
 msgstr ""
 
 #. translators: %s: number of selected meta keys.
-#: admin/strings.php:172
+#: admin/strings.php:171
 #, php-format
 msgid "Selected: %s"
 msgstr ""
 
-#: admin/strings.php:176
+#: admin/strings.php:175
 msgid "Search and replace"
 msgstr ""
 
 #. translators: %s: meta key.
-#: admin/strings.php:181
+#: admin/strings.php:180
 #, php-format
 msgid "New value of %s"
+msgstr ""
+
+#: admin/strings.php:181
+msgid "Continue shows a preview first: every value of this meta key in every post is replaced with this text (trashed and auto-draft posts are left out). Nothing changes until you confirm it."
 msgstr ""
 
 #: admin/strings.php:182

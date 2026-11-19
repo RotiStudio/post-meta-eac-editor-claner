@@ -2,7 +2,7 @@
 Contributors: rtomo, rotistudio
 Tags: post meta, cleanup, database, optimization, editor
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.0.0
 License: GPLv2 or later
@@ -119,6 +119,7 @@ By default, users with the `manage_post_meta_cleanup` capability (administrators
 * New: a running operation can be stopped after the current batch; the meta key is free again at once.
 * New: the table loads page by page without reloading the screen; sorting, column filters, searching and paging keep working for thousands of meta keys, and the meta key search field suggests keys while you type.
 * New: the backup reminder can be closed per user after a confirmation.
+* Compatibility: tested with WordPress 7.2.
 * New: on WordPress 7.2 and later the admin screen uses WordPress's new admin icons (Overwrite: comment edit icon, Delete value: brush); earlier versions keep the Dashicons. The pager's Previous and Next are arrow buttons.
 * New: "Full width" setting: the plugin page can use the whole width of the screen.
 * New: "Keep settings and data when the plugin is deleted" setting (on by default). The old "Delete plugin data" checkbox is migrated automatically. Temporary data is always removed on uninstall.

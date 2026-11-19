@@ -243,12 +243,12 @@ final class RSPMEAC_Admin {
 			// BCP 47 tag of the user's language, for number formatting in the browser.
 			'locale'                => str_replace( '_', '-', get_user_locale() ),
 			// WordPress 7.2+ admin icons instead of Dashicons (empty before 7.2): Overwrite uses the
-			// comment-edit-link icon of @wordpress/icons, Delete value the brush.
+			// comment-edit-link icon of @wordpress/icons, Delete value the brush (the trash Dashicon before 7.2).
 			'kitIcons'              => RSPMEAC_Kit::icons(
-				array( 'edit', 'search', 'update', 'editor-removeformatting', 'trash' ),
+				array( 'edit', 'search', 'update', 'controls-repeat', 'trash' ),
 				array(
-					'edit'                    => self::ICON_COMMENT_EDIT_LINK,
-					'editor-removeformatting' => 'core-admin/brush',
+					'edit'  => self::ICON_COMMENT_EDIT_LINK,
+					'brush' => 'core-admin/brush',
 				)
 			),
 			'filterMinLength'       => RSPMEAC_Meta_Query::FILTER_MIN_LENGTH,

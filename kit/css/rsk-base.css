@@ -136,6 +136,11 @@
 	align-items: center;
 }
 
+/* Right end of the title row (Card aside), for example a count. */
+.rsk-card__aside {
+	margin-left: auto;
+}
+
 .rsk-card__title {
 	margin: 0;
 	padding: 0;
@@ -489,6 +494,10 @@
    panel opens under it. */
 .rsk-disclosure__toggle.components-button {
 	justify-self: start;
+}
+
+.rsk-disclosure__start-icon {
+	margin-right: 4px;
 }
 
 .rsk-disclosure__panel {

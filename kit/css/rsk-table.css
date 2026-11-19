@@ -9,6 +9,15 @@
 	margin-bottom: 12px;
 }
 
+/* A group at the right end of the toolbar (search, refresh …). */
+.rsk-table-tools__end {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-left: auto;
+}
+
 .rsk-table-tools__count {
 	margin-left: auto;
 	font-variant-numeric: tabular-nums;
@@ -76,6 +85,11 @@
 .rsk-app .rsk-icon-actions .components-button:hover:not(:disabled) {
 	border-radius: var(--rsk-radius-control);
 	box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+/* Vertically centred cells (isMiddle). */
+.rsk-table--middle tbody td {
+	vertical-align: middle;
 }
 
 /* Compact view (isCompact): less padding, lower rows; the Actions column

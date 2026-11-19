@@ -10,7 +10,12 @@ import {
 	SelectControl,
 	TextControl,
 } from '@wordpress/components';
-import { AsyncCombobox, ButtonRow, Grid } from '../../kit/js/components';
+import {
+	AsyncCombobox,
+	ButtonRow,
+	Grid,
+	KitIcon,
+} from '../../kit/js/components';
 import { t, pageData } from '../strings';
 import { request } from '../api';
 
@@ -119,7 +124,12 @@ export default function AdvancedSearch( { query, facets, onSearch } ) {
 				/>
 			</Grid>
 			<ButtonRow>
-				<Button variant="secondary" type="submit" __next40pxDefaultSize>
+				<Button
+					variant="secondary"
+					type="submit"
+					icon={ <KitIcon icon="search" /> }
+					__next40pxDefaultSize
+				>
 					{ t( 'buttonSearch' ) }
 				</Button>
 				<Button
@@ -127,7 +137,7 @@ export default function AdvancedSearch( { query, facets, onSearch } ) {
 					onClick={ reset }
 					__next40pxDefaultSize
 				>
-					{ t( 'buttonResetSearch' ) }
+					{ t( 'buttonCancel' ) }
 				</Button>
 			</ButtonRow>
 		</form>
