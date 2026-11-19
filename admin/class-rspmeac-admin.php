@@ -35,6 +35,12 @@ final class RSPMEAC_Admin {
 	const HANDLE = 'post-meta-eac-rotistudio';
 
 	/**
+	 * The comment-edit-link icon of @wordpress/icons (GPL-2.0-or-later); WordPress
+	 * core has it only in JavaScript, not in its PHP icon registry.
+	 */
+	const ICON_COMMENT_EDIT_LINK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="fill: none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M13.25 6.5V5.25C13.25 4.97386 13.0261 4.75 12.75 4.75H5.25C4.97386 4.75 4.75 4.97386 4.75 5.25V13.0086C4.75 13.0977 4.85771 13.1423 4.92071 13.0793L7 11H8.5"/><path d="M7 19.25H14"/><path d="M12 15L9.5 15.5L10 13L18 5L20 7L12 15Z" fill="currentColor"/></svg>';
+
+	/**
 	 * Tabs of the plugin's own app.
 	 */
 	const TABS = array( 'dashboard', 'settings', 'help' );
@@ -236,6 +242,15 @@ final class RSPMEAC_Admin {
 			'backupNoticeDismissed' => RSPMEAC_REST_Controller::is_backup_notice_dismissed(),
 			// BCP 47 tag of the user's language, for number formatting in the browser.
 			'locale'                => str_replace( '_', '-', get_user_locale() ),
+			// WordPress 7.2+ admin icons instead of Dashicons (empty before 7.2): Overwrite uses the
+			// comment-edit-link icon of @wordpress/icons, Delete value the brush.
+			'kitIcons'              => RSPMEAC_Kit::icons(
+				array( 'edit', 'search', 'update', 'editor-removeformatting', 'trash' ),
+				array(
+					'edit'                    => self::ICON_COMMENT_EDIT_LINK,
+					'editor-removeformatting' => 'core-admin/brush',
+				)
+			),
 			'filterMinLength'       => RSPMEAC_Meta_Query::FILTER_MIN_LENGTH,
 			'searchMaxLength'       => RSPMEAC_Meta_Query::SEARCH_MAX_LENGTH,
 			'itemsPerPage'          => array(

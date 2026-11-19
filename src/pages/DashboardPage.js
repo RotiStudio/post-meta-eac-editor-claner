@@ -443,9 +443,7 @@ export default function DashboardPage() {
 				'' !== query.filter_meta_key
 			),
 			render: ( row ) => (
-				<code className="rsk-table__primary rspmeac-key">
-					{ row.meta_key }
-				</code>
+				<span className="rspmeac-key">{ row.meta_key }</span>
 			),
 		},
 		{
@@ -492,7 +490,7 @@ export default function DashboardPage() {
 		{
 			key: 'count',
 			label: t( 'columnCount' ),
-			isNumeric: true,
+			className: 'rspmeac-count',
 			isSortable: true,
 			render: ( row ) => (
 				<>

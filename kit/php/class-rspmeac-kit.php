@@ -22,7 +22,7 @@ class RSPMEAC_Kit {
 	 *
 	 * @var string
 	 */
-	const VERSION = '0.3.2';
+	const VERSION = '0.3.3';
 
 	/**
 	 * Kit stylesheets and their kit dependencies. Every part depends on `tokens`.
@@ -237,6 +237,50 @@ class RSPMEAC_Kit {
 		}
 
 		return true;
+	}
+
+	/**
+	 * The Dashicons the kit components draw (KitIcon).
+	 */
+	const ICONS = array( 'warning', 'lock', 'info-outline', 'yes-alt', 'no-alt', 'trash', 'plus-alt2', 'filter', 'media-default', 'upload', 'arrow-up-alt2', 'arrow-down-alt2', 'arrow-left-alt2', 'arrow-right-alt2' );
+
+	/**
+	 * The WordPress 7.2+ admin icons that replace Dashicons, for KitIcon (setKitIcons() in JavaScript).
+	 *
+	 * On WordPress 7.2 and later every Dashicon name that core maps to a
+	 * `core-admin` icon gets that icon's SVG markup; before 7.2 the result is
+	 * empty and the kit keeps drawing Dashicons. $replacements gives another
+	 * icon for a Dashicon on 7.2+ only: a registered icon name (for example
+	 * `editor-removeformatting` => `core-admin/brush`), or the SVG markup of an
+	 * icon core has only in JavaScript (@wordpress/icons), kept in the plugin.
+	 *
+	 * @param array<int, string>    $dashicons    Dashicon names the plugin's own screens use (without `dashicons-`).
+	 * @param array<string, string> $replacements Dashicon name => namespaced icon name or `<svg …>` markup.
+	 * @return array<string, string> Dashicon name => SVG markup.
+	 */
+	public static function icons( array $dashicons = array(), array $replacements = array() ) {
+		if ( ! function_exists( 'wp_get_icon' ) || ! class_exists( 'WP_Icons_Registry' ) || ! method_exists( 'WP_Icons_Registry', 'get_admin_icon_name_for_dashicon' ) ) {
+			return array();
+		}
+
+		$rspmeac_registry = WP_Icons_Registry::get_instance();
+		$rspmeac_icons    = array();
+		foreach ( array_unique( array_merge( self::ICONS, $dashicons, array_keys( $replacements ) ) ) as $rspmeac_dashicon ) {
+			$rspmeac_name = isset( $replacements[ $rspmeac_dashicon ] )
+				? $replacements[ $rspmeac_dashicon ]
+				: $rspmeac_registry->get_admin_icon_name_for_dashicon( 'dashicons-' . $rspmeac_dashicon );
+			if ( ! is_string( $rspmeac_name ) || '' === $rspmeac_name ) {
+				continue;
+			}
+			$rspmeac_svg = 0 === strpos( trim( $rspmeac_name ), '<svg' )
+				? trim( $rspmeac_name )
+				: trim( (string) wp_get_icon( $rspmeac_name, array( 'size' => null ) ) );
+			if ( 0 === strpos( $rspmeac_svg, '<svg' ) ) {
+				$rspmeac_icons[ $rspmeac_dashicon ] = $rspmeac_svg;
+			}
+		}
+
+		return $rspmeac_icons;
 	}
 
 	/**

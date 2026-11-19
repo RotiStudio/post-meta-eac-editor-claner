@@ -355,13 +355,18 @@ a.rsk-table__primary:hover {
 
 /* Filter icon: small and light gray; green on hover and while filtered
    (with a dot, so it does not rely on color alone). */
-.rsk-table__filter .dashicons-filter {
+.rsk-table__filter :is(.dashicons-filter, .rsk-icon--filter) {
 	color: var(--rsk-gray-500);
 	font-size: 14px;
 }
 
+.rsk-table__filter .rsk-icon--filter svg {
+	width: 16px;
+	height: 16px;
+}
+
 .rsk-table__filter
-.components-button:is(:hover, .is-filtered) .dashicons-filter {
+.components-button:is(:hover, .is-filtered) :is(.dashicons-filter, .rsk-icon--filter) {
 	color: var(--rsk-green-700);
 }
 

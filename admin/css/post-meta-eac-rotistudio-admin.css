@@ -34,6 +34,11 @@
 	white-space: nowrap;
 }
 
+/* Count column: left aligned, with even figures. */
+.rspmeac-count {
+	font-variant-numeric: tabular-nums;
+}
+
 /* Meta keys and stored values can be long strings without spaces. */
 .rspmeac-key,
 .rspmeac-sample {

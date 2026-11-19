@@ -265,7 +265,7 @@
 	font-size: 13px;
 }
 
-.rsk-field-note .dashicon {
+.rsk-field-note :is(.dashicon, .rsk-icon) {
 	flex: none;
 	width: 18px;
 	height: 18px;
@@ -441,7 +441,7 @@
 	text-align: center;
 }
 
-.rsk-dropzone__area > .dashicon {
+.rsk-dropzone__area > :is(.dashicon, .rsk-icon) {
 	width: 32px;
 	height: 32px;
 	color: var(--rsk-green-800);
@@ -456,11 +456,11 @@
 	list-style: none;
 }
 
-.rsk-dropzone__files .is-done .dashicon {
+.rsk-dropzone__files .is-done :is(.dashicon, .rsk-icon) {
 	color: var(--rsk-success);
 }
 
-.rsk-dropzone__files .is-error .dashicon,
+.rsk-dropzone__files .is-error :is(.dashicon, .rsk-icon),
 .rsk-dropzone__files .is-error .rsk-dropzone__message {
 	color: var(--rsk-error);
 }

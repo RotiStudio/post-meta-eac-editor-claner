@@ -114,11 +114,12 @@ By default, users with the `manage_post_meta_cleanup` capability (administrators
 == Changelog ==
 
 = 2.0.0 =
-* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.2). The old separate Settings and Help pages are removed.
+* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.3). The old separate Settings and Help pages are removed.
 * New: every destructive action is confirmed in a dialog with a dry-run preview: how many rows would change or be skipped, with before and after examples, and an optional check of all rows.
 * New: a running operation can be stopped after the current batch; the meta key is free again at once.
 * New: the table loads page by page without reloading the screen; sorting, column filters, searching and paging keep working for thousands of meta keys, and the meta key search field suggests keys while you type.
 * New: the backup reminder can be closed per user after a confirmation.
+* New: on WordPress 7.2 and later the admin screen uses WordPress's new admin icons (Overwrite: comment edit icon, Delete value: brush); earlier versions keep the Dashicons. The pager's Previous and Next are arrow buttons.
 * New: "Full width" setting: the plugin page can use the whole width of the screen.
 * New: "Keep settings and data when the plugin is deleted" setting (on by default). The old "Delete plugin data" checkbox is migrated automatically. Temporary data is always removed on uninstall.
 * Improvement: the plugin logic moved into a service layer with REST routes for the admin screen (rspmeac/v1). The routes accept only the logged-in admin screen (session cookie and nonce); application passwords and token logins are refused.

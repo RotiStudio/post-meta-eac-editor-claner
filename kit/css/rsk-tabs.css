@@ -41,7 +41,7 @@
 	font-weight: 600;
 }
 
-.rsk-tabs__icon.dashicon {
+.rsk-tabs__icon:is(.dashicon, .rsk-icon) {
 	flex: none;
 	width: 20px;
 	height: 20px;

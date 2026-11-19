@@ -9,6 +9,23 @@
 	line-height: 1.5;
 }
 
+/* WordPress 7.2+ admin icons drawn instead of Dashicons (KitIcon): the SVG
+   fills its box like a Dashicon (20px unless a rule sets the box). */
+.rsk-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	vertical-align: middle;
+}
+
+.rsk-icon svg {
+	width: 100%;
+	height: 100%;
+}
+
 /* Full width (FluidWidthToggle): the page fills the screen. Switching it
    eases the width instead of jumping (not on page load, and not with reduced
    motion). */

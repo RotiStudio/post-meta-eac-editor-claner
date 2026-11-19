@@ -47,6 +47,53 @@ function useUniqueId( prefix ) {
 }
 
 /**
+ * SVG markup of the WordPress 7.2+ admin icons by Dashicon name, set by the plugin from
+ * `<Prefix>_Kit::icons()` (empty before WordPress 7.2: the Dashicons stay).
+ *
+ * @type {Object<string, string>}
+ */
+let kitIcons = {};
+
+/**
+ * Sets the icons the kit draws instead of Dashicons (call once, before the app renders).
+ *
+ * @param {Object<string, string>} icons Dashicon name => SVG markup from WordPress core (`wp_get_icon()`).
+ */
+export function setKitIcons( icons ) {
+	kitIcons = icons && 'object' === typeof icons ? icons : {};
+}
+
+/**
+ * An icon by its Dashicon name: the WordPress 7.2+ admin icon when the plugin set one, otherwise the Dashicon.
+ *
+ * @param {Object} props
+ * @param {string} props.icon        Dashicon name (without `dashicons-`).
+ * @param {string} [props.className] Extra class names.
+ * @return {Element} Icon.
+ */
+export function KitIcon( { icon, className } ) {
+	const svg = kitIcons[ icon ];
+
+	if ( 'string' === typeof svg && svg.startsWith( '<svg' ) ) {
+		return (
+			<span
+				className={
+					'rsk-icon rsk-icon--' +
+					icon +
+					( className ? ' ' + className : '' )
+				}
+				aria-hidden="true"
+				// The markup is WordPress core's own icon SVG (wp_get_icon()), printed by PHP.
+
+				dangerouslySetInnerHTML={ { __html: svg } }
+			/>
+		);
+	}
+
+	return <Dashicon className={ className } icon={ icon } />;
+}
+
+/**
  * Returns the URL when it is safe for an href (http, https, mailto, relative or a fragment), otherwise `#`.
  * Every link the kit renders goes through it, so a `javascript:` URL from stored data can never run.
  *
@@ -476,7 +523,7 @@ export function FieldNote( { status = 'warning', children } ) {
 
 	return (
 		<p className={ 'rsk-field-note is-' + status }>
-			<Dashicon icon={ icons[ status ] || 'warning' } />
+			<KitIcon icon={ icons[ status ] || 'warning' } />
 			{ children }
 		</p>
 	);
@@ -497,7 +544,7 @@ export function HelpTip( { text, label, href } ) {
 			<Button
 				className="rsk-help-tip"
 				size="small"
-				icon={ <Dashicon icon="info-outline" /> }
+				icon={ <KitIcon icon="info-outline" /> }
 				label={ label }
 				href={ href ? safeUrl( href ) : undefined }
 				target={ href ? '_blank' : undefined }
@@ -657,7 +704,7 @@ export function UpsellCard( {
 			{ dismissLabel ? (
 				<Button
 					className="rsk-upsell__dismiss"
-					icon={ <Dashicon icon="no-alt" /> }
+					icon={ <KitIcon icon="no-alt" /> }
 					label={ dismissLabel }
 					onClick={ () => {
 						setIsVisible( false );
@@ -886,7 +933,7 @@ export function Disclosure( { label, initialOpen = false, children } ) {
 				className="rsk-disclosure__toggle"
 				variant="tertiary"
 				icon={
-					<Dashicon
+					<KitIcon
 						icon={ isOpen ? 'arrow-up-alt2' : 'arrow-down-alt2' }
 					/>
 				}
@@ -1351,7 +1398,7 @@ export function Repeater( {
 							</div>
 							<Button
 								className="rsk-repeater__remove"
-								icon={ <Dashicon icon="trash" /> }
+								icon={ <KitIcon icon="trash" /> }
 								label={ removeLabel( index ) }
 								isDestructive
 								onClick={ () => remove( item.id ) }
@@ -1366,7 +1413,7 @@ export function Repeater( {
 			<Button
 				ref={ addButton }
 				variant="secondary"
-				icon={ <Dashicon icon="plus-alt2" /> }
+				icon={ <KitIcon icon="plus-alt2" /> }
 				onClick={ () => onChange( [ ...items, createItem() ] ) }
 				__next40pxDefaultSize
 			>
@@ -1506,7 +1553,7 @@ export function ActionButton( {
 			>
 				{ isRunning ? <Spinner /> : null }
 				{ icons[ state.status ] ? (
-					<Dashicon icon={ icons[ state.status ] } />
+					<KitIcon icon={ icons[ state.status ] } />
 				) : null }
 				{ state.message }
 			</span>
@@ -1873,7 +1920,7 @@ function TabContent( { tab } ) {
 	return (
 		<>
 			{ tab.icon ? (
-				<Dashicon className="rsk-tabs__icon" icon={ tab.icon } />
+				<KitIcon className="rsk-tabs__icon" icon={ tab.icon } />
 			) : null }
 			{ tab.label }
 			{ undefined !== tab.count ? (
@@ -2136,11 +2183,11 @@ export function Pagination( {
 			<Button
 				variant="tertiary"
 				size="compact"
+				icon={ <KitIcon icon="arrow-left-alt2" /> }
+				label={ previousLabel }
 				disabled={ current <= 1 }
 				onClick={ () => goTo( current - 1 ) }
-			>
-				{ previousLabel }
-			</Button>
+			/>
 			{ pageWindow( current, total, siblings ).map( ( page, index ) =>
 				null === page ? (
 					<span
@@ -2166,11 +2213,11 @@ export function Pagination( {
 			<Button
 				variant="tertiary"
 				size="compact"
+				icon={ <KitIcon icon="arrow-right-alt2" /> }
+				label={ nextLabel }
 				disabled={ current >= total }
 				onClick={ () => goTo( current + 1 ) }
-			>
-				{ nextLabel }
-			</Button>
+			/>
 			{ jumpLabel ? (
 				<form
 					className="rsk-pagination__jump"
@@ -2232,7 +2279,7 @@ function ColumnFilter( { label, isActive, children } ) {
 					className={ isActive ? 'is-filtered' : undefined }
 					icon={
 						<>
-							<Dashicon icon="filter" />
+							<KitIcon icon="filter" />
 							{ isActive ? (
 								<span
 									className="rsk-table__filter-dot"
@@ -2322,7 +2369,7 @@ export function IconActions( { actions } ) {
 				<Button
 					key={ action.label }
 					size="compact"
-					icon={ <Dashicon icon={ action.icon } /> }
+					icon={ <KitIcon icon={ action.icon } /> }
 					label={ action.label }
 					showTooltip
 					isDestructive={ action.isDestructive }
@@ -2915,13 +2962,13 @@ export function FileField( {
 			<legend className="rsk-file__label">{ label }</legend>
 			{ file ? (
 				<div className="rsk-file__chosen">
-					<Dashicon icon="media-default" />
+					<KitIcon icon="media-default" />
 					<span className="rsk-file__name">{ file.name }</span>
 					<span className="rsk-muted">
 						{ formatFileSize( file.size ) }
 					</span>
 					<Button
-						icon={ <Dashicon icon="trash" /> }
+						icon={ <KitIcon icon="trash" /> }
 						label={ removeLabel }
 						isDestructive
 						size="small"
@@ -3051,7 +3098,7 @@ export function DropZoneUpload( {
 			<legend className="rsk-file__label">{ label }</legend>
 			<div className="rsk-dropzone__area">
 				<DropZone onFilesDrop={ add } />
-				<Dashicon icon="upload" />
+				<KitIcon icon="upload" />
 				<span>{ instructions }</span>
 				<FormFileUpload
 					__next40pxDefaultSize
@@ -3074,7 +3121,7 @@ export function DropZoneUpload( {
 							{ 'uploading' === item.status ? (
 								<Spinner />
 							) : (
-								<Dashicon icon={ icons[ item.status ] } />
+								<KitIcon icon={ icons[ item.status ] } />
 							) }
 							<span className="rsk-file__name">
 								{ item.name }
@@ -3191,7 +3238,7 @@ export function MediaField( {
 							alt={ labels.preview }
 						/>
 					) : (
-						<Dashicon icon="media-default" />
+						<KitIcon icon="media-default" />
 					) }
 					<span className="rsk-file__name">{ value.filename }</span>
 				</div>
