@@ -35,10 +35,34 @@ function rspmeac_get_capability() {
 }
 
 /**
+ * Whether a user may write new meta values (overwrite, search and replace).
+ *
+ * A written value reaches the front end through themes, page builders and
+ * core caches that print it unescaped (for example _oembed_* meta), so a
+ * user without 'unfiltered_html' (site administrators on multisite, every
+ * user under DISALLOW_UNFILTERED_HTML) could store script through this
+ * plugin. Deleting is not affected.
+ *
+ * Part of the public API (see RSPMEAC_API): add-ons that run value-writing
+ * operations for a user check it, like the plugin's REST routes do.
+ *
+ * @since 2.0.1
+ *
+ * @param int $user_id User id; the current user when 0 or missing.
+ * @return bool
+ */
+function rspmeac_user_can_write_values( $user_id = 0 ) {
+	$rspmeac_user_id = $user_id > 0 ? (int) $user_id : get_current_user_id();
+
+	return user_can( $rspmeac_user_id, 'unfiltered_html' );
+}
+
+/**
  * Normalize a meta key from request input for prepared SQL / meta API use.
  *
  * Preserves the key verbatim (no sanitize_text_field) so DB matches succeed,
- * but rejects invalid UTF-8 and strips null bytes.
+ * but rejects invalid UTF-8 and keys longer than the column (255
+ * characters), and strips null bytes.
  *
  * @param mixed $raw Raw input value.
  * @return string Normalized meta key, or empty string when invalid.
@@ -53,7 +77,13 @@ function rspmeac_normalize_meta_key( $raw ) {
 		return '';
 	}
 
-	return str_replace( "\0", '', $rspmeac_key );
+	$rspmeac_key = str_replace( "\0", '', $rspmeac_key );
+
+	// The meta_key column holds 255 characters: a longer key cannot exist, and
+	// requests with 500 huge keys would only cost queries.
+	$rspmeac_length = function_exists( 'mb_strlen' ) ? mb_strlen( $rspmeac_key, 'UTF-8' ) : strlen( $rspmeac_key );
+
+	return $rspmeac_length > 255 ? '' : $rspmeac_key;
 }
 
 /**

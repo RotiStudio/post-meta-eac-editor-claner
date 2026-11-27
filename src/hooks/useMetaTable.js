@@ -3,7 +3,6 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
-import { addQueryArgs } from '@wordpress/url';
 import { request } from '../api';
 
 /**
@@ -144,7 +143,8 @@ export default function useMetaTable( enabled ) {
 		setIsLoading( true );
 		writeUrl( query );
 
-		request( addQueryArgs( '/meta-keys', restArgs( query ) ) )
+		// POST: a search text in stored values must not reach access logs.
+		request( '/meta-keys', { method: 'POST', data: restArgs( query ) } )
 			.then( ( response ) => {
 				// An older answer that arrives late is ignored.
 				if ( id !== latest.current ) {

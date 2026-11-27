@@ -131,16 +131,19 @@ final class RSPMEAC_Overview {
 
 		// One grouped scan: per meta_key + post_type counts, and byte size that is
 		// later summed per meta_key. COUNT(DISTINCT ...) counts posts, not rows.
+		// Keys are grouped by their bytes: the column collation would merge
+		// "_price", "_Price" and "_price " into one row, although they are
+		// separate keys (MIN() returns the exact spelling of each group).
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin overview rebuild; result cached in a transient.
 		$rspmeac_type_rows = $wpdb->get_results(
-			"SELECT pm.meta_key, p.post_type,
+			"SELECT MIN(pm.meta_key) AS meta_key, p.post_type,
 				COUNT(DISTINCT CASE WHEN pm.meta_value != '' THEN pm.post_id END) AS cnt,
 				SUM(LENGTH(pm.meta_key) + IFNULL(LENGTH(pm.meta_value), 0)) AS bytes
 			FROM {$wpdb->postmeta} pm
 			INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 			WHERE p.post_status NOT IN ('trash', 'auto-draft')
-			GROUP BY pm.meta_key, p.post_type
-			ORDER BY pm.meta_key ASC, p.post_type ASC"
+			GROUP BY CAST(pm.meta_key AS BINARY), p.post_type
+			ORDER BY MIN(pm.meta_key) ASC, p.post_type ASC"
 		);
 
 		$rspmeac_overview = array(
@@ -239,9 +242,11 @@ final class RSPMEAC_Overview {
 					FROM {$wpdb->postmeta} pm
 					INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 					WHERE pm.meta_key = %s
+					AND CAST(pm.meta_key AS BINARY) = %s
 					AND pm.meta_value != ''
 					AND p.post_status NOT IN ('trash', 'auto-draft')
 					LIMIT 1",
+					$rspmeac_key,
 					$rspmeac_key
 				)
 			);
@@ -342,15 +347,15 @@ final class RSPMEAC_Overview {
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- IN() placeholder count is built from array_fill(); every value is passed to prepare().
 		$rspmeac_type_query = $wpdb->prepare(
-			"SELECT pm.meta_key, p.post_type,
+			"SELECT MIN(pm.meta_key) AS meta_key, p.post_type,
 				COUNT(DISTINCT CASE WHEN pm.meta_value != '' THEN pm.post_id END) AS cnt,
 				SUM(LENGTH(pm.meta_key) + IFNULL(LENGTH(pm.meta_value), 0)) AS bytes
 			FROM {$wpdb->postmeta} pm
 			INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 			WHERE pm.meta_key IN ( $rspmeac_placeholders )
 			AND p.post_status NOT IN ('trash', 'auto-draft')
-			GROUP BY pm.meta_key, p.post_type
-			ORDER BY pm.meta_key ASC, p.post_type ASC",
+			GROUP BY CAST(pm.meta_key AS BINARY), p.post_type
+			ORDER BY MIN(pm.meta_key) ASC, p.post_type ASC",
 			$rspmeac_keys
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
@@ -363,7 +368,14 @@ final class RSPMEAC_Overview {
 		$rspmeac_found_counts = array();
 		$rspmeac_found_sizes  = array();
 
+		// IN() matches case- and accent-insensitively: rows of other spellings
+		// ("_Price" for "_price") are other keys, refreshed on their own.
+		$rspmeac_wanted = array_fill_keys( $rspmeac_keys, true );
+
 		foreach ( (array) $rspmeac_type_rows as $rspmeac_row ) {
+			if ( ! isset( $rspmeac_wanted[ $rspmeac_row->meta_key ] ) ) {
+				continue;
+			}
 			if ( ! isset( $rspmeac_found_types[ $rspmeac_row->meta_key ] ) ) {
 				$rspmeac_found_types[ $rspmeac_row->meta_key ]  = array();
 				$rspmeac_found_counts[ $rspmeac_row->meta_key ] = array();

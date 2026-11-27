@@ -27,6 +27,17 @@ final class RSPMEAC_Lock {
 	const OVERVIEW_WRITE = 'rspmeac_lock_overview_write';
 
 	/**
+	 * Lock of a search in stored values (a full scan of the postmeta table):
+	 * one at a time per site, so parallel searches cannot pile up scans.
+	 */
+	const FIELD_SEARCH = 'rspmeac_lock_field_search';
+
+	/**
+	 * Abandon timeout of the field search lock, in seconds.
+	 */
+	const FIELD_SEARCH_TTL = 120;
+
+	/**
 	 * Seconds after which a batch lock counts as abandoned (the request that held it died).
 	 */
 	const TTL = 300;
@@ -78,6 +89,10 @@ final class RSPMEAC_Lock {
 	public static function ttl( $name ) {
 		if ( self::OVERVIEW === $name ) {
 			return self::OVERVIEW_TTL;
+		}
+
+		if ( self::FIELD_SEARCH === $name ) {
+			return self::FIELD_SEARCH_TTL;
 		}
 
 		return ( self::OVERVIEW_WRITE === $name ) ? self::OVERVIEW_WRITE_TTL : self::TTL;

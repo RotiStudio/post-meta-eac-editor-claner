@@ -290,6 +290,14 @@ export default function ConfirmOperation( { job, onConfirm, onCancel } ) {
 						)
 					: confirmationText( job.action ) }
 			</p>
+			{ job.values &&
+			job.values.search &&
+			'string' === typeof job.values.replace &&
+			job.values.replace.includes( job.values.search ) ? (
+				<Notice status="warning" isDismissible={ false }>
+					{ t( 'warningReplaceContainsSearch' ) }
+				</Notice>
+			) : null }
 			{ isBulk ? <BulkCount job={ job } /> : <KeyPreview job={ job } /> }
 			<ButtonRow alignEnd>
 				<Button

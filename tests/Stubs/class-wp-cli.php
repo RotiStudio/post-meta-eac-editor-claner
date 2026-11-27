@@ -56,6 +56,10 @@ namespace {
 		}
 
 		public static function debug( $message, $group = false ) {}
+
+		public static function warning( $message ) {
+			self::$output[] = 'Warning: ' . $message;
+		}
 	}
 }
 

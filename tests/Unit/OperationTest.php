@@ -99,6 +99,7 @@ final class OperationTest extends TestCase {
 	public function provide_invalid_operations() {
 		return array(
 			'empty meta key'          => array( array( 'meta_key' => '' ), 'rspmeac_invalid_meta_key' ),
+			'longer than the column'  => array( array( 'meta_key' => str_repeat( 'k', 256 ) ), 'rspmeac_invalid_meta_key' ),
 			'array meta key'          => array( array( 'meta_key' => array( 'k' ) ), 'rspmeac_invalid_meta_key' ),
 			'unknown action'          => array( array( 'action' => 'drop' ), 'rspmeac_invalid_action' ),
 			'short op id'             => array( array( 'op_id' => 'op1' ), 'rspmeac_invalid_op_id' ),
@@ -229,6 +230,8 @@ final class OperationTest extends TestCase {
 			'other operation'        => array( array_merge( $state, array( 'op_id' => 'op99999999' ) ), 7, 'fp', 'rspmeac_operation_conflict', null ),
 			'changed parameters'     => array( $state, 7, 'other', 'rspmeac_operation_mismatch', null ),
 			'old browser-less owner' => array( array_merge( $state, array( 'user_id' => 0 ) ), 7, 'fp', 'rspmeac_operation_conflict', null ),
+			'finished other op'      => array( array_merge( $state, array( 'op_id' => 'op99999999', 'finished' => true, 'result' => array() ) ), 7, 'fp', 0, null ),
+			'finished, other user'   => array( array_merge( $state, array( 'finished' => true, 'result' => array() ) ), 8, 'fp', 0, null ),
 		);
 	}
 
@@ -254,6 +257,27 @@ final class OperationTest extends TestCase {
 
 		$this->assertSame( $expected, $result['cursor'] );
 		$this->assertSame( $total, $result['total'] );
+		$this->assertNull( $result['replay'] );
+	}
+
+	public function test_finished_record_is_replayed_for_the_same_operation_only() {
+		$operation = RSPMEAC_Operation::normalize( $this->operation() );
+		$state     = array(
+			'op_id'       => 'op12345678',
+			'user_id'     => 7,
+			'fingerprint' => 'fp',
+			'finished'    => true,
+			'result'      => array( 'status' => 'done' ),
+			'expires'     => 1000100,
+		);
+
+		$same    = RSPMEAC_Operation::resolve_checkpoint( $state, $operation, 7, 'fp', 1000000 );
+		$changed = RSPMEAC_Operation::resolve_checkpoint( $state, $operation, 7, 'other', 1000000 );
+		$expired = RSPMEAC_Operation::resolve_checkpoint( $state, $operation, 7, 'fp', 1000200 );
+
+		$this->assertSame( array( 'status' => 'done' ), $same['replay'] );
+		$this->assertNull( $changed['replay'] );
+		$this->assertNull( $expired['replay'] );
 	}
 
 	public function test_dry_run_writes_nothing_and_previews_changes() {
@@ -345,8 +369,139 @@ final class OperationTest extends TestCase {
 		$this->assertSame( 'done', $second['status'] );
 		$this->assertSame( 13, $second['cursor'] );
 		$this->assertSame( 3, $second['completed'] );
-		$this->assertSame( array(), $options, 'The checkpoint is removed when the operation ends.' );
+		$record = $options[ RSPMEAC_Operation::checkpoint_name( 'k' ) ];
+		$this->assertTrue( $record['finished'], 'The checkpoint becomes the record of the finished operation.' );
+		$this->assertSame( $second, $record['result'] );
 		$this->assertSame( array(), $this->db->option_rows, 'The batch lock is released.' );
+	}
+
+	/**
+	 * Regression (audit M1): the response of the last batch is lost, the client
+	 * retries it, and a replace such as example.com to www.example.com must not
+	 * run a second time on the same rows.
+	 */
+	public function test_retried_last_batch_returns_the_stored_result() {
+		$options = array();
+		$this->stub_writes( $options );
+		Functions\expect( 'update_metadata_by_mid' )->times( 3 )->andReturn( true );
+		Actions\expectDone( 'rspmeac_operation_batch_completed' )->twice();
+
+		RSPMEAC_Operation::run_batch( $this->operation(), array( 'actor' => 7 ) );
+		$last  = RSPMEAC_Operation::run_batch( $this->operation( array( 'cursor' => 12 ) ), array( 'actor' => 7 ) );
+		$retry = RSPMEAC_Operation::run_batch( $this->operation( array( 'cursor' => 12 ) ), array( 'actor' => 7 ) );
+
+		$this->assertSame( 'done', $last['status'] );
+		$this->assertSame( $last, $retry );
+	}
+
+	public function test_finished_operation_does_not_reserve_the_key() {
+		$options = array(
+			RSPMEAC_Operation::checkpoint_name( 'k' ) => array(
+				'op_id'       => 'op99999999',
+				'user_id'     => 8,
+				'fingerprint' => 'fp',
+				'finished'    => true,
+				'result'      => array( 'status' => 'done' ),
+				'expires'     => time() + 60,
+			),
+		);
+		$this->stub_writes( $options );
+		Functions\when( 'update_metadata_by_mid' )->justReturn( true );
+
+		$result = RSPMEAC_Operation::run_batch( $this->operation(), array( 'actor' => 7 ) );
+
+		$this->assertSame( 'continue', $result['status'] );
+		$this->assertTrue( RSPMEAC_Operation::cancel( 'k', 'op12345678', 7 ) );
+	}
+
+	/**
+	 * Regression (audit M1): a batch that dies midway is resumed after the
+	 * last written post, so search & replace stores the cursor after every
+	 * changed post.
+	 */
+	public function test_search_and_replace_stores_progress_after_every_changed_post() {
+		$options = array();
+		$cursors = array();
+		$this->stub_writes( $options );
+		Functions\when( 'update_option' )->alias(
+			static function ( $name, $value ) use ( &$options, &$cursors ) {
+				$options[ $name ] = $value;
+				if ( isset( $value['cursor'] ) ) {
+					$cursors[] = $value['cursor'];
+				}
+				return true;
+			}
+		);
+		Functions\when( 'update_metadata_by_mid' )->justReturn( true );
+
+		RSPMEAC_Operation::run_batch( $this->operation(), array( 'actor' => 7 ) );
+
+		$this->assertSame( array( 0, 11, 12, 12 ), $cursors );
+	}
+
+	/**
+	 * Delete and overwrite write by meta id: the key-based meta API would also
+	 * change "_K" or "k " (the column collation ignores case and trailing spaces).
+	 *
+	 * @return array
+	 */
+	public function provide_row_actions() {
+		return array(
+			'delete'    => array( 'delete', 'delete_metadata_by_mid', array( 'post', 111 ) ),
+			'overwrite' => array( 'overwrite', 'update_metadata_by_mid', array( 'post', 111, 'new' ) ),
+		);
+	}
+
+	/**
+	 * Regression (audit L1).
+	 *
+	 * @dataProvider provide_row_actions
+	 *
+	 * @param string $action   Action.
+	 * @param string $function Meta function that must be used.
+	 * @param array  $first    Arguments of its first call.
+	 */
+	public function test_row_actions_write_by_meta_id( $action, $function, $first ) {
+		$options = array();
+		$this->stub_writes( $options );
+		$calls = array();
+		Functions\when( $function )->alias(
+			static function () use ( &$calls ) {
+				$calls[] = func_get_args();
+				return true;
+			}
+		);
+		Functions\expect( 'delete_metadata' )->never();
+		Functions\expect( 'update_metadata' )->never();
+
+		$result = RSPMEAC_Operation::run_batch(
+			$this->operation(
+				array(
+					'action'    => $action,
+					'new_value' => 'new',
+				)
+			),
+			array( 'actor' => 7 )
+		);
+
+		$this->assertSame( 2, $result['batch']['changed'] );
+		$this->assertSame( $first, $calls[0] );
+	}
+
+	public function test_meta_key_queries_compare_the_exact_bytes() {
+		RSPMEAC_Operation::run_batch( $this->operation( array( 'dry_run' => true ) ) );
+
+		$meta_queries = array_filter(
+			$this->db->queries,
+			static function ( $sql ) {
+				return false !== strpos( $sql, 'meta_key = ' );
+			}
+		);
+		$this->assertNotEmpty( $meta_queries );
+		foreach ( $meta_queries as $sql ) {
+			$this->assertStringContainsString( 'CAST( ', $sql );
+			$this->assertMatchesRegularExpression( '/CAST\( (pm\.)?meta_key AS BINARY \) = \'k\'/', $sql );
+		}
 	}
 
 	public function test_failed_writes_stop_the_operation() {
@@ -359,7 +514,7 @@ final class OperationTest extends TestCase {
 		$this->assertSame( 'failed', $result['status'] );
 		$this->assertFalse( $result['has_more'] );
 		$this->assertSame( array( 11, 12 ), $result['batch']['failed_ids'] );
-		$this->assertSame( array(), $options );
+		$this->assertTrue( $options[ RSPMEAC_Operation::checkpoint_name( 'k' ) ]['finished'] );
 	}
 
 	public function test_cancel_frees_the_key_for_the_owner_only() {
@@ -376,6 +531,24 @@ final class OperationTest extends TestCase {
 		$this->assertTrue( RSPMEAC_Operation::cancel( 'k', 'op12345678', 7 ) );
 		$this->assertSame( array(), $options );
 		$this->assertSame( array(), $this->db->option_rows );
+	}
+
+	/**
+	 * Regression (audit L5): a site administrator (or WP-CLI) can free a key
+	 * that another user keeps reserved.
+	 */
+	public function test_forced_cancel_frees_a_key_of_another_user() {
+		$options = array(
+			RSPMEAC_Operation::checkpoint_name( 'k' ) => array(
+				'op_id'   => 'op99999999',
+				'user_id' => 8,
+				'expires' => time() + 60,
+			),
+		);
+		$this->stub_writes( $options );
+
+		$this->assertTrue( RSPMEAC_Operation::cancel( 'k', 'release-key', 7, true ) );
+		$this->assertSame( array(), $options );
 	}
 
 	public function test_numbers_are_accepted_as_text_values() {

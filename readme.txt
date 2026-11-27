@@ -4,7 +4,7 @@ Tags: post meta, cleanup, database, optimization, editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://rotistudio.com/contact/
@@ -53,6 +53,7 @@ The same operations are available from the command line with [WP-CLI](https://wp
 * `wp postmeta-eac overwrite <meta-key> --value=<value>` - overwrite the values of a meta key.
 * `wp postmeta-eac replace <meta-key> --search=<text> --replace=<text> [--keys]` - search and replace in values (serialized data included).
 * `wp postmeta-eac refresh <meta-key>...` - update meta keys in the index.
+* `wp postmeta-eac unlock <meta-key>` - stop the operation that holds a meta key, whoever started it.
 * `wp postmeta-eac settings list`, `settings get <name>`, `settings set <name> <value>` - show and change the plugin settings (process_speed, items_per_page, fluid_width, keep_data).
 
 The destructive commands ask for confirmation (skip it with `--yes`), take `--dry-run` to see what would change without writing anything, and `--batch-size` (1 to 5000 posts). Run `wp help postmeta-eac <command>` for every option.
@@ -109,9 +110,17 @@ All post types are processed, including revisions. Trashed and auto-draft posts,
 
 = Who can use the plugin? =
 
-By default, users with the `manage_post_meta_cleanup` capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the `rspmeac_capability` filter. The WP-CLI commands are meant for people with shell access to the server and do not check a WordPress user or capability.
+By default, users with the `manage_post_meta_cleanup` capability (administrators receive it on plugin activation; when the site owner moves it to another role, updates keep that choice). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the `rspmeac_capability` filter. Overwrite and search and replace also need the `unfiltered_html` capability, because the new values can reach the front end unescaped: on a multisite network only super admins can run them. The WP-CLI commands are meant for people with shell access to the server and do not check a WordPress user or capability.
 
 == Changelog ==
+
+= 2.0.1 =
+* Security: overwrite and search and replace need the `unfiltered_html` capability (on multisite: super admins only).
+* Security: a retried last batch (lost response) or a batch that stopped midway never applies a search and replace twice; the confirmation warns when the replacement contains the search text.
+* Security: meta keys are matched exactly: operations no longer touch keys that differ only in letter case, accents or trailing spaces, and such keys are listed separately.
+* Security: updates no longer give the plugin capability back to administrators when the site owner moved it to another role.
+* Security: searches in stored values are sent in the request body (not in server logs), run one at a time and keep one cache entry per user; meta keys longer than 255 characters are rejected.
+* Security: a site administrator can stop an operation that another user keeps running on a meta key (also `wp postmeta-eac unlock`); WP-CLI output replaces control characters from stored data.
 
 = 2.0.0 =
 * New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.3). The old separate Settings and Help pages are removed.
@@ -192,6 +201,9 @@ By default, users with the `manage_post_meta_cleanup` capability (administrators
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Security fixes: search and replace is never applied twice on a retry, overwrite and search and replace need the unfiltered_html capability, and meta keys are matched exactly. Update recommended.
 
 = 2.0.0 =
 New admin screen with a preview before every destructive action and a stop button for running operations. Your settings are kept; the uninstall setting becomes "Keep settings and data" (on by default).

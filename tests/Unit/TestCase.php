@@ -32,6 +32,7 @@ abstract class TestCase extends PHPUnitTestCase {
 		$this->reset_static( 'RSPMEAC_Lock', 'shutdown_registered', true );
 		$this->reset_static( 'RSPMEAC_Sources', 'map', null );
 		$this->reset_static( 'RSPMEAC_Sources', 'resolved', array() );
+		$this->reset_static( 'RSPMEAC_Meta_Query', 'field_search_wait', 10.0 );
 		unset( $GLOBALS['wpdb'] );
 	}
 

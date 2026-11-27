@@ -42,6 +42,13 @@ final class RSPMEAC_Meta_Query {
 	const SEARCH_MAX_LENGTH = 99;
 
 	/**
+	 * Seconds a search in stored values waits for another one to finish.
+	 *
+	 * @var float
+	 */
+	private static $field_search_wait = 10.0;
+
+	/**
 	 * Empty table filters.
 	 *
 	 * @return array{meta_key_search: string, post_type_search: string, source: string, post_type: string}
@@ -309,15 +316,18 @@ final class RSPMEAC_Meta_Query {
 	 *
 	 * Uses a prepared LIKE query; the needle is never executed as code.
 	 *
-	 * The query scans every meta value, so the result is cached for 10 minutes
-	 * per search. The cache key contains the overview change stamp: every plugin
-	 * operation and every rebuild changes it, so paging, sorting and filtering
-	 * reuse the result, but data changed by the plugin is never served stale.
+	 * The query scans every meta value, so only one runs at a time on a site
+	 * (other searches wait a few seconds, then get null), and the last result
+	 * of each user is cached for 10 minutes: one transient per user, so the
+	 * options table does not grow with every distinct search. The cache entry
+	 * holds the overview change stamp: every plugin operation and every
+	 * rebuild changes it, so paging, sorting and filtering reuse the result,
+	 * but data changed by the plugin is never served stale.
 	 *
 	 * @param string $search        Search needle.
 	 * @param string $meta_key_only Optional exact meta key restriction.
 	 * @param string $cache_stamp   Overview change stamp ('' disables the cache).
-	 * @return string[] Matching meta keys.
+	 * @return string[]|null Matching meta keys, or null when another search kept the scan busy.
 	 */
 	public static function search_by_field_content( $search, $meta_key_only = '', $cache_stamp = '' ) {
 		global $wpdb;
@@ -326,14 +336,20 @@ final class RSPMEAC_Meta_Query {
 			return array();
 		}
 
-		$rspmeac_cache_name = '';
-		if ( '' !== $cache_stamp ) {
-			$rspmeac_cache_name = 'rspmeac_fcs_' . md5( wp_json_encode( array( $search, $meta_key_only, $cache_stamp ) ) );
-			$rspmeac_cached     = get_transient( $rspmeac_cache_name );
+		$rspmeac_cache_name = 'rspmeac_fcs_u' . get_current_user_id();
+		$rspmeac_cache_hash = md5( wp_json_encode( array( $search, $meta_key_only, $cache_stamp ) ) );
 
-			if ( is_array( $rspmeac_cached ) ) {
-				return $rspmeac_cached;
+		if ( '' !== $cache_stamp ) {
+			$rspmeac_cached = get_transient( $rspmeac_cache_name );
+
+			if ( is_array( $rspmeac_cached ) && isset( $rspmeac_cached['hash'], $rspmeac_cached['keys'] ) && $rspmeac_cached['hash'] === $rspmeac_cache_hash && is_array( $rspmeac_cached['keys'] ) ) {
+				return $rspmeac_cached['keys'];
 			}
+		}
+
+		$rspmeac_lock = RSPMEAC_Lock::acquire_wait( RSPMEAC_Lock::FIELD_SEARCH, self::$field_search_wait );
+		if ( false === $rspmeac_lock ) {
+			return null;
 		}
 
 		$rspmeac_like = '%' . $wpdb->esc_like( $search ) . '%';
@@ -342,13 +358,16 @@ final class RSPMEAC_Meta_Query {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin search; overview already cached separately.
 			$rspmeac_keys = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT DISTINCT pm.meta_key
+					"SELECT MIN(pm.meta_key)
 					FROM {$wpdb->postmeta} pm
 					INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 					WHERE pm.meta_value LIKE %s
 					AND pm.meta_key = %s
-					AND p.post_status NOT IN ('trash', 'auto-draft')",
+					AND CAST(pm.meta_key AS BINARY) = %s
+					AND p.post_status NOT IN ('trash', 'auto-draft')
+					GROUP BY CAST(pm.meta_key AS BINARY)",
 					$rspmeac_like,
+					$meta_key_only,
 					$meta_key_only
 				)
 			);
@@ -356,20 +375,30 @@ final class RSPMEAC_Meta_Query {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Admin search across meta values; scoped to non-trash posts.
 			$rspmeac_keys = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT DISTINCT pm.meta_key
+					"SELECT MIN(pm.meta_key)
 					FROM {$wpdb->postmeta} pm
 					INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 					WHERE pm.meta_value LIKE %s
-					AND p.post_status NOT IN ('trash', 'auto-draft')",
+					AND p.post_status NOT IN ('trash', 'auto-draft')
+					GROUP BY CAST(pm.meta_key AS BINARY)",
 					$rspmeac_like
 				)
 			);
 		}
 
+		RSPMEAC_Lock::release( RSPMEAC_Lock::FIELD_SEARCH, $rspmeac_lock );
+
 		$rspmeac_keys = is_array( $rspmeac_keys ) ? $rspmeac_keys : array();
 
-		if ( '' !== $rspmeac_cache_name ) {
-			set_transient( $rspmeac_cache_name, $rspmeac_keys, 10 * MINUTE_IN_SECONDS );
+		if ( '' !== $cache_stamp ) {
+			set_transient(
+				$rspmeac_cache_name,
+				array(
+					'hash' => $rspmeac_cache_hash,
+					'keys' => $rspmeac_keys,
+				),
+				10 * MINUTE_IN_SECONDS
+			);
 		}
 
 		return $rspmeac_keys;
@@ -383,7 +412,7 @@ final class RSPMEAC_Meta_Query {
 	 * @param array  $search      Search, see default_search().
 	 * @param array  $sources     Optional meta_key => plugin map.
 	 * @param string $cache_stamp Overview change stamp for the field content search cache.
-	 * @return array Filtered meta keys.
+	 * @return array|null Filtered meta keys, or null when the search in stored values was busy.
 	 */
 	public static function apply_advanced_search( $meta_keys, $post_types, $search, $sources = array(), $cache_stamp = '' ) {
 		if ( empty( $search['active'] ) ) {
@@ -421,10 +450,11 @@ final class RSPMEAC_Meta_Query {
 		$rspmeac_value_keys = array();
 
 		if ( 'field_content' === $rspmeac_in || 'all' === $rspmeac_in ) {
-			$rspmeac_value_keys = array_fill_keys(
-				self::search_by_field_content( $search['query'], $search['meta_key'], $cache_stamp ),
-				true
-			);
+			$rspmeac_found = self::search_by_field_content( $search['query'], $search['meta_key'], $cache_stamp );
+			if ( null === $rspmeac_found ) {
+				return null;
+			}
+			$rspmeac_value_keys = array_fill_keys( $rspmeac_found, true );
 		}
 
 		$rspmeac_matched = array();
@@ -479,7 +509,8 @@ final class RSPMEAC_Meta_Query {
 	 *     @type int    $page     Requested page (clamped to the last page). Default 1.
 	 *     @type int    $per_page Rows per page, at most 500. Default the setting.
 	 * }
-	 * @return array{keys: string[], total: int, pages: int, page: int, per_page: int, stamp: string, facets: array}
+	 * @return array|WP_Error {keys: string[], total: int, pages: int, page: int, per_page: int, stamp: string, facets: array},
+	 *                        or WP_Error 'rspmeac_busy' when another search in stored values kept the scan busy.
 	 */
 	public static function query( array $overview, array $args ) {
 		$rspmeac_args = array_merge(
@@ -513,6 +544,13 @@ final class RSPMEAC_Meta_Query {
 		);
 
 		$rspmeac_keys = self::apply_advanced_search( $overview['meta_keys'], $overview['post_types'], $rspmeac_args['search'], $rspmeac_sources, $rspmeac_stamp );
+		if ( null === $rspmeac_keys ) {
+			return new WP_Error(
+				'rspmeac_busy',
+				__( 'Another search in stored values is running. Try again in a moment.', 'post-meta-eac-rotistudio' ),
+				array( 'retry_after' => 5 )
+			);
+		}
 		$rspmeac_keys = self::filter_keys( $rspmeac_keys, $overview['post_types'], $rspmeac_args['filters'], $rspmeac_sources );
 		$rspmeac_keys = self::sort_keys( $rspmeac_keys, $overview['post_counts'], $rspmeac_args['orderby'], $rspmeac_args['order'], $overview['sizes'], $rspmeac_sources );
 

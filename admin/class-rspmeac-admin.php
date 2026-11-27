@@ -240,6 +240,8 @@ final class RSPMEAC_Admin {
 			'processSpeeds'         => RSPMEAC_Settings::PROCESS_SPEEDS,
 			'overview'              => RSPMEAC_API::get_overview_status(),
 			'backupNoticeDismissed' => RSPMEAC_REST_Controller::is_backup_notice_dismissed(),
+			'canWriteValues'        => rspmeac_user_can_write_values(),
+			'canReleaseKeys'        => current_user_can( 'manage_options' ),
 			// BCP 47 tag of the user's language, for number formatting in the browser.
 			'locale'                => str_replace( '_', '-', get_user_locale() ),
 			// WordPress 7.2+ admin icons instead of Dashicons (empty before 7.2): Overwrite uses the

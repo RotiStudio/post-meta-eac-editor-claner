@@ -77,6 +77,17 @@ final class RSPMEAC_Operation {
 	}
 
 	/**
+	 * Whether an action writes new values (overwrite, search & replace), as
+	 * opposed to deleting them.
+	 *
+	 * @param string $action Action type.
+	 * @return bool
+	 */
+	public static function writes_values( $action ) {
+		return 'overwrite' === $action || self::is_search_replace( $action );
+	}
+
+	/**
 	 * Option name of the checkpoint of a meta key.
 	 *
 	 * @param string $meta_key Meta key being processed.
@@ -118,6 +129,76 @@ final class RSPMEAC_Operation {
 	}
 
 	/**
+	 * Store the result of the last batch of an operation in place of its checkpoint.
+	 *
+	 * A retried last batch (the response was lost after the server finished)
+	 * gets this result back instead of running again, which would apply a
+	 * non-idempotent search & replace twice. The record does not reserve the
+	 * meta key: another operation may start at once and replaces it. It
+	 * expires like a checkpoint.
+	 *
+	 * @param string $name        Option name from checkpoint_name().
+	 * @param string $op_id       Operation id.
+	 * @param int    $user_id     Owning user id.
+	 * @param string $fingerprint Hash of the operation parameters.
+	 * @param array  $result      Batch result.
+	 * @return void
+	 */
+	public static function save_finished( $name, $op_id, $user_id, $fingerprint, array $result ) {
+		update_option(
+			$name,
+			array(
+				'op_id'       => $op_id,
+				'user_id'     => $user_id,
+				'fingerprint' => $fingerprint,
+				'finished'    => true,
+				'result'      => $result,
+				'expires'     => time() + self::CHECKPOINT_TTL,
+			),
+			false
+		);
+	}
+
+	/**
+	 * Whether a stored checkpoint record reserves its meta key.
+	 *
+	 * @param mixed $state Stored record (get_option() value).
+	 * @param int   $now   Current timestamp.
+	 * @return bool True for a running operation that has not expired; false for none,
+	 *              a broken or expired record, and the record of a finished operation.
+	 */
+	public static function is_live( $state, $now ) {
+		return is_array( $state ) && isset( $state['op_id'], $state['expires'] ) && (int) $state['expires'] > $now && empty( $state['finished'] );
+	}
+
+	/**
+	 * Whether a meta row still exists.
+	 *
+	 * @param int $meta_id Meta id.
+	 * @return bool
+	 */
+	private static function row_exists( $meta_id ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fresh check after a failed write; primary key lookup.
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_id = %d", $meta_id ) );
+	}
+
+	/**
+	 * Whether a meta row holds exactly the given database value.
+	 *
+	 * @param int    $meta_id  Meta id.
+	 * @param string $db_value Value as stored (serialized when needed).
+	 * @return bool
+	 */
+	private static function row_has_value( $meta_id, $db_value ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fresh check after a failed write; primary key lookup.
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_id = %d AND CAST( meta_value AS BINARY ) = %s", $meta_id, $db_value ) );
+	}
+
+	/**
 	 * Count distinct posts affected by a meta operation (same scope as batch queries).
 	 *
 	 * @param string $meta_key    Meta key.
@@ -131,6 +212,7 @@ final class RSPMEAC_Operation {
 			FROM {$wpdb->postmeta} pm
 			INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 			WHERE pm.meta_key = %s
+			AND CAST( pm.meta_key AS BINARY ) = %s
 			AND p.post_status NOT IN ('trash', 'auto-draft')";
 
 		if ( 'delete_value' === $action_type ) {
@@ -138,7 +220,7 @@ final class RSPMEAC_Operation {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin progress total; static SQL + prepare().
-		$rspmeac_count = $wpdb->get_var( $wpdb->prepare( $rspmeac_sql, $meta_key ) );
+		$rspmeac_count = $wpdb->get_var( $wpdb->prepare( $rspmeac_sql, $meta_key, $meta_key ) );
 
 		return absint( $rspmeac_count );
 	}
@@ -268,7 +350,10 @@ final class RSPMEAC_Operation {
 	 *
 	 * Pure: reads nothing and writes nothing.
 	 *
-	 *  - No live checkpoint (none, broken, expired): start fresh.
+	 *  - The record of this finished operation (same actor, op_id and
+	 *    parameters): replay its result, nothing runs again.
+	 *  - No live checkpoint (none, broken, expired, or the record of another
+	 *    finished operation): start fresh.
 	 *  - Live checkpoint of another actor or another op_id: conflict, the key
 	 *    is in use. The actor comparison is strict, so a caller without a
 	 *    user (actor 0, for example WP-CLI) never continues a browser run,
@@ -283,20 +368,28 @@ final class RSPMEAC_Operation {
 	 * @param int    $actor       User id of the caller (0 without a user).
 	 * @param string $fingerprint Fingerprint of the operation.
 	 * @param int    $now         Current timestamp.
-	 * @return array|WP_Error { cursor: int, total: int|null (null: count it), completed: int }.
+	 * @return array|WP_Error { cursor: int, total: int|null (null: count it), completed: int, replay: array|null }.
 	 */
 	public static function resolve_checkpoint( $state, array $operation, $actor, $fingerprint, $now ) {
-		$rspmeac_live = is_array( $state ) && isset( $state['op_id'], $state['expires'] ) && (int) $state['expires'] > $now;
+		$rspmeac_owner = is_array( $state ) && isset( $state['user_id'] ) ? (int) $state['user_id'] : 0;
 
-		if ( ! $rspmeac_live ) {
+		if ( ! self::is_live( $state, $now ) ) {
+			$rspmeac_replay = is_array( $state )
+				&& ! empty( $state['finished'] )
+				&& isset( $state['op_id'], $state['expires'], $state['fingerprint'], $state['result'] )
+				&& (int) $state['expires'] > $now
+				&& is_array( $state['result'] )
+				&& $rspmeac_owner === (int) $actor
+				&& $state['op_id'] === $operation['op_id']
+				&& $state['fingerprint'] === $fingerprint;
+
 			return array(
 				'cursor'    => $operation['cursor'],
 				'total'     => null,
 				'completed' => 0,
+				'replay'    => $rspmeac_replay ? $state['result'] : null,
 			);
 		}
-
-		$rspmeac_owner = isset( $state['user_id'] ) ? (int) $state['user_id'] : 0;
 
 		if ( $rspmeac_owner !== (int) $actor || $state['op_id'] !== $operation['op_id'] ) {
 			return new WP_Error(
@@ -313,6 +406,7 @@ final class RSPMEAC_Operation {
 			'cursor'    => isset( $state['cursor'] ) ? max( $operation['cursor'], (int) $state['cursor'] ) : $operation['cursor'],
 			'total'     => isset( $state['total'] ) ? absint( $state['total'] ) : null,
 			'completed' => isset( $state['completed'] ) ? absint( $state['completed'] ) : 0,
+			'replay'    => null,
 		);
 	}
 
@@ -336,6 +430,7 @@ final class RSPMEAC_Operation {
 			FROM {$wpdb->postmeta} pm
 			INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
 			WHERE pm.meta_key = %s
+			AND CAST( pm.meta_key AS BINARY ) = %s
 			AND pm.post_id > %d
 			AND p.post_status NOT IN ('trash', 'auto-draft')";
 
@@ -348,7 +443,7 @@ final class RSPMEAC_Operation {
 		$rspmeac_sql .= ' ORDER BY pm.post_id ASC LIMIT %d';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Admin operation; $rspmeac_sql contains static fragments only, values go through prepare(); wp_postmeta has a native meta_key index.
-		$rspmeac_ids = $wpdb->get_col( $wpdb->prepare( $rspmeac_sql, $meta_key, $cursor, $limit ) );
+		$rspmeac_ids = $wpdb->get_col( $wpdb->prepare( $rspmeac_sql, $meta_key, $meta_key, $cursor, $limit ) );
 
 		return array_map( 'intval', (array) $rspmeac_ids );
 	}
@@ -382,20 +477,20 @@ final class RSPMEAC_Operation {
 			$rspmeac_columns = 'meta_id, post_id, IF( LENGTH( meta_value ) > ' . (int) RSPMEAC_Value_Replacer::MAX_BYTES . ', NULL, meta_value ) AS meta_value';
 		} elseif ( 'overwrite' === $rspmeac_action ) {
 			// The meta API stores maybe_serialize( value ); compare with that.
-			$rspmeac_columns = 'meta_id, post_id, LEFT( meta_value, ' . ( self::PREVIEW_LENGTH + 1 ) . ' ) AS meta_value, ( meta_value = %s ) AS is_same';
+			$rspmeac_columns = 'meta_id, post_id, LEFT( meta_value, ' . ( self::PREVIEW_LENGTH + 1 ) . ' ) AS meta_value, ( CAST( meta_value AS BINARY ) = %s ) AS is_same';
 			$rspmeac_args[]  = maybe_serialize( $operation['new_value'] );
 		} else {
 			$rspmeac_columns = 'meta_id, post_id, LEFT( meta_value, ' . ( self::PREVIEW_LENGTH + 1 ) . ' ) AS meta_value';
 		}
 
-		$rspmeac_sql = "SELECT $rspmeac_columns FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id IN ( $rspmeac_placeholders )";
+		$rspmeac_sql = "SELECT $rspmeac_columns FROM {$wpdb->postmeta} WHERE meta_key = %s AND CAST( meta_key AS BINARY ) = %s AND post_id IN ( $rspmeac_placeholders )";
 
 		if ( 'delete_value' === $rspmeac_action ) {
 			$rspmeac_sql .= " AND meta_value != ''";
 		}
 
 		$rspmeac_sql .= ' ORDER BY post_id ASC, meta_id ASC';
-		$rspmeac_args = array_merge( $rspmeac_args, array( $operation['meta_key'] ), $post_ids );
+		$rspmeac_args = array_merge( $rspmeac_args, array( $operation['meta_key'], $operation['meta_key'] ), $post_ids );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.SlowDBQuery.slow_db_query_meta_key, PluginCheck.Security.DirectDB.UnescapedDBParameter -- meta_id is required for per-row updates; columns and placeholder count are built from constants and array_fill(); values go through prepare().
 		$rspmeac_rows = $wpdb->get_results( $wpdb->prepare( $rspmeac_sql, $rspmeac_args ) );
@@ -424,12 +519,12 @@ final class RSPMEAC_Operation {
 
 		$rspmeac_placeholders = implode( ', ', array_fill( 0, count( $post_ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholder count is built from array_fill(); values go through prepare().
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Placeholder count is built from array_fill(); values go through prepare().
 		$rspmeac_sql = $wpdb->prepare(
-			"SELECT post_id, SUM( LENGTH( meta_value ) ) AS bytes FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id IN ( $rspmeac_placeholders ) GROUP BY post_id",
-			array_merge( array( $meta_key ), $post_ids )
+			"SELECT post_id, SUM( LENGTH( meta_value ) ) AS bytes FROM {$wpdb->postmeta} WHERE meta_key = %s AND CAST( meta_key AS BINARY ) = %s AND post_id IN ( $rspmeac_placeholders ) GROUP BY post_id",
+			array_merge( array( $meta_key, $meta_key ), $post_ids )
 		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Size check of the batch; prepared above.
 		$rspmeac_rows  = $wpdb->get_results( $rspmeac_sql );
@@ -630,27 +725,30 @@ final class RSPMEAC_Operation {
 
 		$rspmeac_rows = self::fetch_rows( $operation, $rspmeac_post_ids );
 
-		$rspmeac_plan = array();
-		foreach ( $rspmeac_rows as $rspmeac_post_rows ) {
-			$rspmeac_plan = array_merge( $rspmeac_plan, self::plan_rows( $rspmeac_post_rows, $operation ) );
-		}
-
-		$rspmeac_counts  = array_count_values( array_column( $rspmeac_plan, 'status' ) );
+		// Planned post by post and dropped at once: only the counts and the
+		// few previewed entries are kept, not every before / after value.
+		$rspmeac_counts  = array(
+			'change' => 0,
+			'skip'   => 0,
+		);
 		$rspmeac_preview = array();
 
-		foreach ( $rspmeac_plan as $rspmeac_entry ) {
-			if ( count( $rspmeac_preview ) >= $operation['preview_limit'] ) {
-				break;
+		foreach ( array_keys( $rspmeac_rows ) as $rspmeac_post_id ) {
+			foreach ( self::plan_rows( $rspmeac_rows[ $rspmeac_post_id ], $operation ) as $rspmeac_entry ) {
+				if ( 'noop' === $rspmeac_entry['status'] ) {
+					continue;
+				}
+				++$rspmeac_counts[ $rspmeac_entry['status'] ];
+				if ( 'change' === $rspmeac_entry['status'] && count( $rspmeac_preview ) < $operation['preview_limit'] ) {
+					$rspmeac_preview[] = array(
+						'post_id' => $rspmeac_entry['post_id'],
+						'meta_id' => $rspmeac_entry['meta_id'],
+						'before'  => self::preview_text( $rspmeac_entry['before'] ),
+						'after'   => null === $rspmeac_entry['after'] ? null : self::preview_text( maybe_serialize( $rspmeac_entry['after'] ) ),
+					);
+				}
 			}
-			if ( 'change' !== $rspmeac_entry['status'] ) {
-				continue;
-			}
-			$rspmeac_preview[] = array(
-				'post_id' => $rspmeac_entry['post_id'],
-				'meta_id' => $rspmeac_entry['meta_id'],
-				'before'  => self::preview_text( $rspmeac_entry['before'] ),
-				'after'   => null === $rspmeac_entry['after'] ? null : self::preview_text( maybe_serialize( $rspmeac_entry['after'] ) ),
-			);
+			unset( $rspmeac_rows[ $rspmeac_post_id ] );
 		}
 
 		$rspmeac_walked = count( $rspmeac_post_ids );
@@ -669,8 +767,8 @@ final class RSPMEAC_Operation {
 			'batch'     => array(
 				'walked'     => $rspmeac_walked,
 				'processed'  => $rspmeac_walked,
-				'changed'    => isset( $rspmeac_counts['change'] ) ? $rspmeac_counts['change'] : 0,
-				'skipped'    => isset( $rspmeac_counts['skip'] ) ? $rspmeac_counts['skip'] : 0,
+				'changed'    => $rspmeac_counts['change'],
+				'skipped'    => $rspmeac_counts['skip'],
 				'failed_ids' => array(),
 			),
 			'row'       => null,
@@ -706,7 +804,11 @@ final class RSPMEAC_Operation {
 	 *    user cannot continue or hijack an operation via a guessed op_id.
 	 *  - The checkpoint stores the last completed keyset cursor, so a retried
 	 *    batch never replays processed rows; this keeps non-idempotent
-	 *    actions such as search & replace safe to retry.
+	 *    actions such as search & replace safe to retry. Search & replace
+	 *    stores it after every changed post, so a batch that dies midway is
+	 *    resumed after the last written post.
+	 *  - The last batch leaves its result behind (save_finished()): a retry
+	 *    after a lost final response gets that result instead of a new run.
 	 *
 	 * @param array $operation Normalized operation.
 	 * @param int   $actor     User id of the caller.
@@ -729,15 +831,17 @@ final class RSPMEAC_Operation {
 			'token' => $rspmeac_lock_token,
 		);
 
+		$rspmeac_replayed = false;
+
 		try {
-			$rspmeac_result = self::run_locked( $operation, $actor, $rspmeac_lock );
+			$rspmeac_result = self::run_locked( $operation, $actor, $rspmeac_lock, $rspmeac_replayed );
 		} finally {
 			// Released before the response is sent, so the next batch never
 			// finds the key busy just because the shutdown callback has not run yet.
 			RSPMEAC_Lock::release( $rspmeac_lock['name'], $rspmeac_lock['token'] );
 		}
 
-		if ( ! is_wp_error( $rspmeac_result ) ) {
+		if ( ! is_wp_error( $rspmeac_result ) && ! $rspmeac_replayed ) {
 			/**
 			 * Fires after a real batch of an operation has run (never for a dry run).
 			 *
@@ -765,9 +869,10 @@ final class RSPMEAC_Operation {
 	 * @param array $operation Normalized operation.
 	 * @param int   $actor     User id of the caller.
 	 * @param array $lock      { name, token } of the held batch lock; the token is updated on renewal.
+	 * @param bool  $replayed  Set to true when the stored result of the finished operation is returned.
 	 * @return array|WP_Error Batch result.
 	 */
-	private static function run_locked( array $operation, $actor, array &$lock ) {
+	private static function run_locked( array $operation, $actor, array &$lock, &$replayed ) {
 		$rspmeac_meta_key    = $operation['meta_key'];
 		$rspmeac_action      = $operation['action'];
 		$rspmeac_checkpoint  = self::checkpoint_name( $rspmeac_meta_key );
@@ -776,6 +881,12 @@ final class RSPMEAC_Operation {
 
 		if ( is_wp_error( $rspmeac_start ) ) {
 			return $rspmeac_start;
+		}
+
+		if ( null !== $rspmeac_start['replay'] ) {
+			$replayed = true;
+
+			return $rspmeac_start['replay'];
 		}
 
 		$rspmeac_cursor    = $rspmeac_start['cursor'];
@@ -790,11 +901,11 @@ final class RSPMEAC_Operation {
 		// write them by meta_id, and every action reports changed rows.
 		$rspmeac_rows_by_post = self::fetch_rows( $operation, $rspmeac_post_ids );
 
-		// The delete_metadata() / update_metadata() low-level functions are used
-		// instead of the *_post_meta() wrappers, because the wrappers silently
-		// redirect revision IDs to the parent post (wp_is_post_revision), so meta
-		// rows stored on revisions (e.g. Elementor copies its meta onto every
-		// revision) could never be deleted or edited.
+		// Every action writes row by row through the meta id: the *_post_meta()
+		// wrappers redirect revision IDs to the parent post (wp_is_post_revision),
+		// and the key-based meta API matches meta keys case- and
+		// accent-insensitively (the column collation), so it would also change
+		// variants such as "_Price" that are separate keys in the table.
 		$rspmeac_processed = 0;
 		$rspmeac_changed   = 0;
 		$rspmeac_skipped   = 0;
@@ -822,54 +933,40 @@ final class RSPMEAC_Operation {
 			$rspmeac_plan    = self::plan_rows( isset( $rspmeac_rows_by_post[ $rspmeac_post_id ] ) ? $rspmeac_rows_by_post[ $rspmeac_post_id ] : array(), $operation );
 			$rspmeac_changes = count( array_keys( array_column( $rspmeac_plan, 'status' ), 'change', true ) );
 
-			if ( 'delete' === $rspmeac_action ) {
-				$rspmeac_deleted = delete_metadata( 'post', $rspmeac_post_id, wp_slash( $rspmeac_meta_key ) );
-
-				// A false return only means failure when the rows still exist -
-				// a filter or a concurrent change may have removed them already.
-				if ( ! $rspmeac_deleted && metadata_exists( 'post', $rspmeac_post_id, $rspmeac_meta_key ) ) {
-					$rspmeac_post_ok = false;
-				} elseif ( $rspmeac_deleted ) {
-					$rspmeac_changed += $rspmeac_changes;
+			foreach ( $rspmeac_plan as $rspmeac_entry ) {
+				if ( 'skip' === $rspmeac_entry['status'] ) {
+					++$rspmeac_skipped;
+					continue;
 				}
-			} elseif ( 'overwrite' === $rspmeac_action ) {
-				// The meta API expects slashed input; without wp_slash() any
-				// legitimate backslash in the value would be stripped on save.
-				$rspmeac_updated = update_metadata( 'post', $rspmeac_post_id, wp_slash( $rspmeac_meta_key ), wp_slash( $operation['new_value'] ) );
 
-				if ( $rspmeac_updated ) {
-					$rspmeac_changed += $rspmeac_changes;
-				} else {
-					// update_metadata() also returns false when the stored value
-					// already equals the new value - verify before flagging failure.
-					$rspmeac_current = get_metadata( 'post', $rspmeac_post_id, $rspmeac_meta_key, false );
-
-					foreach ( (array) $rspmeac_current as $rspmeac_current_value ) {
-						if ( ! is_scalar( $rspmeac_current_value ) || (string) $rspmeac_current_value !== $operation['new_value'] ) {
-							$rspmeac_post_ok = false;
-							break;
-						}
-					}
+				if ( 'noop' === $rspmeac_entry['status'] ) {
+					continue;
 				}
-			} else {
-				// Row by row (by meta_id): keeps the row count intact for posts
-				// storing multiple values under the same key.
-				foreach ( $rspmeac_plan as $rspmeac_entry ) {
-					if ( 'skip' === $rspmeac_entry['status'] ) {
-						++$rspmeac_skipped;
-						continue;
-					}
 
-					if ( 'noop' === $rspmeac_entry['status'] ) {
-						continue;
-					}
-
-					if ( update_metadata_by_mid( 'post', $rspmeac_entry['meta_id'], $rspmeac_entry['after'] ) ) {
+				if ( 'delete' === $rspmeac_action ) {
+					// A false return only means failure when the row still exists -
+					// a filter or a concurrent change may have removed it already.
+					if ( delete_metadata_by_mid( 'post', $rspmeac_entry['meta_id'] ) ) {
 						++$rspmeac_changed;
-					} else {
+					} elseif ( self::row_exists( $rspmeac_entry['meta_id'] ) ) {
 						$rspmeac_post_ok = false;
 					}
+					continue;
 				}
+
+				if ( update_metadata_by_mid( 'post', $rspmeac_entry['meta_id'], $rspmeac_entry['after'] ) ) {
+					++$rspmeac_changed;
+				} elseif ( 'overwrite' !== $rspmeac_action || ! self::row_has_value( $rspmeac_entry['meta_id'], maybe_serialize( $rspmeac_entry['after'] ) ) ) {
+					// For overwrite, false also means the row already holds the
+					// new value (a concurrent change); anything else is a failure.
+					$rspmeac_post_ok = false;
+				}
+			}
+
+			// Search & replace is not idempotent: remember every written post,
+			// so a batch that dies midway is never applied twice on retry.
+			if ( $rspmeac_post_ok && self::is_search_replace( $rspmeac_action ) && $rspmeac_changes > 0 ) {
+				self::save_checkpoint( $rspmeac_checkpoint, $operation['op_id'], $actor, $rspmeac_fingerprint, $rspmeac_post_id, $rspmeac_total, min( $rspmeac_total, $rspmeac_completed + $rspmeac_walked ) );
 			}
 
 			if ( $rspmeac_post_ok ) {
@@ -881,11 +978,11 @@ final class RSPMEAC_Operation {
 
 		$rspmeac_completed = min( $rspmeac_total, $rspmeac_completed + $rspmeac_walked );
 
-		if ( $rspmeac_has_more && empty( $rspmeac_failed ) ) {
+		$rspmeac_ends = ! $rspmeac_has_more || ! empty( $rspmeac_failed );
+
+		if ( ! $rspmeac_ends ) {
 			// Persist the checkpoint for the next batch (and for safe retries).
 			self::save_checkpoint( $rspmeac_checkpoint, $operation['op_id'], $actor, $rspmeac_fingerprint, $rspmeac_last_id, $rspmeac_total, $rspmeac_completed );
-		} else {
-			delete_option( $rspmeac_checkpoint );
 		}
 
 		// Keep the overview index in sync for the affected key only - a full
@@ -894,7 +991,7 @@ final class RSPMEAC_Operation {
 		// post count is an exact multiple of the batch size. The refreshed row is
 		// returned, so the caller updates its table without another request.
 		$rspmeac_row = null;
-		if ( ! $rspmeac_has_more || ! empty( $rspmeac_failed ) ) {
+		if ( $rspmeac_ends ) {
 			$rspmeac_rows = RSPMEAC_Overview::refresh_keys( array( $rspmeac_meta_key ) );
 			$rspmeac_row  = isset( $rspmeac_rows[0] ) ? $rspmeac_rows[0] : null;
 			RSPMEAC_Lock::purge_expired();
@@ -906,7 +1003,7 @@ final class RSPMEAC_Operation {
 			$rspmeac_status = $rspmeac_has_more ? 'continue' : 'done';
 		}
 
-		return array(
+		$rspmeac_result = array(
 			'status'    => $rspmeac_status,
 			'dry_run'   => false,
 			'op_id'     => $operation['op_id'],
@@ -927,6 +1024,12 @@ final class RSPMEAC_Operation {
 			'row'       => $rspmeac_row,
 			'preview'   => array(),
 		);
+
+		if ( $rspmeac_ends ) {
+			self::save_finished( $rspmeac_checkpoint, $operation['op_id'], $actor, $rspmeac_fingerprint, $rspmeac_result );
+		}
+
+		return $rspmeac_result;
 	}
 
 	/**
@@ -935,14 +1038,20 @@ final class RSPMEAC_Operation {
 	 * Without this, the meta key stays reserved for the stopped operation
 	 * until its checkpoint expires (5 minutes after the last batch).
 	 *
+	 * With $force the checkpoint is removed whoever owns it: a user could
+	 * otherwise keep a meta key reserved with harmless batches forever. The
+	 * caller decides who may force (the REST route: manage_options; WP-CLI).
+	 * The other operation stops at its next batch with a conflict.
+	 *
 	 * @param string $meta_key Meta key.
 	 * @param string $op_id    Operation id.
 	 * @param int    $actor    User id of the caller.
+	 * @param bool   $force    Remove the checkpoint of another operation or user too.
 	 * @return true|WP_Error True when the checkpoint is gone (or there was none);
 	 *                       'rspmeac_busy' while a batch runs, 'rspmeac_operation_conflict'
-	 *                       when the checkpoint belongs to another operation or user.
+	 *                       when the checkpoint belongs to another operation or user (without $force).
 	 */
-	public static function cancel( $meta_key, $op_id, $actor ) {
+	public static function cancel( $meta_key, $op_id, $actor, $force = false ) {
 		$rspmeac_meta_key = rspmeac_normalize_meta_key( $meta_key );
 
 		if ( '' === $rspmeac_meta_key ) {
@@ -963,12 +1072,12 @@ final class RSPMEAC_Operation {
 		try {
 			$rspmeac_name  = self::checkpoint_name( $rspmeac_meta_key );
 			$rspmeac_state = self::read_checkpoint( $rspmeac_name );
-			$rspmeac_live  = is_array( $rspmeac_state ) && isset( $rspmeac_state['op_id'], $rspmeac_state['expires'] ) && (int) $rspmeac_state['expires'] > time();
+			$rspmeac_live  = self::is_live( $rspmeac_state, time() );
 			$rspmeac_owned = $rspmeac_live
 				&& $rspmeac_state['op_id'] === $op_id
 				&& ( isset( $rspmeac_state['user_id'] ) ? (int) $rspmeac_state['user_id'] : 0 ) === (int) $actor;
 
-			if ( $rspmeac_live && ! $rspmeac_owned ) {
+			if ( $rspmeac_live && ! $rspmeac_owned && ! $force ) {
 				return new WP_Error(
 					'rspmeac_operation_conflict',
 					__( 'Another operation is already running on this meta key. Please wait until it finishes, then refresh the page.', 'post-meta-eac-rotistudio' )

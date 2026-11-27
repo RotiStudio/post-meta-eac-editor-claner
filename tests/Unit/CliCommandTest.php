@@ -112,4 +112,21 @@ final class CliCommandTest extends TestCase {
 
 		$this->assertSame( array( 'Success: The index is cleared. Run "wp postmeta-eac read" to read the data again.' ), WP_CLI::$output );
 	}
+
+	/**
+	 * Regression (audit L7): an ESC sequence planted in a custom field must
+	 * not reach the terminal.
+	 */
+	public function test_terminal_text_replaces_control_characters() {
+		$this->assertSame( '?[31mred?? tab	ok é', RSPMEAC_CLI_Command::terminal_text( "\x1b[31mred\x07\xc2\x9b tab\tok é" ) );
+	}
+
+	public function test_declined_unlock_keeps_the_key() {
+		WP_CLI::$confirm = false;
+
+		$this->expectException( RSPMEAC_Test_CLI_Error::class );
+		$this->expectExceptionMessage( 'declined' );
+
+		( new RSPMEAC_CLI_Command() )->unlock( array( '_a' ), array() );
+	}
 }

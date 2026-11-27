@@ -217,6 +217,73 @@ final class RestTest extends TestCase {
 		$this->assertSame( array( 'post' ), $row['post_types'] );
 	}
 
+	/**
+	 * Value-writing actions and whether they need unfiltered_html.
+	 *
+	 * @return array
+	 */
+	public function provide_write_actions() {
+		return array(
+			'overwrite'       => array( 'overwrite', true ),
+			'replace values'  => array( 'search_replace_value', true ),
+			'replace keys'    => array( 'search_replace_value_and_key', true ),
+			'delete'          => array( 'delete', false ),
+			'clear the value' => array( 'delete_value', false ),
+		);
+	}
+
+	/**
+	 * Regression (audit M2): without unfiltered_html (multisite site admins)
+	 * no new value can be written, because it may reach the front end unescaped.
+	 *
+	 * @dataProvider provide_write_actions
+	 *
+	 * @param string $action  Action.
+	 * @param bool   $blocked Whether it is refused.
+	 */
+	public function test_writing_values_needs_unfiltered_html( $action, $blocked ) {
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'user_can' )->justReturn( false );
+		$this->fake_wpdb()->option_rows['rspmeac_lock_op_' . md5( 'k' )] = time() . ':otherrequest';
+
+		$response = RSPMEAC_REST_Controller::run_batch(
+			new WP_REST_Request(
+				array(
+					'meta_key'  => 'k',
+					'action'    => $action,
+					'op_id'     => 'op12345678',
+					'cursor'    => 0,
+					'new_value' => 'x',
+					'search'    => 'a',
+					'replace'   => 'b',
+				)
+			)
+		);
+
+		// Allowed actions reach the engine and find the key busy.
+		$this->assertSame( $blocked ? 'rspmeac_unfiltered_html_required' : 'rspmeac_busy', $response->get_error_code() );
+	}
+
+	/**
+	 * Regression (audit L5): only manage_options may stop another user's operation.
+	 */
+	public function test_forced_cancel_needs_manage_options() {
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->justReturn( false );
+
+		$response = RSPMEAC_REST_Controller::cancel_operation(
+			new WP_REST_Request(
+				array(
+					'meta_key' => 'k',
+					'op_id'    => 'release-key',
+					'force'    => true,
+				)
+			)
+		);
+
+		$this->assertSame( 'rest_forbidden', $response->get_error_code() );
+	}
+
 	public function test_overwrite_without_a_new_value_is_rejected() {
 		$response = RSPMEAC_REST_Controller::run_batch(
 			new WP_REST_Request(

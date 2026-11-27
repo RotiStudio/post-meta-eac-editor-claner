@@ -81,7 +81,7 @@ return array(
 	'faqReplaceKeyText'               => __( 'Finds and replaces text in both values and array keys within serialized data. Use this when you need to rename keys (e.g. pa_color to pa_color2) in addition to values.', 'post-meta-eac-rotistudio' ),
 	'faqSkippedText'                  => __( 'For safety, some rows are skipped and left untouched: values containing PHP objects, serialized data that cannot be read, and rows where a key rename would overwrite another existing key. The status message shows how many rows were skipped.', 'post-meta-eac-rotistudio' ),
 	'faqAccessQ'                      => __( 'Who can use the plugin?', 'post-meta-eac-rotistudio' ),
-	'faqAccessA'                      => __( 'By default, users with the manage_post_meta_cleanup capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the rspmeac_capability filter.', 'post-meta-eac-rotistudio' ),
+	'faqAccessA'                      => __( 'By default, users with the manage_post_meta_cleanup capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the rspmeac_capability filter. Overwrite and search and replace also need the unfiltered_html capability, because the new values can reach the front end unescaped: on a multisite network only super admins can run them.', 'post-meta-eac-rotistudio' ),
 
 	// Help: WP-CLI.
 	'cliTitle'                        => __( 'WP-CLI commands', 'post-meta-eac-rotistudio' ),
@@ -95,6 +95,7 @@ return array(
 	'cliOverwrite'                    => __( 'Overwrites the value of a meta key on every post that has it.', 'post-meta-eac-rotistudio' ),
 	'cliReplace'                      => __( 'Searches and replaces text in the values (serialized data included); with --keys it also renames array keys.', 'post-meta-eac-rotistudio' ),
 	'cliRefresh'                      => __( 'Reads the given meta keys again and updates them in the index.', 'post-meta-eac-rotistudio' ),
+	'cliUnlock'                       => __( 'Stops the operation that holds a meta key, whoever started it (it stops at its next batch).', 'post-meta-eac-rotistudio' ),
 	'cliSettingsList'                 => __( 'Lists the settings with their values and allowed values.', 'post-meta-eac-rotistudio' ),
 	'cliSettingsGet'                  => __( 'Prints the value of one setting: process_speed, items_per_page, fluid_width or keep_data.', 'post-meta-eac-rotistudio' ),
 	'cliSettingsSet'                  => __( 'Changes one setting. A value that is not allowed stops the command and nothing is saved.', 'post-meta-eac-rotistudio' ),
@@ -171,6 +172,11 @@ return array(
 	'selectedCount'                   => __( 'Selected: %s', 'post-meta-eac-rotistudio' ),
 
 	// Post meta table: row actions and inline edit.
+	/* translators: %s: action name, for example Overwrite. */
+	'actionNeedsUnfilteredHtml'       => __( '%s - needs the unfiltered_html capability (on multisite: super admins only)', 'post-meta-eac-rotistudio' ),
+	'warningReplaceContainsSearch'    => __( 'The replacement contains the search text: running this replace again would change the values again (for example example.com to www.www.example.com). Run it only once.', 'post-meta-eac-rotistudio' ),
+	'releaseKey'                      => __( 'Stop the other operation', 'post-meta-eac-rotistudio' ),
+	'keyReleased'                     => __( 'The other operation stops after its current batch. Start yours again.', 'post-meta-eac-rotistudio' ),
 	'actionOverwrite'                 => __( 'Overwrite', 'post-meta-eac-rotistudio' ),
 	'actionSearchReplace'             => __( 'Search and replace', 'post-meta-eac-rotistudio' ),
 	'actionDelete'                    => __( 'Delete (key + value)', 'post-meta-eac-rotistudio' ),

@@ -145,6 +145,7 @@ export default function useBatchRunner( { onRows } ) {
 
 				return {
 					status: 'error',
+					code: error && error.code,
 					message: error && error.message,
 					skipped,
 				};

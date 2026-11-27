@@ -144,6 +144,58 @@ class RSPMEAC_CLI_Command {
 	}
 
 	/**
+	 * Stops the operation that holds a meta key, whoever started it.
+	 *
+	 * An operation reserves its meta key until it ends, is stopped, or has
+	 * been idle for 5 minutes. Use this when another user keeps a key
+	 * reserved; their operation stops at its next batch.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <meta-key>
+	 * : The meta key, exactly as stored.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     $ wp postmeta-eac unlock _price --yes
+	 *     Success: "_price" is free. The operation that held it stops at its next batch.
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
+	 * @return void
+	 */
+	public function unlock( $args, $assoc_args ) {
+		$rspmeac_keys = self::meta_keys( $args );
+		$rspmeac_key  = $rspmeac_keys[0];
+
+		WP_CLI::confirm( sprintf( 'Stop the operation running on "%s"?', self::terminal_text( $rspmeac_key ) ), $assoc_args );
+
+		for ( $rspmeac_try = 0; $rspmeac_try <= self::BUSY_TRIES; $rspmeac_try++ ) {
+			$rspmeac_result = RSPMEAC_API::cancel_operation(
+				$rspmeac_key,
+				'cli-unlock',
+				array(
+					'actor' => 0,
+					'force' => true,
+				)
+			);
+			if ( ! is_wp_error( $rspmeac_result ) || 'rspmeac_busy' !== $rspmeac_result->get_error_code() ) {
+				break;
+			}
+			sleep( 5 );
+		}
+
+		if ( is_wp_error( $rspmeac_result ) ) {
+			WP_CLI::error( self::error_text( $rspmeac_result ) );
+		}
+
+		WP_CLI::success( sprintf( '"%s" is free. The operation that held it stops at its next batch.', self::terminal_text( $rspmeac_key ) ) );
+	}
+
+	/**
 	 * Lists meta keys of the index with their counts, sizes and sources.
 	 *
 	 * ## OPTIONS
@@ -282,7 +334,11 @@ class RSPMEAC_CLI_Command {
 		);
 
 		if ( is_wp_error( $rspmeac_result ) ) {
-			WP_CLI::error( 'The post meta index is empty. Run "wp postmeta-eac read" first.' );
+			WP_CLI::error(
+				'rspmeac_busy' === $rspmeac_result->get_error_code()
+					? 'Another search in stored values is running. Try again in a moment.'
+					: 'The post meta index is empty. Run "wp postmeta-eac read" first.'
+			);
 		}
 
 		if ( 'count' === $rspmeac_format ) {
@@ -291,20 +347,22 @@ class RSPMEAC_CLI_Command {
 		}
 
 		if ( 'ids' === $rspmeac_format ) {
-			WP_CLI::line( implode( ' ', array_column( $rspmeac_result['items'], 'meta_key' ) ) );
+			WP_CLI::line( self::terminal_text( implode( ' ', array_column( $rspmeac_result['items'], 'meta_key' ) ) ) );
 			return;
 		}
 
+		// JSON escapes control characters itself; the other formats reach the terminal.
+		$rspmeac_clean = 'json' === $rspmeac_format ? 'strval' : array( __CLASS__, 'terminal_text' );
 		$rspmeac_items = array();
 		foreach ( $rspmeac_result['items'] as $rspmeac_row ) {
 			$rspmeac_items[] = array(
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Output field, not a database query argument.
-				'meta_key'   => $rspmeac_row['meta_key'],
-				'source'     => $rspmeac_row['source'],
-				'post_types' => implode( ',', $rspmeac_row['post_types'] ),
+				'meta_key'   => call_user_func( $rspmeac_clean, $rspmeac_row['meta_key'] ),
+				'source'     => call_user_func( $rspmeac_clean, $rspmeac_row['source'] ),
+				'post_types' => call_user_func( $rspmeac_clean, implode( ',', $rspmeac_row['post_types'] ) ),
 				'count'      => $rspmeac_row['count'],
 				'size_bytes' => $rspmeac_row['size_bytes'],
-				'sample'     => $rspmeac_row['sample'],
+				'sample'     => call_user_func( $rspmeac_clean, $rspmeac_row['sample'] ),
 			);
 		}
 
@@ -448,6 +506,10 @@ class RSPMEAC_CLI_Command {
 			WP_CLI::error( '--search cannot be empty.' );
 		}
 
+		if ( false !== strpos( self::text( $assoc_args, 'replace' ), $rspmeac_search ) ) {
+			WP_CLI::warning( 'The replacement contains the search text: running this replace again would change the values again. Run it only once.' );
+		}
+
 		$this->run(
 			$rspmeac_action,
 			$args,
@@ -508,7 +570,7 @@ class RSPMEAC_CLI_Command {
 		foreach ( RSPMEAC_API::refresh_meta_keys( $rspmeac_keys ) as $rspmeac_row ) {
 			$rspmeac_items[] = array(
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Output field, not a database query argument.
-				'meta_key'   => $rspmeac_row['meta_key'],
+				'meta_key'   => 'json' === $rspmeac_format ? $rspmeac_row['meta_key'] : self::terminal_text( $rspmeac_row['meta_key'] ),
 				'exists'     => $rspmeac_row['exists'] ? 'yes' : 'no',
 				'count'      => $rspmeac_row['exists'] ? $rspmeac_row['count'] : 0,
 				'size_bytes' => $rspmeac_row['exists'] ? $rspmeac_row['size_bytes'] : 0,
@@ -665,14 +727,14 @@ class RSPMEAC_CLI_Command {
 				self::free_memory();
 			} while ( 'continue' === $rspmeac_result['status'] );
 
-			WP_CLI::log( sprintf( '"%s": %d posts, %d rows would change, %d skipped.', $rspmeac_key, $rspmeac_result['total'], $rspmeac_changed, $rspmeac_skipped ) );
+			WP_CLI::log( sprintf( '"%s": %d posts, %d rows would change, %d skipped.', self::terminal_text( $rspmeac_key ), $rspmeac_result['total'], $rspmeac_changed, $rspmeac_skipped ) );
 			foreach ( $rspmeac_examples as $rspmeac_example ) {
 				WP_CLI::log(
 					sprintf(
 						'  Post %d: %s -> %s',
 						$rspmeac_example['post_id'],
-						$rspmeac_example['before'],
-						null === $rspmeac_example['after'] ? '(deleted)' : $rspmeac_example['after']
+						self::terminal_text( $rspmeac_example['before'] ),
+						null === $rspmeac_example['after'] ? '(deleted)' : self::terminal_text( $rspmeac_example['after'] )
 					)
 				);
 			}
@@ -690,7 +752,7 @@ class RSPMEAC_CLI_Command {
 	private static function error_text( WP_Error $error ) {
 		$rspmeac_texts = array(
 			'rspmeac_busy'               => 'Another batch is still running on this meta key. Try again in a few minutes.',
-			'rspmeac_operation_conflict' => 'Another operation is running on this meta key (from the admin screen or another command). Try again when it has finished, or after 5 minutes.',
+			'rspmeac_operation_conflict' => 'Another operation is running on this meta key (from the admin screen or another command). Try again when it has finished, or free the key with "wp postmeta-eac unlock".',
 			'rspmeac_invalid_value'      => 'The value is not valid UTF-8 text.',
 			'rspmeac_invalid_meta_key'   => 'The meta key is not valid.',
 		);
@@ -859,6 +921,17 @@ class RSPMEAC_CLI_Command {
 		}
 
 		return implode( "\n", $rspmeac_lines );
+	}
+
+	/**
+	 * Text from the database made safe for a terminal: control characters
+	 * (for example an ESC sequence planted in a custom field) become "?".
+	 *
+	 * @param mixed $text Text.
+	 * @return string
+	 */
+	public static function terminal_text( $text ) {
+		return (string) preg_replace( '/[\x00-\x08\x0B-\x1F\x7F]|\xC2[\x80-\x9F]/', '?', (string) $text );
 	}
 
 	/**

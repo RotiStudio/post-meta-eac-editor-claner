@@ -37,6 +37,24 @@ import { actionLabel } from '../dashboard/actions';
 const EMPTY = 'rspmeac_empty';
 const MIN_LENGTH = pageData( 'filterMinLength' ) || 2;
 
+// A site administrator may stop another user's operation (checked on the server too).
+const canReleaseKeys = true === pageData( 'canReleaseKeys' );
+
+// Overwrite and search and replace need unfiltered_html (checked on the server too).
+const canWriteValues = true === pageData( 'canWriteValues' );
+
+/**
+ * Label of a value-writing action, with the reason when the user may not run it.
+ *
+ * @param {string} key String key of the action name.
+ * @return {string} Label.
+ */
+function writeLabel( key ) {
+	return canWriteValues
+		? t( key )
+		: fill( t( 'actionNeedsUnfilteredHtml' ), t( key ) );
+}
+
 /**
  * Text filter of a column that applies after a short pause (and only from the minimum length).
  *
@@ -119,8 +137,10 @@ function SelectFilter( { label, value, facet, onChange } ) {
  * @return {Element|null} Notice.
  */
 function OperationNotice( { state, onClose } ) {
+	const notify = useSnackbar();
 	let status = 'success';
 	let text = '';
+	let actions = [];
 
 	switch ( state.status ) {
 		case 'done':
@@ -146,13 +166,46 @@ function OperationNotice( { state, onClose } ) {
 				'busy' === state.code
 					? t( 'busyGiveUp' )
 					: state.message || t( 'requestFailed' );
+			// A site administrator can stop the other operation that holds the key.
+			if (
+				'rspmeac_operation_conflict' === state.code &&
+				state.metaKey &&
+				canReleaseKeys
+			) {
+				actions = [
+					{
+						label: t( 'releaseKey' ),
+						onClick: () =>
+							request( '/operations/cancel', {
+								method: 'POST',
+								data: {
+									meta_key: state.metaKey,
+									op_id: 'release-key',
+									force: true,
+								},
+							} )
+								.then( () => {
+									notify( t( 'keyReleased' ) );
+									onClose();
+								} )
+								.catch( ( reason ) =>
+									notify(
+										errorMessage(
+											reason,
+											t( 'requestFailed' )
+										)
+									)
+								),
+					},
+				];
+			}
 			break;
 		default:
 			return null;
 	}
 
 	return (
-		<Notice status={ status } onRemove={ onClose }>
+		<Notice status={ status } onRemove={ onClose } actions={ actions }>
 			{ text }
 		</Notice>
 	);
@@ -536,9 +589,9 @@ export default function DashboardPage() {
 				<IconActions
 					actions={ [
 						{
-							label: t( 'actionOverwrite' ),
+							label: writeLabel( 'actionOverwrite' ),
 							icon: 'edit',
-							disabled: '' !== busyReason,
+							disabled: '' !== busyReason || ! canWriteValues,
 							onClick: () =>
 								setEditing( {
 									key: row.id,
@@ -546,9 +599,9 @@ export default function DashboardPage() {
 								} ),
 						},
 						{
-							label: t( 'actionSearchReplace' ),
+							label: writeLabel( 'actionSearchReplace' ),
 							icon: 'controls-repeat',
-							disabled: '' !== busyReason,
+							disabled: '' !== busyReason || ! canWriteValues,
 							onClick: () =>
 								setEditing( { key: row.id, mode: 'replace' } ),
 						},

@@ -75,11 +75,14 @@ final class RSPMEAC_REST_Controller {
 			)
 		);
 
+		// POST, although it only reads: the search text can be a stored value
+		// (an email address, an order key), and a query string ends up in the
+		// access logs of the web server and of proxies.
 		register_rest_route(
 			self::NAMESPACE_V1,
 			'/meta-keys',
 			array(
-				'methods'             => WP_REST_Server::READABLE,
+				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'get_meta_keys' ),
 				'permission_callback' => $rspmeac_permission,
 				'show_in_index'       => false,
@@ -212,6 +215,10 @@ final class RSPMEAC_REST_Controller {
 					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Route argument, not a database query argument.
 					'meta_key' => self::meta_key_arg( true ),
 					'op_id'    => self::op_id_arg( true ),
+					'force'    => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 			)
 		);
@@ -516,7 +523,7 @@ final class RSPMEAC_REST_Controller {
 	}
 
 	/**
-	 * GET /meta-keys.
+	 * POST /meta-keys (reads only; POST keeps the search text out of access logs).
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
@@ -693,6 +700,14 @@ final class RSPMEAC_REST_Controller {
 			return $rspmeac_operation;
 		}
 
+		if ( RSPMEAC_Operation::writes_values( $rspmeac_operation['action'] ) && ! rspmeac_user_can_write_values() ) {
+			return new WP_Error(
+				'rspmeac_unfiltered_html_required',
+				__( 'Overwrite and search and replace need the unfiltered_html capability, because the new values can reach the front end unescaped. On a multisite network only super admins have it.', 'post-meta-eac-rotistudio' ),
+				array( 'status' => 403 )
+			);
+		}
+
 		return self::batch_response( RSPMEAC_API::run_batch( $rspmeac_operation, array( 'actor' => get_current_user_id() ) ) );
 	}
 
@@ -719,7 +734,21 @@ final class RSPMEAC_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function cancel_operation( $request ) {
-		$rspmeac_result = RSPMEAC_API::cancel_operation( $request['meta_key'], (string) $request['op_id'], array( 'actor' => get_current_user_id() ) );
+		$rspmeac_force = true === $request['force'];
+
+		// Stopping another user's operation is for site administrators only.
+		if ( $rspmeac_force && ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'post-meta-eac-rotistudio' ), array( 'status' => 403 ) );
+		}
+
+		$rspmeac_result = RSPMEAC_API::cancel_operation(
+			$request['meta_key'],
+			(string) $request['op_id'],
+			array(
+				'actor' => get_current_user_id(),
+				'force' => $rspmeac_force,
+			)
+		);
 
 		return is_wp_error( $rspmeac_result ) ? self::rest_error( $rspmeac_result ) : rest_ensure_response( array( 'cancelled' => true ) );
 	}

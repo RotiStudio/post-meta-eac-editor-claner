@@ -8,6 +8,7 @@
 namespace RotiStudio\PostMetaEacRotistudio\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use RSPMEAC_Lock;
 use RSPMEAC_Meta_Query;
 
 /**
@@ -217,15 +218,13 @@ final class MetaQueryTest extends TestCase {
 		$this->assertSame( array(), RSPMEAC_Meta_Query::apply_advanced_search( $overview['meta_keys'], $overview['post_types'], $search, $overview['sources'] ) );
 	}
 
-	public function test_field_content_search_is_cached_per_stamp() {
-		$db          = $this->fake_wpdb();
-		$db->handler = static function ( $method, $sql ) {
-			return 'get_col' === $method && false !== strpos( $sql, "LIKE '%blue%'" ) ? array( 'color' ) : array();
-		};
-		Functions\expect( 'get_transient' )->once()->andReturn( false );
-		Functions\expect( 'set_transient' )->once()->with( \Mockery::pattern( '/^rspmeac_fcs_[a-f0-9]{32}$/' ), array( 'color' ), 600 );
-		$overview = $this->overview();
-		$search   = array_merge(
+	/**
+	 * A search in stored values.
+	 *
+	 * @return array
+	 */
+	private function blue_search() {
+		return array_merge(
 			RSPMEAC_Meta_Query::default_search(),
 			array(
 				'active' => true,
@@ -233,8 +232,50 @@ final class MetaQueryTest extends TestCase {
 				'in'     => 'field_content',
 			)
 		);
+	}
 
-		$this->assertSame( array( 'color' ), RSPMEAC_Meta_Query::apply_advanced_search( $overview['meta_keys'], $overview['post_types'], $search, $overview['sources'], 'stamp1' ) );
+	/**
+	 * Regression (audit L4): one cache entry per user, not one per distinct
+	 * search, so the options table does not grow with every search.
+	 */
+	public function test_field_content_search_is_cached_once_per_user() {
+		$db          = $this->fake_wpdb();
+		$db->handler = static function ( $method, $sql ) {
+			return 'get_col' === $method && false !== strpos( $sql, "LIKE '%blue%'" ) ? array( 'color' ) : array();
+		};
+		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		Functions\expect( 'get_transient' )->once()->with( 'rspmeac_fcs_u7' )->andReturn( false );
+		Functions\expect( 'set_transient' )->once()->with(
+			'rspmeac_fcs_u7',
+			\Mockery::on(
+				static function ( $value ) {
+					return array( 'color' ) === $value['keys'] && 32 === strlen( $value['hash'] );
+				}
+			),
+			600
+		);
+		$overview = $this->overview();
+
+		$this->assertSame( array( 'color' ), RSPMEAC_Meta_Query::apply_advanced_search( $overview['meta_keys'], $overview['post_types'], $this->blue_search(), $overview['sources'], 'stamp1' ) );
+		$this->assertSame( array(), $db->option_rows, 'The scan lock is released.' );
+	}
+
+	/**
+	 * Regression (audit L4): parallel searches in stored values do not pile
+	 * up full table scans; the later one gets a busy error.
+	 */
+	public function test_parallel_field_content_search_is_refused_while_one_runs() {
+		$db = $this->fake_wpdb();
+		$db->option_rows[ RSPMEAC_Lock::FIELD_SEARCH ] = time() . ':otherrequest';
+		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		Functions\when( 'get_transient' )->justReturn( false );
+		$this->reset_static( 'RSPMEAC_Meta_Query', 'field_search_wait', 0.0 );
+		Functions\when( 'get_option' )->justReturn( 40 );
+
+		$result = RSPMEAC_Meta_Query::query( $this->overview(), array( 'search' => $this->blue_search() ) );
+
+		$this->assertSame( 'rspmeac_busy', $result->get_error_code() );
+		$this->assertFalse( strpos( implode( "\n", $db->queries ), 'LIKE' ), 'No scan ran.' );
 	}
 
 	public function test_inactive_search_returns_every_key() {

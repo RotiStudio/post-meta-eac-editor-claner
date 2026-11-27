@@ -3,7 +3,7 @@
  * Plugin Name: Post Meta Editor and Cleaner by RotiStudio
  * Plugin URI: https://rotistudio.com/plugins/post-meta-eac-editor-cleaner/
  * Description: Post Meta bulk editor to delete unused data, overwrite values, run search and replace, and clean your database directly from the admin panel.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: RotiStudio - Tamas Rottenbacher
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RSPMEAC_VERSION', '2.0.0' );
+define( 'RSPMEAC_VERSION', '2.0.1' );
 define( 'RSPMEAC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RSPMEAC_URL', plugin_dir_url( __FILE__ ) );
 define( 'RSPMEAC_PLUGIN_URI', 'https://rotistudio.com/plugins/post-meta-eac-editor-cleaner/' );
@@ -40,6 +40,15 @@ require_once RSPMEAC_PATH . 'includes/functions.php';
  * @return void
  */
 function rspmeac_add_capabilities() {
+	// Only when no role has it yet: a site owner who took it away from the
+	// administrators (and gave it to another role) keeps that choice after
+	// an update or a reactivation.
+	foreach ( wp_roles()->role_objects as $rspmeac_role_object ) {
+		if ( $rspmeac_role_object->has_cap( 'manage_post_meta_cleanup' ) ) {
+			return;
+		}
+	}
+
 	$rspmeac_role = get_role( 'administrator' );
 	if ( $rspmeac_role ) {
 		$rspmeac_role->add_cap( 'manage_post_meta_cleanup' );

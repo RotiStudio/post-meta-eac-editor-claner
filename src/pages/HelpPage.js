@@ -37,6 +37,7 @@ const CLI_COMMANDS = [
 		'cliReplace',
 	],
 	[ 'wp postmeta-eac refresh <meta-key>...', 'cliRefresh' ],
+	[ 'wp postmeta-eac unlock <meta-key> [--yes]', 'cliUnlock' ],
 	[ 'wp postmeta-eac settings list', 'cliSettingsList' ],
 	[ 'wp postmeta-eac settings get <name>', 'cliSettingsGet' ],
 	[ 'wp postmeta-eac settings set <name> <value>', 'cliSettingsSet' ],

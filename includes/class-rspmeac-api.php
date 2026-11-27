@@ -87,7 +87,8 @@ final class RSPMEAC_API {
 	 *
 	 * @param array $args See RSPMEAC_Meta_Query::query().
 	 * @return array|WP_Error {
-	 *     Result, or WP_Error 'rspmeac_overview_missing' when the data was not read yet.
+	 *     Result, or WP_Error: 'rspmeac_overview_missing' when the data was not read yet,
+	 *     'rspmeac_busy' when another search in stored values kept the scan busy.
 	 *
 	 *     @type array[] $items    Rows of the page: { meta_key: string, exists: bool, source: string,
 	 *                             post_types: string[], counts: array<string,int>, count: int,
@@ -111,7 +112,11 @@ final class RSPMEAC_API {
 			);
 		}
 
-		$rspmeac_result          = RSPMEAC_Meta_Query::query( $rspmeac_overview, $args );
+		$rspmeac_result = RSPMEAC_Meta_Query::query( $rspmeac_overview, $args );
+		if ( is_wp_error( $rspmeac_result ) ) {
+			return $rspmeac_result;
+		}
+
 		$rspmeac_result['items'] = RSPMEAC_Overview::rows_for_keys( $rspmeac_overview, $rspmeac_result['keys'] );
 		unset( $rspmeac_result['keys'] );
 
@@ -201,6 +206,11 @@ final class RSPMEAC_API {
 	 * never replayed. A dry run writes nothing at all (no lock, no checkpoint,
 	 * no hooks), so it is read-only and repeatable.
 	 *
+	 * No capability check (like the rest of this class). A caller acting for
+	 * a user must check rspmeac_user_can_write_values() before a real run of
+	 * overwrite or search & replace: those write values that can reach the
+	 * front end unescaped.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @param array $operation See RSPMEAC_Operation::run_batch().
@@ -243,12 +253,19 @@ final class RSPMEAC_API {
 	 *
 	 * @param string $meta_key Meta key.
 	 * @param string $op_id    Operation id.
-	 * @param array  $context  { actor: int } Must be the actor that started the operation; the current user when missing.
+	 * @param array  $context  { actor: int, force: bool } actor must be the actor that started the operation (the
+	 *                         current user when missing); force stops any operation on the key (no capability
+	 *                         check here: the plugin allows it for manage_options and WP-CLI only).
 	 * @return true|WP_Error rspmeac_busy while a batch runs (retry), rspmeac_operation_conflict
-	 *                       when the key belongs to another operation or user.
+	 *                       when the key belongs to another operation or user (without force).
 	 */
 	public static function cancel_operation( $meta_key, $op_id, array $context = array() ) {
-		return RSPMEAC_Operation::cancel( $meta_key, (string) $op_id, array_key_exists( 'actor', $context ) ? (int) $context['actor'] : get_current_user_id() );
+		return RSPMEAC_Operation::cancel(
+			$meta_key,
+			(string) $op_id,
+			array_key_exists( 'actor', $context ) ? (int) $context['actor'] : get_current_user_id(),
+			! empty( $context['force'] )
+		);
 	}
 
 	/**
