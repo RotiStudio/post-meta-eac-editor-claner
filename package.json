@@ -9,7 +9,7 @@
 		"build:css": "node tools/build-css.mjs",
 		"start": "wp-scripts start",
 		"lint:js": "wp-scripts lint-js src",
-		"plugin-zip": "wp-scripts plugin-zip"
+		"plugin-zip": "wp-scripts plugin-zip && node -e \"const Zip = require( 'adm-zip' ); const zip = new Zip( 'post-meta-eac-rotistudio.zip' ); zip.deleteFile( 'post-meta-eac-rotistudio/package.json' ); zip.deleteFile( 'post-meta-eac-rotistudio/README.md' ); zip.writeZip( 'post-meta-eac-rotistudio.zip' );\""
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "37.0.0",
@@ -20,11 +20,13 @@
 		"uninstall.php",
 		"index.php",
 		"readme.txt",
+		"LICENSE",
 		"admin",
 		"includes",
 		"kit",
 		"build",
 		"languages",
-		"src"
+		"src",
+		"!kit/kit-manifest.json"
 	]
 }
