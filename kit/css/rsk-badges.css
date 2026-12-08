@@ -1,0 +1,62 @@
+/**
+ * RS Sitekit: status badges and the Pro badge.
+ */
+.rsk-badge {
+	display: inline-flex;
+	align-items: center;
+	min-height: 22px;
+	padding: 0 8px;
+	border-radius: var(--rsk-radius-control);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.rsk-badge.is-success {
+	background: var(--rsk-success-soft);
+	color: var(--rsk-success);
+}
+
+.rsk-badge.is-info {
+	background: var(--rsk-info-soft);
+	box-shadow: inset 0 0 0 1px var(--rsk-info-line);
+	color: var(--rsk-info);
+}
+
+.rsk-badge.is-warning {
+	background: var(--rsk-warning-soft);
+	box-shadow: inset 0 0 0 1px var(--rsk-warning-line);
+	color: var(--rsk-warning);
+}
+
+.rsk-badge.is-error {
+	background: var(--rsk-error-soft);
+	box-shadow: inset 0 0 0 1px var(--rsk-error-line);
+	color: var(--rsk-error);
+}
+
+.rsk-badge.is-neutral {
+	background: var(--rsk-gray-300);
+	color: var(--rsk-gray-900);
+}
+
+.rsk-pro-badge {
+	display: inline-flex;
+	align-items: center;
+	height: 20px;
+	padding: 0 7px;
+	border: 1px solid var(--rsk-green-900);
+	border-radius: var(--rsk-radius-control);
+	background: var(--rsk-green-200);
+	color: var(--rsk-green-900);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.rsk-pro-badge.is-on-dark {
+	border-color: var(--rsk-lime);
+	background: transparent;
+	color: var(--rsk-lime);
+}

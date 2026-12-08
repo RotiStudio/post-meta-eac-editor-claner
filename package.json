@@ -1,0 +1,30 @@
+{
+	"name": "post-meta-eac-rotistudio",
+	"version": "2.0.1",
+	"private": true,
+	"description": "Post Meta EAC admin interface built from RS Sitekit.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "wp-scripts build && node tools/build-css.mjs",
+		"build:css": "node tools/build-css.mjs",
+		"start": "wp-scripts start",
+		"lint:js": "wp-scripts lint-js src",
+		"plugin-zip": "wp-scripts plugin-zip"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "37.0.0",
+		"esbuild": "0.24.2"
+	},
+	"files": [
+		"post-meta-eac-rotistudio.php",
+		"uninstall.php",
+		"index.php",
+		"readme.txt",
+		"admin",
+		"includes",
+		"kit",
+		"build",
+		"languages",
+		"src"
+	]
+}

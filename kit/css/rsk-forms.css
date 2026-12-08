@@ -1,0 +1,518 @@
+/**
+ * RS Sitekit: field error state, read-only fields, fieldsets without
+ * components (color, file).
+ */
+.rsk-is-error input,
+.rsk-is-error textarea,
+.rsk-is-error select {
+	border-color: var(--rsk-error);
+	box-shadow: 0 0 0 1px var(--rsk-error);
+}
+
+.rsk-is-error .components-base-control__help {
+	color: var(--rsk-error);
+}
+
+.rsk-app input[readonly],
+.rsk-app textarea[readonly] {
+	background: var(--rsk-gray-200);
+}
+
+.rsk-fieldset {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.rsk-legend {
+	margin-bottom: 8px;
+	padding: 0;
+	color: var(--rsk-gray-900);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+/* Disabled text fields look disabled (the components keep a white field). */
+.rsk-app input:disabled,
+.rsk-app textarea:disabled {
+	border-color: var(--rsk-gray-400);
+	background: var(--rsk-gray-200);
+	color: var(--rsk-gray-700);
+	cursor: not-allowed;
+}
+
+/* Comboboxes and token fields: the suggestions open over the content below
+   instead of pushing it down. The searchable (server) versions also show a
+   spinner inside the field, at its right edge, while results load. */
+.rsk-async {
+	min-width: 0;
+}
+
+.rsk-app .components-combobox-control__suggestions-container,
+.rsk-app .components-form-token-field__input-container {
+	position: relative;
+}
+
+.rsk-app .components-form-token-field__suggestions-list {
+	position: absolute;
+	top: calc(100% + 2px);
+	right: -1px;
+	left: -1px;
+	z-index: 1000;
+	max-height: 240px;
+	margin: 0;
+	border: 1px solid var(--rsk-gray-500);
+	border-radius: var(--rsk-radius-control);
+	background: var(--rsk-white);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.rsk-async__spinner {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	z-index: 1;
+	display: inline-flex;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.rsk-async__spinner.is-beside-clear {
+	right: 40px;
+}
+
+.rsk-async__spinner .components-spinner {
+	margin: 0;
+}
+
+/* Toggle: 44 x 22px instead of the components' 32 x 16px. */
+.rsk-app .components-form-toggle {
+	height: 22px;
+}
+
+.rsk-app .components-form-toggle .components-form-toggle__track {
+	width: 44px;
+	height: 22px;
+	border-radius: 11px;
+}
+
+.rsk-app .components-form-toggle .components-form-toggle__track::after {
+	border-top-width: 22px;
+}
+
+.rsk-app .components-form-toggle .components-form-toggle__thumb {
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	border-width: 8px;
+}
+
+.rsk-app .components-form-toggle.is-checked .components-form-toggle__thumb {
+	border-width: 0;
+	transform: translateX(22px);
+}
+
+/* Classic editor (TinyMCE) field. */
+.rsk-editor {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+}
+
+.rsk-editor__label {
+	color: var(--rsk-gray-900);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rsk-editor .wp-editor-wrap {
+	min-width: 0;
+}
+
+/* Repeating rows. */
+.rsk-repeater {
+	display: grid;
+	gap: 4px;
+	justify-items: start;
+}
+
+/* No gap between the rows: the space sits inside each row, so it collapses with
+   the row when the row is removed. */
+.rsk-repeater__list {
+	display: grid;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rsk-repeater__item {
+	margin: 0;
+}
+
+
+/* A row: the fields in columns (wrapping on narrow screens), the remove button
+   on the right, at the bottom, level with the fields. */
+.rsk-repeater__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: end;
+	margin-bottom: 8px;
+	padding: 12px;
+	border: 1px solid var(--rsk-gray-500);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-gray-100);
+}
+
+.rsk-repeater__fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+	align-items: end;
+	min-width: 0;
+}
+
+/* Color field. */
+.rsk-color-field {
+	display: grid;
+	gap: 8px;
+}
+
+.rsk-color-field__label {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rsk-color-field__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.rsk-color-field__input {
+	width: 120px;
+}
+
+.rsk-color-field__swatch.components-button {
+	padding: 0 8px;
+	box-shadow: inset 0 0 0 1px var(--rsk-gray-600);
+}
+
+/* Input with a fixed prefix. */
+.rsk-prefixed {
+	display: grid;
+	gap: 8px;
+}
+
+.rsk-prefixed__label {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rsk-prefixed__box {
+	display: flex;
+	min-width: 0;
+	height: 40px;
+	border: 1px solid var(--rsk-gray-600);
+	border-radius: var(--rsk-radius-control);
+	background: var(--rsk-white);
+}
+
+.rsk-prefixed__box:focus-within {
+	border-color: var(--rsk-green-800);
+	box-shadow: 0 0 0 1px var(--rsk-green-800);
+}
+
+.rsk-prefixed__prefix {
+	display: flex;
+	align-items: center;
+	max-width: 60%;
+	padding: 0 8px 0 12px;
+	overflow: hidden;
+	border-right: 1px solid var(--rsk-gray-500);
+	background: var(--rsk-gray-300);
+	color: var(--rsk-gray-800);
+	font-size: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.rsk-app .rsk-prefixed__input,
+.rsk-app .rsk-prefixed__input:focus {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 0 12px;
+	border: 0;
+	box-shadow: none;
+	outline: none;
+	background: transparent;
+	font-size: 13px;
+}
+
+/* Note under a field: warning, locked (set in wp-config) or information. */
+.rsk-field-note {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	margin: 0;
+	font-size: 13px;
+}
+
+.rsk-field-note :is(.dashicon, .rsk-icon) {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+.rsk-field-note.is-warning {
+	color: var(--rsk-warning);
+}
+
+.rsk-field-note.is-locked {
+	color: var(--rsk-gray-900);
+}
+
+.rsk-field-note.is-info {
+	color: var(--rsk-info);
+}
+
+/* Button with a live status line. */
+.rsk-action {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+}
+
+.rsk-action__status {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	font-size: 13px;
+}
+
+.rsk-action__status .components-spinner {
+	margin: 0;
+}
+
+.rsk-action__status.is-success {
+	color: var(--rsk-success);
+}
+
+.rsk-action__status.is-error {
+	color: var(--rsk-error);
+}
+
+/* Standard field widths: put the class on the control (className). Only the
+   field box gets narrower; the label and the help text keep the full width.
+   In columns (grid cells, repeater rows) the field fills its column instead,
+   so the columns stay even. */
+.rsk-width-xs :is(input, select, .components-input-control__container) {
+	max-width: var(--rsk-width-xs);
+}
+
+.rsk-width-s :is(input, select, .components-input-control__container) {
+	max-width: var(--rsk-width-s);
+}
+
+.rsk-width-m :is(input, select, .components-input-control__container) {
+	max-width: var(--rsk-width-m);
+}
+
+.rsk-width-l :is(input, select, .components-input-control__container) {
+	max-width: var(--rsk-width-l);
+}
+
+.rsk-grid :is(.rsk-width-xs, .rsk-width-s, .rsk-width-m, .rsk-width-l)
+:is(input, select, .components-input-control__container),
+.rsk-repeater__row :is(.rsk-width-xs, .rsk-width-s, .rsk-width-m, .rsk-width-l)
+:is(input, select, .components-input-control__container) {
+	max-width: none;
+}
+
+/* Field beside its text (`rsk-field-inline` on a TextControl): the field
+   on the left, the label and the help text under it on the right. For a
+   short value (a number) inside a ConditionalSection. */
+.rsk-field-inline {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: 12px;
+	align-items: center;
+}
+
+.rsk-field-inline .components-base-control__field {
+	display: contents;
+}
+
+.rsk-field-inline input {
+	grid-row: 1 / span 2;
+	grid-column: 1;
+}
+
+.rsk-field-inline .components-base-control__label {
+	grid-row: 1;
+	grid-column: 2;
+	margin: 0;
+}
+
+.rsk-field-inline .components-base-control__help {
+	grid-row: 2;
+	grid-column: 2;
+	margin: 0;
+}
+
+/* File field, drop zone and media field. */
+.rsk-file,
+.rsk-dropzone,
+.rsk-media {
+	display: grid;
+	gap: 8px;
+	justify-items: start;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.rsk-file__label {
+	margin-bottom: 8px;
+	padding: 0;
+	color: var(--rsk-gray-900);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.rsk-file__chosen,
+.rsk-media__chosen,
+.rsk-dropzone__files li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.rsk-file__name {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.rsk-file__status {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	color: var(--rsk-gray-800);
+	font-size: 13px;
+}
+
+.rsk-file__status:empty {
+	display: none;
+}
+
+.rsk-file__status .components-spinner,
+.rsk-dropzone__files .components-spinner {
+	margin: 0;
+}
+
+.rsk-help.rsk-help--error {
+	color: var(--rsk-error);
+}
+
+.rsk-dropzone {
+	justify-items: stretch;
+}
+
+.rsk-dropzone__area {
+	position: relative;
+	display: grid;
+	gap: 10px;
+	justify-items: center;
+	padding: 24px 16px;
+	border: 2px dashed var(--rsk-gray-500);
+	border-radius: var(--rsk-radius-card);
+	background: var(--rsk-gray-100);
+	text-align: center;
+}
+
+.rsk-dropzone__area > :is(.dashicon, .rsk-icon) {
+	width: 32px;
+	height: 32px;
+	color: var(--rsk-green-800);
+	font-size: 32px;
+}
+
+.rsk-dropzone__files {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rsk-dropzone__files .is-done :is(.dashicon, .rsk-icon) {
+	color: var(--rsk-success);
+}
+
+.rsk-dropzone__files .is-error :is(.dashicon, .rsk-icon),
+.rsk-dropzone__files .is-error .rsk-dropzone__message {
+	color: var(--rsk-error);
+}
+
+.rsk-dropzone__message {
+	font-size: 13px;
+}
+
+.rsk-media__preview {
+	display: block;
+	width: 80px;
+	height: 80px;
+	border: 1px solid var(--rsk-gray-500);
+	border-radius: var(--rsk-radius-control);
+	object-fit: cover;
+}
+
+/* Progress bar with the percentage inside: the fill shows the text in white,
+   clipped to the filled part. */
+.rsk-progressbar {
+	position: relative;
+	height: 24px;
+	overflow: hidden;
+	border: 1px solid var(--rsk-gray-500);
+	border-radius: 12px;
+	background: var(--rsk-gray-300);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	line-height: 22px;
+	text-align: center;
+}
+
+.rsk-progressbar__text,
+.rsk-progressbar__fill {
+	position: absolute;
+	inset: 0;
+}
+
+.rsk-progressbar__text {
+	color: var(--rsk-gray-900);
+}
+
+.rsk-progressbar__fill {
+	background: var(--rsk-green-800);
+	color: var(--rsk-white);
+	transition: clip-path 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.rsk-progressbar__fill {
+		transition: none;
+	}
+}

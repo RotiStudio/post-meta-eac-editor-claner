@@ -1,10 +1,10 @@
 === Post Meta Editor and Cleaner by RotiStudio ===
 Contributors: rtomo, rotistudio
 Tags: post meta, cleanup, database, optimization, editor
-Requires at least: 5.9
-Tested up to: 7.1
+Requires at least: 6.6
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://rotistudio.com/contact/
@@ -29,7 +29,7 @@ Over time, WordPress sites accumulate post meta data from plugins, themes, and p
 * **Bulk delete** - Delete more meta keys at once. Adjust process speed to avoid timeouts on large sites.
 * **Search and replace** - Update URLs, domain names, or text across all posts. Works with serialized data, including double-serialized values - both array values and array keys can be updated. Values containing PHP objects are skipped for safety.
 * **Flexible deletion** - Delete the entire meta key and its values, or clear values only while keeping the key structure.
-* **Safe editing** - Overwrite meta values in bulk, or perform targeted search-and-replace. Batches are resumable after connection errors, concurrent operations on the same meta key are blocked server-side, and any database error stops the operation with a clear message. Ideal for migrations, domain changes, or fixing incorrect product data.
+* **Safe editing** - Overwrite meta values in bulk, or perform targeted search-and-replace. Every destructive action shows a preview first (how many rows would change, with before and after examples). Batches are resumable after connection errors, can be stopped after the current batch, concurrent operations on the same meta key are blocked server-side, and any database error stops the operation with a clear message. Ideal for migrations, domain changes, or fixing incorrect product data.
 * **Large-site friendly** - On catalogs with many products the overview is not scanned automatically. You start with Read data when ready; progress shows percentage and item counts; selected rows can be refreshed without rebuilding the whole index.
 
 = What you can do =
@@ -40,6 +40,23 @@ Over time, WordPress sites accumulate post meta data from plugins, themes, and p
 * Fix WooCommerce product attributes, SEO meta, or custom fields in bulk.
 * Identify and remove unused or duplicate meta keys.
 * Reduce `wp_postmeta` table size for faster backups and queries.
+
+= WP-CLI =
+
+The same operations are available from the command line with [WP-CLI](https://wp-cli.org/), using the same engine and locks as the admin screen:
+
+* `wp postmeta-eac status` - state of the post meta index.
+* `wp postmeta-eac read` - read the index (needed once before `list`).
+* `wp postmeta-eac reset` - clear the index (no post meta is deleted).
+* `wp postmeta-eac list` - meta keys with counts, sizes and sources; search, filters, sorting and the usual `--format` options.
+* `wp postmeta-eac delete <meta-key>... [--value-only]` - delete meta keys, or only their values.
+* `wp postmeta-eac overwrite <meta-key> --value=<value>` - overwrite the values of a meta key.
+* `wp postmeta-eac replace <meta-key> --search=<text> --replace=<text> [--keys]` - search and replace in values (serialized data included).
+* `wp postmeta-eac refresh <meta-key>...` - update meta keys in the index.
+* `wp postmeta-eac unlock <meta-key>` - stop the operation that holds a meta key, whoever started it.
+* `wp postmeta-eac settings list`, `settings get <name>`, `settings set <name> <value>` - show and change the plugin settings (process_speed, items_per_page, fluid_width, keep_data).
+
+The destructive commands ask for confirmation (skip it with `--yes`), take `--dry-run` to see what would change without writing anything, and `--batch-size` (1 to 5000 posts). Run `wp help postmeta-eac <command>` for every option.
 
 = Important =
 
@@ -53,11 +70,11 @@ Where can we learn more about your work? Check my personal website there: [rotte
 
 == Screenshots ==
 
-1. screenshot-1.jpg - Post meta table view
-2. screenshot-2.jpg - Read data on first load
-3. screenshot-3.jpg - Settings page and clear indexed data
-4. screenshot-4.jpg - Help documentation page
-5. screenshot-5.jpg - Post Meta table in the admin
+1. The Post meta table: every meta key with its source plugin, post types, count, size and a sample value.
+2. Read data: the index is read only when you ask for it.
+3. Settings tab: process speed, items per page, full width and the uninstall choice.
+4. Help tab with the frequently asked questions and the WP-CLI guide.
+5. Dry-run preview before a search and replace: how many rows would change, with before and after examples.
 
 == Installation ==
 
@@ -77,11 +94,15 @@ Yes - always create a full database backup before deleting any post meta data. D
 
 = The operation is slow or seems to be stuck - what should I do? =
 
-The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size in the Settings page. Lower the "Process Speed" value (e.g. from 50 to 10–20). This reduces the number of posts processed per request, which lowers the load on your server.
+The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size on the Settings tab. Lower the "Process speed" value (e.g. from 50 to 10–20). This reduces the number of posts processed per request, which lowers the load on your server.
 
 = Why does the Post Meta table not load automatically? =
 
-On large sites the full overview scan can take several minutes. The table page opens immediately and shows a Read data button so you start the scan when you are ready. Use Refresh all data to rebuild the full index, or the bulk Refresh data action for selected rows only. Settings also has Clear index and require re-read to return to that first-launch state.
+On large sites the full overview scan can take several minutes. The Post meta table tab opens immediately and shows a Read data button so you start the scan when you are ready. Use Refresh all data to rebuild the full index, or the bulk Refresh data action for selected rows only. The Settings tab also has Clear index and require re-read to return to that first-launch state.
+
+= What happens to my data when I delete the plugin? =
+
+By default the settings are kept, so a reinstall finds them; only temporary data (the cached index, search results, locks) is removed. Turn off "Keep settings and data when the plugin is deleted" on the Settings tab to remove everything the plugin stored. Post meta rows in the database are never deleted by uninstalling.
 
 = Which posts are affected by the operations? =
 
@@ -89,9 +110,36 @@ All post types are processed, including revisions. Trashed and auto-draft posts,
 
 = Who can use the plugin? =
 
-By default, users with the `manage_post_meta_cleanup` capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the `rspmeac_capability` filter.
+By default, users with the `manage_post_meta_cleanup` capability (administrators receive it on plugin activation; when the site owner moves it to another role, updates keep that choice). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the `rspmeac_capability` filter. Overwrite and search and replace also need the `unfiltered_html` capability, because the new values can reach the front end unescaped: on a multisite network only super admins can run them. The WP-CLI commands are meant for people with shell access to the server and do not check a WordPress user or capability.
 
 == Changelog ==
+
+= 2.0.1 =
+* Security: overwrite and search and replace need the `unfiltered_html` capability (on multisite: super admins only).
+* Security: a retried last batch (lost response) or a batch that stopped midway never applies a search and replace twice; the confirmation warns when the replacement contains the search text.
+* Security: meta keys are matched exactly: operations no longer touch keys that differ only in letter case, accents or trailing spaces, and such keys are listed separately.
+* Security: updates no longer give the plugin capability back to administrators when the site owner moved it to another role.
+* Security: searches in stored values are sent in the request body (not in server logs), run one at a time and keep one cache entry per user; meta keys longer than 255 characters are rejected.
+* Security: a site administrator can stop an operation that another user keeps running on a meta key (also `wp postmeta-eac unlock`); WP-CLI output replaces control characters from stored data.
+
+= 2.0.0 =
+* New: the admin screen is rebuilt as one page with tabs (Post meta table, Settings, Help) in the RotiStudio admin design (RS Sitekit 0.3.3). The old separate Settings and Help pages are removed.
+* New: every destructive action is confirmed in a dialog with a dry-run preview: how many rows would change or be skipped, with before and after examples, and an optional check of all rows.
+* New: a running operation can be stopped after the current batch; the meta key is free again at once.
+* New: the table loads page by page without reloading the screen; sorting, column filters, searching and paging keep working for thousands of meta keys, and the meta key search field suggests keys while you type.
+* New: the backup reminder can be closed per user after a confirmation.
+* Compatibility: tested with WordPress 7.2.
+* New: on WordPress 7.2 and later the admin screen uses WordPress's new admin icons (Overwrite: comment edit icon, Delete value: brush); earlier versions keep the Dashicons. The pager's Previous and Next are arrow buttons.
+* New: "Full width" setting: the plugin page can use the whole width of the screen.
+* New: "Keep settings and data when the plugin is deleted" setting (on by default). The old "Delete plugin data" checkbox is migrated automatically. Temporary data is always removed on uninstall.
+* Improvement: the plugin logic moved into a service layer with REST routes for the admin screen (rspmeac/v1). The routes accept only the logged-in admin screen (session cookie and nonce); application passwords and token logins are refused.
+* Improvement: searches in stored values are no longer written into the browser address bar or history.
+* Improvement: deleting or overwriting very large meta values no longer loads them into PHP memory; search and replace batches are limited by size and skip values above 10 MB.
+* Improvement: long batches renew their lock, operation checkpoints are always read fresh, and two operations finishing at the same time can no longer lose an update of the cached index.
+* Fix: unusable values (for example invalid UTF-8) are rejected instead of blanking the stored data.
+* Fix: a settings value sent as an array no longer sets the batch size to 1.
+* New: WP-CLI commands (`wp postmeta-eac`): status, read, reset, list, delete, overwrite, replace, refresh and settings, with confirmation, `--dry-run` and a progress bar.
+* Developer: public API `RSPMEAC_API` (version 1), the `rspmeac_loaded`, `rspmeac_overview_rebuilt` and `rspmeac_operation_batch_completed` actions, and the `rspmeac_meta_sources` and `rspmeac_admin_menu_items` filters.
 
 = 1.4.0 =
 * Improvement: AJAX endpoints use action-specific nonces (process, refresh, count) instead of one shared nonce.
@@ -153,6 +201,12 @@ By default, users with the `manage_post_meta_cleanup` capability (administrators
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Security fixes: search and replace is never applied twice on a retry, overwrite and search and replace need the unfiltered_html capability, and meta keys are matched exactly. Update recommended.
+
+= 2.0.0 =
+New admin screen with a preview before every destructive action and a stop button for running operations. Your settings are kept; the uninstall setting becomes "Keep settings and data" (on by default).
 
 = 1.4.0 =
 Hardening for AJAX nonces, operation locks, and Settings capability checks. Tested with WordPress 7.1. Update recommended.

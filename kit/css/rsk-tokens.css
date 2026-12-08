@@ -1,0 +1,67 @@
+/**
+ * RS Sitekit: color and size tokens, and the WordPress components accent
+ * (green instead of the admin blue). Colors: green and gray from the
+ * lightest (100) to the darkest (900), white and black with the grays, lime
+ * in three steps, and the status colors.
+ * Scoped to the plugin page root and to portals the plugin opens (dialogs),
+ * never to the whole admin.
+ */
+.rsk-app,
+.rsk-portal {
+	--rsk-green-100: #f5faea;
+	--rsk-green-200: #ebf6d3;
+	--rsk-green-300: #cbd7b0;
+	--rsk-green-400: #9fbf86;
+	--rsk-green-500: #6f9a5c;
+	--rsk-green-600: #3f7a45;
+	--rsk-green-700: #206839;
+	--rsk-green-800: #195030;
+	--rsk-green-900: #123926;
+	--rsk-white: #fff;
+	--rsk-gray-100: #f9f9f9;
+	--rsk-gray-200: #f6f7f7;
+	--rsk-gray-300: #f0f0f1;
+	--rsk-gray-400: #dcdcde;
+	--rsk-gray-500: #c3c4c7;
+	--rsk-gray-600: #949494;
+	--rsk-gray-700: #6c7176;
+	--rsk-gray-800: #484e54;
+	--rsk-gray-900: #1e1e1e;
+	--rsk-black: #000;
+	--rsk-lime-dark: #8fd62a;
+	--rsk-lime: #aff740;
+	--rsk-lime-light: #d6fb9c;
+
+	/* Status colors (notices, badges). */
+	--rsk-success: var(--rsk-green-800);
+	--rsk-success-soft: var(--rsk-green-200);
+	--rsk-info: #1e40af;
+	--rsk-info-soft: #eff6ff;
+	--rsk-info-line: #c7d6f5;
+	--rsk-warning: #8a410f;
+	--rsk-warning-soft: #fffbeb;
+	--rsk-warning-line: #f3d9a4;
+	--rsk-warning-border: #b45309;
+	--rsk-error: #a11d1d;
+	--rsk-error-soft: #fef2f2;
+	--rsk-error-line: #f5c2c2;
+	--rsk-error-hover: #7f1717;
+
+	--rsk-width-xs: 80px;
+	--rsk-width-s: 160px;
+	--rsk-width-m: 320px;
+	--rsk-width-l: 480px;
+	--rsk-radius-control: 2px;
+	--rsk-radius-card: 4px;
+	--rsk-gradient: linear-gradient(135deg, var(--rsk-green-900) 21%, var(--rsk-green-800) 100%);
+
+	--wp-admin-theme-color: #195030;
+	--wp-admin-theme-color--rgb: 25, 80, 48;
+	--wp-admin-theme-color-darker-10: #123926;
+	--wp-admin-theme-color-darker-10--rgb: 18, 57, 38;
+	--wp-admin-theme-color-darker-20: #0b2618;
+	--wp-admin-theme-color-darker-20--rgb: 11, 38, 24;
+	--wp-components-color-accent: #195030;
+	--wp-components-color-accent-darker-10: #123926;
+	--wp-components-color-accent-darker-20: #0b2618;
+}

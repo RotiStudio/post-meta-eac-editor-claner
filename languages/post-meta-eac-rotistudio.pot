@@ -1,496 +1,946 @@
-# Copyright (C) 2026 RotiStudio
+# Copyright (C) 2026 RotiStudio - Tamas Rottenbacher
 # This file is distributed under the GPLv2 or later.
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Meta Editor and Cleaner by RotiStudio 1.4.0\n"
-"Report-Msgid-Bugs-To: https://rotistudio.com/\n"
-"POT-Creation-Date: 2026-07-14 14:00+0200\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Project-Id-Version: Post Meta Editor and Cleaner by RotiStudio 2.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/post-meta-eac-rotistudio\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Manual\n"
+"POT-Creation-Date: 2026-11-27T15:20:25+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: post-meta-eac-rotistudio\n"
 
-#: admin/admin-core.php:121
-#: admin/admin-core.php:122
-#: admin/admin-core.php:287
+#. Plugin Name of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "Post Meta Editor and Cleaner by RotiStudio"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "https://rotistudio.com/plugins/post-meta-eac-editor-cleaner/"
+msgstr ""
+
+#. Description of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "Post Meta bulk editor to delete unused data, overwrite values, run search and replace, and clean your database directly from the admin panel."
+msgstr ""
+
+#. Author of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "RotiStudio - Tamas Rottenbacher"
+msgstr ""
+
+#. Author URI of the plugin
+#: post-meta-eac-rotistudio.php
+msgid "https://rotistudio.com"
+msgstr ""
+
+#: admin/class-rspmeac-admin.php:90
+#: admin/class-rspmeac-admin.php:91
+#: admin/class-rspmeac-admin.php:149
 msgid "Post Meta EAC"
 msgstr ""
 
-#: admin/admin-core.php:130
-#: admin/admin-core.php:131
-#: admin/admin-core.php:157
-#: admin/admin-core.php:245
-#: admin/admin-core.php:890
+#: admin/class-rspmeac-admin.php:150
+#: admin/strings.php:159
+msgid "Loading…"
+msgstr ""
+
+#: admin/class-rspmeac-admin.php:156
+msgid "Post Meta EAC needs JavaScript. Turn on JavaScript in your browser and reload the page."
+msgstr ""
+
+#: admin/class-rspmeac-admin.php:161
+msgid "The admin screen of Post Meta EAC is missing its built files. Reinstall the plugin."
+msgstr ""
+
+#: admin/class-rspmeac-admin.php:176
+#: admin/class-rspmeac-admin.php:273
+#: admin/strings.php:106
+msgid "Post meta table"
+msgstr ""
+
+#: admin/class-rspmeac-admin.php:181
+#: admin/class-rspmeac-admin.php:274
+#: admin/strings.php:21
 msgid "Settings"
 msgstr ""
 
-#: admin/admin-core.php:139
-#: admin/admin-core.php:140
-#: admin/admin-core.php:158
-#: admin/admin-core.php:246
-#: admin/admin-core.php:895
+#: admin/class-rspmeac-admin.php:186
+#: admin/class-rspmeac-admin.php:275
 msgid "Help"
 msgstr ""
 
-#: admin/admin-core.php:209
-msgid "Processing…"
-msgstr ""
-
-#: admin/admin-core.php:210
+#. translators: %s: version number.
+#: admin/class-rspmeac-admin.php:235
 #, php-format
-msgid "Processing: %1$d%% (%2$s / %3$s)"
+msgid "Version %s"
 msgstr ""
 
-#: admin/admin-core.php:211
-msgid "Done!"
-msgstr ""
-
-#: admin/admin-core.php:212
+#. translators: %s: version number.
+#: admin/class-rspmeac-admin.php:237
 #, php-format
-msgid "Done! Skipped rows: %d (objects, unreadable serialized data and key conflicts are left untouched)."
+msgid "Post Meta Editor and Cleaner %s by RotiStudio"
 msgstr ""
 
-#: admin/admin-core.php:213
-msgid "An error occurred."
+#: admin/strings.php:14
+msgid "Post Meta Editor and Cleaner"
 msgstr ""
 
-#: admin/admin-core.php:214
-msgid "Connection problem, retrying…"
+#: admin/strings.php:15
+msgid "Post Meta EAC sections"
 msgstr ""
 
-#: admin/admin-core.php:215
-msgid "Are you sure you want to delete this meta key and all its values for all posts? Trashed and auto-draft posts are not affected."
+#: admin/strings.php:16
+msgid "rotistudio.com"
 msgstr ""
 
-#: admin/admin-core.php:216
-msgid "Are you sure you want to clear the values of this meta key for all posts? The key itself will remain. Trashed and auto-draft posts are not affected."
+#: admin/strings.php:17
+msgid "The request failed. Reload the page and try again."
 msgstr ""
 
-#: admin/admin-core.php:218
-#, php-format
-msgid "Are you sure you want to perform this action on %d selected items?"
-msgstr ""
-
-#: admin/admin-core.php:219
-msgid "Please select an action."
-msgstr ""
-
-#: admin/admin-core.php:220
-msgid "Please select at least one item."
-msgstr ""
-
-#: admin/admin-core.php:221
-msgid "Are you sure you want to overwrite and replace the full post meta field content? Trashed and auto-draft posts are not affected."
-msgstr ""
-
-#: admin/admin-core.php:222
-msgid "Are you sure you want to perform search & replace on all values (values only) for this meta key? Trashed and auto-draft posts are not affected."
-msgstr ""
-
-#: admin/admin-core.php:223
-msgid "Are you sure you want to perform search & replace on all values and keys (name and value) for this meta key? Trashed and auto-draft posts are not affected."
-msgstr ""
-
-#: admin/admin-core.php:224
-#: admin/page-dashboard.php:224
-msgid "New value:"
-msgstr ""
-
-#: admin/admin-core.php:225
-#: admin/page-dashboard.php:232
-msgid "Search:"
-msgstr ""
-
-#: admin/admin-core.php:226
-#: admin/page-dashboard.php:235
-msgid "Replace with:"
-msgstr ""
-
-#: admin/admin-core.php:227
-#: admin/page-dashboard.php:123
-#: admin/page-dashboard.php:227
-#: admin/page-dashboard.php:238
-#: admin/page-dashboard.php:257
-msgid "Apply"
-msgstr ""
-
-#: admin/admin-core.php:228
-#: admin/page-dashboard.php:228
-#: admin/page-dashboard.php:239
+#: admin/strings.php:18
 msgid "Cancel"
 msgstr ""
 
-msgid "No value"
+#: admin/strings.php:22
+msgid "Processing"
 msgstr ""
 
+#: admin/strings.php:23
+msgid "Process speed"
+msgstr ""
+
+#: admin/strings.php:24
+msgid "If you experience errors or timeouts, decrease this value and try again. Set high values only if you know what you are doing."
+msgstr ""
+
+#. translators: %s: number of posts.
+#: admin/strings.php:26
+#, php-format
+msgid "%s posts per batch"
+msgstr ""
+
+#: admin/strings.php:27
+msgid "Items per page"
+msgstr ""
+
+#: admin/strings.php:28
+msgid "Specify how many meta keys to display per page. Avoid very high values unless your server is powerful."
+msgstr ""
+
+#. translators: 1: minimum, 2: maximum.
+#: admin/strings.php:30
+#, php-format
+msgid "Enter a whole number from %1$s to %2$s."
+msgstr ""
+
+#: admin/strings.php:31
+msgid "Uninstall"
+msgstr ""
+
+#: admin/strings.php:32
+msgid "Display"
+msgstr ""
+
+#: admin/strings.php:33
+msgid "Full width"
+msgstr ""
+
+#: admin/strings.php:34
+msgid "Use the full width of the screen"
+msgstr ""
+
+#: admin/strings.php:35
+msgid "When this is off, the plugin page is at most 1240 pixels wide."
+msgstr ""
+
+#: admin/strings.php:36
+msgid "Delete the data with the plugin?"
+msgstr ""
+
+#: admin/strings.php:37
+msgid "When this is off, deleting the plugin also deletes its settings, the cached post meta index and its capability. When it is on, they are kept, and they are back when the plugin is installed again. Post meta rows in the database are never deleted."
+msgstr ""
+
+#: admin/strings.php:38
+msgid "Yes, delete the data"
+msgstr ""
+
+#: admin/strings.php:39
+msgid "Plugin data"
+msgstr ""
+
+#: admin/strings.php:40
+msgid "Keep settings and data when the plugin is deleted"
+msgstr ""
+
+#: admin/strings.php:41
+msgid "Turn it off to remove everything the plugin stored when you delete it."
+msgstr ""
+
+#: admin/strings.php:42
+msgid "Deleting the plugin (not deactivating it) will remove its settings, the cached post meta index and its capability. Post meta rows in the database (wp_postmeta) are never deleted."
+msgstr ""
+
+#: admin/strings.php:43
+msgid "Save settings"
+msgstr ""
+
+#: admin/strings.php:44
+msgid "Saving…"
+msgstr ""
+
+#: admin/strings.php:45
+msgid "Settings saved."
+msgstr ""
+
+#: admin/strings.php:46
+msgid "Post meta table index"
+msgstr ""
+
+#: admin/strings.php:47
+msgid "Clears the cached overview so the Post meta table tab returns to the first-launch state. You will need to click Read data again before the table and tools appear. On large sites that scan can take several minutes."
+msgstr ""
+
+#: admin/strings.php:48
+msgid "Clear index and require re-read"
+msgstr ""
+
+#: admin/strings.php:49
+msgid "Clearing…"
+msgstr ""
+
+#: admin/strings.php:50
+msgid "Clear the post meta table index?"
+msgstr ""
+
+#: admin/strings.php:51
+msgid "The Post meta table tab returns to the Read data screen. Reading the data again can take several minutes on large sites. No post meta is deleted."
+msgstr ""
+
+#: admin/strings.php:52
+msgid "Index cleared. Read the data again on the Post meta table tab."
+msgstr ""
+
+#: admin/strings.php:55
+msgid "Frequently asked questions"
+msgstr ""
+
+#: admin/strings.php:56
+msgid "Official support"
+msgstr ""
+
+#: admin/strings.php:57
+msgid "More plugins"
+msgstr ""
+
+#: admin/strings.php:58
+msgid "Do I need to create a backup before using this plugin?"
+msgstr ""
+
+#: admin/strings.php:59
+msgid "Yes - always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup."
+msgstr ""
+
+#: admin/strings.php:60
+msgid "You can create a backup using a backup plugin (e.g. UpdraftPlus, All-in-One WP Migration) or directly from phpMyAdmin by exporting your database."
+msgstr ""
+
+#: admin/strings.php:61
+msgid "Can a deletion be undone?"
+msgstr ""
+
+#: admin/strings.php:62
+msgid "No. Deletions are irreversible and can only be restored from a database backup."
+msgstr ""
+
+#: admin/strings.php:63
+msgid "The operation is very slow or seems to be stuck - what should I do?"
+msgstr ""
+
+#: admin/strings.php:64
+msgid "The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size on the Settings tab."
+msgstr ""
+
+#: admin/strings.php:65
+msgid "Lower the \"Process speed\" value (e.g. from 50 to 10–20). This reduces the number of posts processed per request, which lowers the load on your server."
+msgstr ""
+
+#: admin/strings.php:66
+msgid "What is the difference between \"Delete (key + value)\" and \"Delete (value only)\"?"
+msgstr ""
+
+#: admin/strings.php:67
+msgid "Delete (key + value):"
+msgstr ""
+
+#: admin/strings.php:68
+msgid "Permanently removes the meta key and all its values from every post. The key will no longer appear in the table."
+msgstr ""
+
+#: admin/strings.php:69
+msgid "Delete (value only):"
+msgstr ""
+
+#: admin/strings.php:70
+msgid "Clears the stored value but keeps the meta key in the database. Each existing meta row is cleared individually, so posts storing multiple values under the same key keep their row count. The key remains visible in the table with a count of 0."
+msgstr ""
+
+#: admin/strings.php:71
+msgid "What does the \"Count\" column show?"
+msgstr ""
+
+#: admin/strings.php:72
+msgid "The Count column shows the number of posts that have a non-empty value stored for the given meta key. Posts that have the key but an empty value are not counted."
+msgstr ""
+
+#: admin/strings.php:73
+msgid "Which posts are affected by the operations?"
+msgstr ""
+
+#: admin/strings.php:74
+msgid "All post types are processed, including revisions. Trashed and auto-draft posts, and orphaned meta rows without an existing post, are excluded from both the table and the operations."
+msgstr ""
+
+#: admin/strings.php:75
+msgid "What are the Edit actions (Overwrite, Search and replace)?"
+msgstr ""
+
+#: admin/strings.php:76
+#: admin/strings.php:180
+msgid "Overwrite"
+msgstr ""
+
+#: admin/strings.php:77
+msgid "Replaces the full post meta field content for all posts with the new value you enter. Use this when you want to set the same value everywhere."
+msgstr ""
+
+#: admin/strings.php:78
+msgid "Search and replace (only value)"
+msgstr ""
+
+#: admin/strings.php:79
+msgid "Finds and replaces text only in the stored values. Array keys (names) in serialized data remain unchanged. Works on both plain text and serialized arrays."
+msgstr ""
+
+#: admin/strings.php:80
+msgid "Search and replace (name and value)"
+msgstr ""
+
+#: admin/strings.php:81
+msgid "Finds and replaces text in both values and array keys within serialized data. Use this when you need to rename keys (e.g. pa_color to pa_color2) in addition to values."
+msgstr ""
+
+#: admin/strings.php:82
+msgid "For safety, some rows are skipped and left untouched: values containing PHP objects, serialized data that cannot be read, and rows where a key rename would overwrite another existing key. The status message shows how many rows were skipped."
+msgstr ""
+
+#: admin/strings.php:83
+msgid "Who can use the plugin?"
+msgstr ""
+
+#: admin/strings.php:84
+msgid "By default, users with the manage_post_meta_cleanup capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the rspmeac_capability filter. Overwrite and search and replace also need the unfiltered_html capability, because the new values can reach the front end unescaped: on a multisite network only super admins can run them."
+msgstr ""
+
+#: admin/strings.php:87
+msgid "WP-CLI commands"
+msgstr ""
+
+#: admin/strings.php:88
+msgid "The same operations are available from the command line with WP-CLI. The commands use the same engine and locks as this screen, so a command and the browser never change one meta key at the same time."
+msgstr ""
+
+#: admin/strings.php:89
+msgid "The commands do not check a WordPress user or capability: anyone with shell access to the server can run them."
+msgstr ""
+
+#: admin/strings.php:90
+msgid "Shows whether the index exists and how many meta keys it has."
+msgstr ""
+
+#: admin/strings.php:91
+msgid "Reads the index, like the Read data button. Needed once before list."
+msgstr ""
+
+#: admin/strings.php:92
+msgid "Clears the index, like the Clear index and require re-read button on the Settings tab. No post meta is deleted; list needs a new read afterwards."
+msgstr ""
+
+#: admin/strings.php:93
+msgid "Lists meta keys with counts, sizes and sources. Options: --search, --search-in, --source, --post-type, --orderby, --order, --per-page, --page, --fields, --format."
+msgstr ""
+
+#: admin/strings.php:94
+msgid "Deletes one or more meta keys; with --value-only it clears only the values."
+msgstr ""
+
+#: admin/strings.php:95
+msgid "Overwrites the value of a meta key on every post that has it."
+msgstr ""
+
+#: admin/strings.php:96
+msgid "Searches and replaces text in the values (serialized data included); with --keys it also renames array keys."
+msgstr ""
+
+#: admin/strings.php:97
+msgid "Reads the given meta keys again and updates them in the index."
+msgstr ""
+
+#: admin/strings.php:98
+msgid "Stops the operation that holds a meta key, whoever started it (it stops at its next batch)."
+msgstr ""
+
+#: admin/strings.php:99
+msgid "Lists the settings with their values and allowed values."
+msgstr ""
+
+#: admin/strings.php:100
+msgid "Prints the value of one setting: process_speed, items_per_page, fluid_width or keep_data."
+msgstr ""
+
+#: admin/strings.php:101
+msgid "Changes one setting. A value that is not allowed stops the command and nothing is saved."
+msgstr ""
+
+#: admin/strings.php:102
+msgid "delete, overwrite and replace ask for confirmation (skip it with --yes) and cannot be undone. Run them with --dry-run first: it shows how many rows would change, with examples, and writes nothing. --batch-size sets the posts per batch (1 to 5000; default: the Process speed setting)."
+msgstr ""
+
+#: admin/strings.php:103
+msgid "Examples"
+msgstr ""
+
+#: admin/strings.php:104
+msgid "Run wp help postmeta-eac followed by a command name to see all its options. On a multisite network, choose the site with --url."
+msgstr ""
+
+#: admin/strings.php:107
+msgid "Always make a backup before modifying or deleting data!"
+msgstr ""
+
+#: admin/strings.php:108
+msgid "Close the backup reminder"
+msgstr ""
+
+#: admin/strings.php:109
+msgid "Make a backup first"
+msgstr ""
+
+#: admin/strings.php:110
+msgid "Changes made with this plugin cannot be undone. Before every delete, overwrite or search and replace, make a full database backup, so you can restore the data if something goes wrong."
+msgstr ""
+
+#: admin/strings.php:111
+msgid "I will make a backup"
+msgstr ""
+
+#: admin/strings.php:112
+msgid "Close"
+msgstr ""
+
+#: admin/strings.php:113
+msgid "Post meta data is not loaded yet. On large sites (for example WooCommerce catalogs with many products) reading the index can take several minutes; the table and tools appear after the scan finishes."
+msgstr ""
+
+#: admin/strings.php:114
+msgid "Read data"
+msgstr ""
+
+#: admin/strings.php:115
+msgid "Refresh all data"
+msgstr ""
+
+#: admin/strings.php:116
+msgid "Reading data… Please wait, this may take several minutes on large sites."
+msgstr ""
+
+#: admin/strings.php:117
+#: includes/class-rspmeac-api.php:65
+msgid "Reading the data is already running, or a previous reading was interrupted. Reload the page in a few minutes, or try again in 15 minutes."
+msgstr ""
+
+#: admin/strings.php:118
+msgid "Wait until the running operation finishes."
+msgstr ""
+
+#: admin/strings.php:121
+#: admin/strings.php:122
+msgid "Bulk actions"
+msgstr ""
+
+#: admin/strings.php:123
+#: admin/strings.php:184
+msgid "Refresh data"
+msgstr ""
+
+#: admin/strings.php:124
+#: admin/strings.php:182
+msgid "Delete (key + value)"
+msgstr ""
+
+#: admin/strings.php:125
+#: admin/strings.php:183
+msgid "Delete (value only)"
+msgstr ""
+
+#: admin/strings.php:126
+msgid "Apply"
+msgstr ""
+
+#: admin/strings.php:127
+msgid "Choose a bulk action first."
+msgstr ""
+
+#: admin/strings.php:128
+#: admin/strings.php:138
+msgid "Search"
+msgstr ""
+
+#: admin/strings.php:129
 msgid "What do you want to search in?"
 msgstr ""
 
+#: admin/strings.php:130
+#: admin/strings.php:139
+msgid "All"
+msgstr ""
+
+#: admin/strings.php:131
+#: admin/strings.php:134
+#: admin/strings.php:141
+msgid "Meta key"
+msgstr ""
+
+#: admin/strings.php:132
+#: admin/strings.php:143
+msgid "Post type"
+msgstr ""
+
+#: admin/strings.php:133
+#: admin/strings.php:147
+msgid "Field content"
+msgstr ""
+
+#: admin/strings.php:135
+msgid "Start typing and pick a key from the list; leave empty to search all keys."
+msgstr ""
+
+#: admin/strings.php:136
+#: admin/strings.php:142
+msgid "Source"
+msgstr ""
+
+#: admin/strings.php:137
 msgid "Search term"
 msgstr ""
 
-#, php-format
-msgid "Search %s"
+#: admin/strings.php:140
+msgid "No value"
 msgstr ""
 
+#: admin/strings.php:144
+msgid "Count"
+msgstr ""
+
+#: admin/strings.php:145
+msgid "Size"
+msgstr ""
+
+#: admin/strings.php:146
+msgid "Actions"
+msgstr ""
+
+#. translators: %s: column name.
+#: admin/strings.php:149
 #, php-format
 msgid "Filter %s"
 msgstr ""
 
-msgid "Search"
+#. translators: %s: column name.
+#: admin/strings.php:151
+#, php-format
+msgid "Filter %s (active)"
 msgstr ""
 
-msgid "All"
+#: admin/strings.php:152
+msgid "Meta key contains"
 msgstr ""
 
-msgid "Size"
+#: admin/strings.php:153
+msgid "Post type contains"
 msgstr ""
 
-msgid "Actions"
+#: admin/strings.php:154
+msgid "Type at least 2 characters."
 msgstr ""
 
-msgid "Edit"
+#: admin/strings.php:155
+msgid "Select all meta keys on this page"
 msgstr ""
 
-msgid "Delete"
+#. translators: %s: meta key.
+#: admin/strings.php:157
+#, php-format
+msgid "Select %s"
 msgstr ""
 
-#: admin/admin-core.php:244
-msgid "Post Meta table"
+#: admin/strings.php:158
+msgid "No meta key matches the search and filters. Change or reset them."
 msgstr ""
 
-#: admin/admin-core.php:292
-msgid "Post Meta Editor and Cleaner by RotiStudio"
+#: admin/strings.php:160
+msgid "Pages of the post meta table"
 msgstr ""
 
-#: admin/admin-core.php:362
+#: admin/strings.php:161
+msgid "Previous"
+msgstr ""
+
+#: admin/strings.php:162
+msgid "Next"
+msgstr ""
+
+#. translators: %s: page number.
+#: admin/strings.php:164
+#, php-format
+msgid "Page %s"
+msgstr ""
+
+#: admin/strings.php:165
+msgid "Go to page"
+msgstr ""
+
+#: admin/strings.php:166
+msgid "Go"
+msgstr ""
+
+#. translators: %s: number of meta keys (one).
+#. translators: %s: number of items.
+#: admin/strings.php:168
+#: includes/rest/class-rspmeac-rest-controller.php:572
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/admin-core.php:374
-msgid "First page"
-msgstr ""
-
-#: admin/admin-core.php:380
-msgid "Previous page"
-msgstr ""
-
-#: admin/admin-core.php:389
-msgid "Current Page"
-msgstr ""
-
-#: admin/admin-core.php:396
+#. translators: %s: number of meta keys (more than one, or none).
+#: admin/strings.php:170
 #, php-format
-msgid "%1$s of %2$s"
+msgid "%s items"
 msgstr ""
 
-#: admin/admin-core.php:408
-msgid "Next page"
+#. translators: %s: number of selected meta keys.
+#: admin/strings.php:172
+#, php-format
+msgid "Selected: %s"
 msgstr ""
 
-#: admin/admin-core.php:414
-msgid "Last page"
+#. translators: %s: action name, for example Overwrite.
+#: admin/strings.php:176
+#, php-format
+msgid "%s - needs the unfiltered_html capability (on multisite: super admins only)"
 msgstr ""
 
-#: admin/admin-core.php:603
-msgid "Unauthorized"
+#: admin/strings.php:177
+msgid "The replacement contains the search text: running this replace again would change the values again (for example example.com to www.www.example.com). Run it only once."
 msgstr ""
 
-#: admin/admin-core.php:624
-#: admin/admin-core.php:629
-msgid "Invalid parameters"
+#: admin/strings.php:178
+msgid "Stop the other operation"
 msgstr ""
 
-#: admin/admin-core.php:639
-msgid "Another operation is already running on this meta key. Please wait until it finishes, then refresh the page."
+#: admin/strings.php:179
+msgid "The other operation stops after its current batch. Start yours again."
 msgstr ""
 
-#: admin/admin-core.php:821
+#: admin/strings.php:181
+msgid "Search and replace"
+msgstr ""
+
+#. translators: %s: meta key.
+#: admin/strings.php:186
+#, php-format
+msgid "New value of %s"
+msgstr ""
+
+#: admin/strings.php:187
+msgid "Continue shows a preview first: every value of this meta key in every post is replaced with this text (trashed and auto-draft posts are left out). Nothing changes until you confirm it."
+msgstr ""
+
+#: admin/strings.php:188
+msgid "Search for"
+msgstr ""
+
+#: admin/strings.php:189
+msgid "Replace with"
+msgstr ""
+
+#: admin/strings.php:190
+msgid "Also replace in names (array keys)"
+msgstr ""
+
+#: admin/strings.php:191
+msgid "Renames array keys in serialized data too, for example pa_color to pa_color2."
+msgstr ""
+
+#: admin/strings.php:192
+msgid "Enter the text to search for."
+msgstr ""
+
+#: admin/strings.php:193
+msgid "Continue"
+msgstr ""
+
+#: admin/strings.php:196
+msgid "Are you sure you want to delete this meta key and all its values for all posts? Trashed and auto-draft posts are not affected."
+msgstr ""
+
+#: admin/strings.php:197
+msgid "Are you sure you want to clear the values of this meta key for all posts? The key itself will remain. Trashed and auto-draft posts are not affected."
+msgstr ""
+
+#: admin/strings.php:198
+msgid "Are you sure you want to overwrite and replace the full post meta field content? Trashed and auto-draft posts are not affected."
+msgstr ""
+
+#: admin/strings.php:199
+msgid "Are you sure you want to perform search and replace on all values (values only) for this meta key? Trashed and auto-draft posts are not affected."
+msgstr ""
+
+#: admin/strings.php:200
+msgid "Are you sure you want to perform search and replace on all values and keys (name and value) for this meta key? Trashed and auto-draft posts are not affected."
+msgstr ""
+
+#. translators: %s: number of selected meta keys.
+#: admin/strings.php:202
+#, php-format
+msgid "Are you sure you want to perform this action on %s selected meta keys?"
+msgstr ""
+
+#. translators: %s: meta key.
+#: admin/strings.php:204
+#, php-format
+msgid "Meta key: %s"
+msgstr ""
+
+#: admin/strings.php:205
+msgid "Bulk action"
+msgstr ""
+
+#: admin/strings.php:206
+msgid "Checking what would change…"
+msgstr ""
+
+#. translators: %s: number of posts.
+#: admin/strings.php:208
+#, php-format
+msgid "Posts with this meta key: %s"
+msgstr ""
+
+#. translators: 1: number of rows that would change, 2: number of posts checked so far.
+#: admin/strings.php:210
+#, php-format
+msgid "In the first %2$s posts: %1$s rows would change."
+msgstr ""
+
+#. translators: %s: number of rows.
+#: admin/strings.php:212
+#, php-format
+msgid "Rows that would change: %s"
+msgstr ""
+
+#. translators: %s: number of rows.
+#: admin/strings.php:214
+#, php-format
+msgid "Rows that would be left untouched (objects, unreadable data, key conflicts): %s"
+msgstr ""
+
+#: admin/strings.php:215
+msgid "Examples (before and after)"
+msgstr ""
+
+#. translators: %s: post ID.
+#: admin/strings.php:217
+#, php-format
+msgid "Post %s"
+msgstr ""
+
+#: admin/strings.php:218
+msgid "(deleted)"
+msgstr ""
+
+#: admin/strings.php:219
+msgid "(empty)"
+msgstr ""
+
+#: admin/strings.php:220
+msgid "Check all rows"
+msgstr ""
+
+#: admin/strings.php:221
+msgid "All rows checked."
+msgstr ""
+
+#: admin/strings.php:222
+msgid "Nothing would change."
+msgstr ""
+
+#. translators: %s: number of further meta keys.
+#: admin/strings.php:224
+#, php-format
+msgid "And %s more."
+msgstr ""
+
+#. translators: 1: number of selected meta keys, 2: number of items, for example "Selected: 3 · 49 items".
+#: admin/strings.php:226
+#, php-format
+msgid "Selected: %1$s · %2$s"
+msgstr ""
+
+#. translators: 1: action name, 2: meta key.
+#: admin/strings.php:228
+#, php-format
+msgid "Started: %1$s, %2$s"
+msgstr ""
+
+#. translators: %s: number of posts.
+#: admin/strings.php:230
+#, php-format
+msgid "Posts affected: %s"
+msgstr ""
+
+#: admin/strings.php:233
+msgid "Stop after this batch"
+msgstr ""
+
+#: admin/strings.php:234
+msgid "Stopping…"
+msgstr ""
+
+#. translators: 1: percentage, 2: completed items, 3: total items.
+#: admin/strings.php:236
+#, php-format
+msgid "%1$s%% (%2$s / %3$s)"
+msgstr ""
+
+#. translators: 1: action name, 2: meta key.
+#: admin/strings.php:238
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: admin/strings.php:239
+msgid "Done!"
+msgstr ""
+
+#. translators: %s: number of skipped rows.
+#: admin/strings.php:241
+#, php-format
+msgid "Done! Skipped rows: %s (objects, unreadable serialized data and key conflicts are left untouched)."
+msgstr ""
+
+#: admin/strings.php:242
+msgid "Stopped. The rows processed so far keep their changes."
+msgstr ""
+
+#: admin/strings.php:243
+msgid "Connection problem, retrying…"
+msgstr ""
+
+#: admin/strings.php:244
+#: includes/class-rspmeac-operation.php:824
+#: includes/class-rspmeac-operation.php:1067
+msgid "This meta key is busy with another batch. Waiting…"
+msgstr ""
+
+#: admin/strings.php:245
+msgid "Another batch is still running on this meta key. Please wait a few minutes, refresh the page and try again."
+msgstr ""
+
+#. translators: %s: comma-separated list of post IDs.
+#: admin/strings.php:247
 #, php-format
 msgid "Some items could not be updated (post IDs: %s). The operation has been stopped, no further batches will run."
 msgstr ""
 
-#: admin/admin-core.php:885
-msgid "Post Meta list"
+#: admin/strings.php:248
+msgid "An operation is running. Leaving the page stops it after the current batch."
 msgstr ""
 
-#: admin/page-dashboard.php:110
-msgid "Always make a backup before modifying or deleting data!"
+#: admin/strings.php:249
+msgid "Data refreshed."
 msgstr ""
 
-#: admin/page-dashboard.php:117
-#: admin/page-dashboard.php:251
-msgid "Select bulk action"
-msgstr ""
-
-#: admin/page-dashboard.php:119
-#: admin/page-dashboard.php:253
-msgid "Bulk actions"
-msgstr ""
-
-#: admin/page-dashboard.php:120
-#: admin/page-dashboard.php:215
-#: admin/page-dashboard.php:254
-msgid "Delete (key + value)"
-msgstr ""
-
-#: admin/page-dashboard.php:121
-#: admin/page-dashboard.php:216
-#: admin/page-dashboard.php:255
-msgid "Delete (value only)"
-msgstr ""
-
-#: admin/page-dashboard.php:127
-msgid "Refresh data"
-msgstr ""
-
-#: admin/page-dashboard.php:156
-msgid "Refresh all data"
-msgstr ""
-
-#: admin/page-dashboard.php:30
+#: includes/class-rspmeac-api.php:111
 msgid "Post meta data is not loaded yet."
 msgstr ""
 
-#: admin/page-dashboard.php:33
-msgid "On large sites (for example WooCommerce catalogs with many products) reading the index can take several minutes. Start when you are ready - the table and tools appear after the scan finishes."
+#: includes/class-rspmeac-api.php:194
+#: includes/class-rspmeac-operation.php:313
+#: includes/class-rspmeac-operation.php:317
+#: includes/class-rspmeac-operation.php:321
+#: includes/class-rspmeac-operation.php:325
+#: includes/class-rspmeac-operation.php:329
+#: includes/class-rspmeac-operation.php:402
+#: includes/class-rspmeac-operation.php:1058
+#: includes/rest/class-rspmeac-rest-controller.php:648
+msgid "Invalid parameters"
 msgstr ""
 
-#: admin/page-dashboard.php:37
-msgid "Read data"
+#: includes/class-rspmeac-meta-query.php:550
+msgid "Another search in stored values is running. Try again in a moment."
 msgstr ""
 
-#: admin/admin-core.php:1339
-msgid "Reading data… Please wait, this may take several minutes on large sites."
+#: includes/class-rspmeac-operation.php:397
+#: includes/class-rspmeac-operation.php:1083
+msgid "Another operation is already running on this meta key. Please wait until it finishes, then refresh the page."
 msgstr ""
 
-#: admin/admin-core.php:251
+#: includes/rest/class-rspmeac-rest-controller.php:281
+#: includes/rest/class-rspmeac-rest-controller.php:288
+#: includes/rest/class-rspmeac-rest-controller.php:298
+msgid "These routes can only be used from the plugin admin screens."
+msgstr ""
+
+#: includes/rest/class-rspmeac-rest-controller.php:302
+#: includes/rest/class-rspmeac-rest-controller.php:741
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: includes/rest/class-rspmeac-rest-controller.php:706
+msgid "Overwrite and search and replace need the unfiltered_html capability, because the new values can reach the front end unescaped. On a multisite network only super admins have it."
+msgstr ""
+
+#: kit/php/class-rspmeac-kit.php:194
+msgid "The file could not be uploaded. Try again."
+msgstr ""
+
+#. translators: %s: size limit, for example "2 MB".
+#: kit/php/class-rspmeac-kit.php:202
 #, php-format
-msgid "Sort by %s"
+msgid "The file is larger than the %s limit."
 msgstr ""
 
-#: admin/page-dashboard.php:138
-msgid "Select All"
+#: kit/php/class-rspmeac-kit.php:209
+#: kit/php/class-rspmeac-kit.php:220
+msgid "This file type is not allowed here."
 msgstr ""
 
-#: admin/page-dashboard.php:141
-#: admin/page-dashboard.php:183
-msgid "Meta Key"
+#. translators: 1: smallest width, 2: smallest height, in pixels.
+#: kit/php/class-rspmeac-kit.php:227
+#, php-format
+msgid "The image must be at least %1$s × %2$s pixels."
 msgstr ""
 
-#: admin/page-dashboard.php:142
-#: admin/page-dashboard.php:184
-msgid "Source"
-msgstr ""
-
-#: admin/page-dashboard.php:143
-#: admin/page-dashboard.php:185
-msgid "Post Type"
-msgstr ""
-
-#: admin/page-dashboard.php:144
-#: admin/page-dashboard.php:186
-msgid "Count"
-msgstr ""
-
-#: admin/page-dashboard.php:145
-#: admin/page-dashboard.php:201
-msgid "Field content"
-msgstr ""
-
-#: admin/page-dashboard.php:146
-#: admin/page-dashboard.php:204
-msgid "Edit actions"
-msgstr ""
-
-#: admin/page-dashboard.php:147
-#: admin/page-dashboard.php:212
-msgid "Delete actions"
-msgstr ""
-
-#: admin/page-dashboard.php:153
-msgid "No post meta data found."
-msgstr ""
-
-#: admin/page-dashboard.php:179
-msgid "Bulk select"
-msgstr ""
-
-#: admin/page-dashboard.php:206
-#: admin/page-dashboard.php:214
-msgid "Choose…"
-msgstr ""
-
-#: admin/page-dashboard.php:207
-#: admin/page-help.php:94
-msgid "Overwrite"
-msgstr ""
-
-#: admin/page-dashboard.php:208
-#: admin/page-help.php:99
-msgid "Search and replace (only value)"
-msgstr ""
-
-#: admin/page-dashboard.php:209
-#: admin/page-help.php:104
-msgid "Search and replace (name and value)"
-msgstr ""
-
-#: admin/page-help.php:15
-msgid "Frequently Asked Questions"
-msgstr ""
-
-#: admin/page-help.php:20
-msgid "Do I need to create a backup before using this plugin?"
-msgstr ""
-
-#: admin/page-help.php:23
-msgid "Yes — always create a full database backup before deleting any post meta data. Deletions are permanent and cannot be undone without a backup."
-msgstr ""
-
-#: admin/page-help.php:24
-msgid "You can create a backup using a backup plugin (e.g. UpdraftPlus, All-in-One WP Migration) or directly from phpMyAdmin by exporting your database."
-msgstr ""
-
-#: admin/page-help.php:31
-msgid "Can a deletion be undone?"
-msgstr ""
-
-#: admin/page-help.php:34
-msgid "No. Deletions are irreversible and can only be restored from a database backup."
-msgstr ""
-
-#: admin/page-help.php:41
-msgid "The operation is very slow or seems to be stuck — what should I do?"
-msgstr ""
-
-#: admin/page-help.php:44
-msgid "The plugin processes posts in batches. If the operation is slow or appears to hang, reduce the batch size in the Settings page."
-msgstr ""
-
-#: admin/page-help.php:45
-msgid "Lower the \"Process Speed\" value (e.g. from 50 to 10–20). This reduces the number of posts processed per request, which lowers the load on your server."
-msgstr ""
-
-#: admin/page-help.php:52
-msgid "What is the difference between \"Delete (key + value)\" and \"Delete (value only)\"?"
-msgstr ""
-
-#: admin/page-help.php:56
-msgid "Delete (key + value):"
-msgstr ""
-
-#: admin/page-help.php:58
-msgid "Permanently removes the meta key and all its values from every post. The key will no longer appear in the table."
-msgstr ""
-
-#: admin/page-help.php:61
-msgid "Delete (value only):"
-msgstr ""
-
-#: admin/page-help.php:63
-msgid "Clears the stored value but keeps the meta key in the database. Each existing meta row is cleared individually, so posts storing multiple values under the same key keep their row count. The key remains visible in the table with a count of 0."
-msgstr ""
-
-#: admin/page-help.php:70
-msgid "What does the \"Count\" column show?"
-msgstr ""
-
-#: admin/page-help.php:73
-msgid "The Count column shows the number of posts that have a non-empty value stored for the given meta key. Posts that have the key but an empty value are not counted."
-msgstr ""
-
-#: admin/page-help.php:80
-msgid "Which posts are affected by the operations?"
-msgstr ""
-
-#: admin/page-help.php:83
-msgid "All post types are processed, including revisions. Trashed and auto-draft posts, and orphaned meta rows without an existing post, are excluded from both the table and the operations."
-msgstr ""
-
-#: admin/page-help.php:90
-msgid "What are the Edit actions (Overwrite, Search and replace)?"
-msgstr ""
-
-#: admin/page-help.php:96
-msgid "Replaces the full post meta field content for all posts with the new value you enter. Use this when you want to set the same value everywhere."
-msgstr ""
-
-#: admin/page-help.php:101
-msgid "Finds and replaces text only in the stored values. Array keys (names) in serialized data remain unchanged. Works on both plain text and serialized arrays."
-msgstr ""
-
-#: admin/page-help.php:106
-msgid "Finds and replaces text in both values and array keys within serialized data. Use this when you need to rename keys (e.g. pa_color to pa_color2) in addition to values."
-msgstr ""
-
-#: admin/page-help.php:108
-msgid "For safety, some rows are skipped and left untouched: values containing PHP objects, serialized data that cannot be read, and rows where a key rename would overwrite another existing key. The status message shows how many rows were skipped."
-msgstr ""
-
-#: admin/page-help.php:115
-msgid "Who can use the plugin?"
-msgstr ""
-
-#: admin/page-help.php:118
-msgid "By default, users with the manage_post_meta_cleanup capability (administrators receive it on plugin activation). Since the plugin exposes and edits post meta of every post type, sites with custom roles can tighten this via the rspmeac_capability filter."
-msgstr ""
-
-#: admin/page-settings.php:34
-msgid "Settings saved."
-msgstr ""
-
-#: admin/page-settings.php:50
-msgid "Process speed"
-msgstr ""
-
-#: admin/page-settings.php:63
-msgid "If you experience errors or timeouts, decrease this value and try again. Only set to high values if you know what you are doing."
-msgstr ""
-
-#: admin/page-settings.php:69
-msgid "Items per page"
-msgstr ""
-
-#: admin/page-settings.php:82
-msgid "Specify how many meta keys to display per page. Not recommended to set too high, only on powerful servers."
-msgstr ""
-
-#: admin/page-settings.php:88
-msgid "Uninstall"
-msgstr ""
-
-#: admin/page-settings.php:99
-msgid "Delete plugin data when this plugin is removed from the Plugins list."
-msgstr ""
-
-#: admin/page-settings.php:102
-msgid "Warning:"
-msgstr ""
-
-#: admin/page-settings.php:103
-msgid "This only applies when you delete the plugin (not when you deactivate it). Checked: removes plugin settings from the options table, the cached post meta overview index (transients), and leftover operation lock records. It does not delete post meta rows from the database (wp_postmeta)."
-msgstr ""
-
-#: admin/page-settings.php:108
-msgid "Post meta table index"
-msgstr ""
-
-#: admin/page-settings.php:111
-msgid "Clears the cached overview so the Post Meta table page returns to the first-launch state. You will need to click Read data again before the table and tools appear. On large sites that scan can take several minutes."
-msgstr ""
-
-#: admin/page-settings.php:118
-msgid "Clear the cached post meta index and return to the Read data screen?"
-msgstr ""
-
-#: admin/page-settings.php:123
-msgid "Clear index and require re-read"
+#. translators: 1: largest width, 2: largest height, in pixels.
+#: kit/php/class-rspmeac-kit.php:234
+#, php-format
+msgid "The image must be at most %1$s × %2$s pixels."
 msgstr ""
