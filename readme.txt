@@ -70,11 +70,11 @@ Where can we learn more about your work? Check my personal website there: [rotte
 
 == Screenshots ==
 
-1. screenshot-1.jpg - Post meta table view
-2. screenshot-2.jpg - Read data on first load
-3. screenshot-3.jpg - Settings tab and clear indexed data
-4. screenshot-4.jpg - Help tab
-5. screenshot-5.jpg - Post Meta table in the admin
+1. The Post meta table: every meta key with its source plugin, post types, count, size and a sample value.
+2. Read data: the index is read only when you ask for it.
+3. Settings tab: process speed, items per page, full width and the uninstall choice.
+4. Help tab with the frequently asked questions and the WP-CLI guide.
+5. Dry-run preview before a search and replace: how many rows would change, with before and after examples.
 
 == Installation ==
 
